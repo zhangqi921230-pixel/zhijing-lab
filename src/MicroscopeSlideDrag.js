@@ -6,6 +6,7 @@ export function installMicroscopeSlideDrag({
   root,
   controls,
   getParams,
+  isInspecting,
   onChange,
 }) {
   const ray = new T.Raycaster(),
@@ -27,6 +28,7 @@ export function installMicroscopeSlideDrag({
     event.stopImmediatePropagation();
   }
   function down(event) {
+    if (isInspecting?.()) return;
     if (drag) {
       consume(event);
       return;

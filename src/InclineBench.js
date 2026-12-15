@@ -1,3 +1,4 @@
+import { addMotionMarks } from "./ProcessLayers.js";
 import * as T from "three";
 import { box, panel } from "./CircuitBench.js";
 import { incline } from "./advancedModels.mjs";
@@ -229,6 +230,9 @@ export function buildInclineBench(root, p) {
   );
   const updateForceLabels = addInclineForceLabels(root);
   let labelKey = "";
+  const drawProcess = addMotionMarks(ramp);
+  root.userData.drawProcess = (state, time) =>
+    drawProcess(state, state.time || 0);
   root.userData.update = (q) => {
     const model = incline(q, q.time ?? 0),
       pose = inclinePose(q.angle, model.s),

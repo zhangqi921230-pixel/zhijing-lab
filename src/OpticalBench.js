@@ -321,6 +321,52 @@ export function buildOpticalBench(root, p) {
     extensions.push(extension);
   }
   let lastOpticalInputs = null;
+
+  // Cross-section of the bundle from the arrow tip through the pupil.
+  // Split at a real focus so the envelope never draws a bow-tie triangle.
+  const bundleGeo = new T.BufferGeometry();
+  const bundlePos = new T.BufferAttribute(new Float32Array(27), 3);
+  bundleGeo.setAttribute("position", bundlePos);
+  const bundle = new T.Mesh(
+    bundleGeo,
+    new T.MeshBasicMaterial({
+      color: "#e0a634",
+      transparent: true,
+      opacity: 0.16,
+      side: T.DoubleSide,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  bundle.name = "optical-ray-envelope";
+  bundle.userData.processMarker = true;
+  bundle.frustumCulled = false;
+  root.add(bundle);
+  function updateBundle(q, state) {
+    const h = aperture * state.apertureRatio;
+    const src = [
+      -q.u * opticalScale,
+      opticalAxis + objectHeight + state.sourceOffset,
+      0,
+    ];
+    const a = [0, opticalAxis + h, 0],
+      b = [0, opticalAxis - h, 0];
+    const x = state.screen * opticalScale;
+    const top = [x, opticalAxis + state.tip + state.spread, 0],
+      bottom = [x, opticalAxis + state.tip - state.spread, 0];
+    const pts = [src, a, b];
+    if (state.v > 0 && state.v < state.screen) {
+      const focus = [
+        state.v * opticalScale,
+        opticalAxis + state.m * (objectHeight + state.sourceOffset),
+        0,
+      ];
+      pts.push(a, b, focus, focus, top, bottom);
+    } else pts.push(a, b, top, b, top, bottom);
+    pts.forEach((pt, i) => bundlePos.setXYZ(i, ...pt));
+    bundlePos.needsUpdate = true;
+    bundleGeo.setDrawRange(0, pts.length);
+  }
   let currentParams = p;
   let observingScreen = false;
   const updateTeachingVisibility = () => {
@@ -338,6 +384,7 @@ export function buildOpticalBench(root, p) {
       s = state.screen;
     updateAperture(state.apertureRatio);
     updateHeightLock(q.heightLock === 1);
+    bundle.visible = q.rays !== 0 && state.illuminated;
     const virtual = state.v !== null && state.v < 0;
     lines.forEach((line, i) => {
       line.visible = q.rays !== 0 && state.illuminated;
@@ -371,6 +418,7 @@ export function buildOpticalBench(root, p) {
     source.position.x = -q.u * opticalScale;
     screen.position.x = s * opticalScale;
     face.update(q);
+    updateBundle(q, state);
     const paths = [];
     for (let i = 0; i < 3; i++) {
       const height = [objectHeight, 0, -0.3][i] * state.apertureRatio;

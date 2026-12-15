@@ -56,7 +56,20 @@ it("画质切换只改变投影开关，植被实例和资源可完整释放", (
       o.geometry.addEventListener("dispose", () => disposed.add(o.geometry));
     }
   });
-  expect(disposeSceneResources(root).instances).toBe(2);
+  const released = [];
+  root.traverse((o) => {
+    if (o.isInstancedMesh)
+      o.addEventListener("dispose", () => released.push(o.name));
+  });
+  expect(disposeSceneResources(root).instances).toBe(5);
+  expect(released.sort()).toEqual(
+    [
+      ...forest.children.map((o) => o.name),
+      "falling-rain",
+      "surface-current",
+      "evaporation",
+    ].sort(),
+  );
   expect(disposed).toEqual(geometrySet);
 });
 

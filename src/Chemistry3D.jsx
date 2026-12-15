@@ -1,12 +1,12 @@
+import { bindOrbitKeys, moveOrbit } from "./OrbitStudy.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { addLaboratorySoftboxes } from "./LaboratorySoftboxes.js";
 import React, { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { useTheme } from "./Theme.jsx";
 import { buildChemistryApparatus } from "./ChemistryApparatus.js";
-import {
-  chemistryOverview,
-  displacementSurfaceView,
-} from "./chemistryViews.mjs";
+import { chemistryOverview, chemistryCloseups } from "./chemistryViews.mjs";
 export default function Chemistry3D({
   id,
   p,
@@ -23,6 +23,7 @@ export default function Chemistry3D({
     [annotations, setAnnotations] = useState([]);
   latest.current = { p, time, running, labels };
   useEffect(() => {
+    setError(false);
     let renderer;
     try {
       renderer = new T.WebGLRenderer({
@@ -35,10 +36,12 @@ export default function Chemistry3D({
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
-    renderer.setClearColor(theme === "dark" ? "#10191e" : "#f3f4ee");
+    renderer.setClearColor(
+      theme === "dark" ? "#10191e" : id === "flame" ? "#263947" : "#b5c6cc",
+    );
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 0.92;
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(38, 1, 0.1, 60);
     camera.position.set(5, 4.5, 7);
@@ -49,8 +52,8 @@ export default function Chemistry3D({
     controls.maxDistance = 14;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.enablePan = false;
-    scene.add(new T.HemisphereLight("#f0f8ff", "#657366", 2.4));
-    const key = new T.DirectionalLight("#fff1d8", 3);
+    scene.add(new T.HemisphereLight("#f0f8ff", "#657366", 1.3));
+    const key = new T.DirectionalLight("#fff1d8", 2.25);
     key.position.set(-3, 7, 5);
     scene.add(key);
     const rim = new T.DirectionalLight("#b5dcff", 1.8);
@@ -59,8 +62,33 @@ export default function Chemistry3D({
     const model = buildChemistryApparatus(id);
     model.setTheme(theme === "dark");
     scene.add(model.root);
+    const room = new RoomEnvironment();
+    addLaboratorySoftboxes(room);
+    const generator = new T.PMREMGenerator(renderer),
+      environment = generator.fromScene(room, 0.025);
+    room.dispose();
+    generator.dispose();
+    scene.environment = environment.texture;
+    scene.environmentIntensity = 0.35;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.normalBias = 0.009;
+    key.shadow.bias = -0.00015;
+    model.base.receiveShadow = true;
+    model.root.traverse((o) => {
+      if (
+        o.isMesh &&
+        o !== model.base &&
+        !o.material.transparent &&
+        !o.isInstancedMesh
+      )
+        o.castShadow = true;
+    });
     setAnnotations(model.labels);
     const canvas = renderer.domElement;
+    canvas.dataset.lesson = id;
     canvas.setAttribute(
       "aria-label",
       "可旋转的三维化学器材，拖动或方向键旋转，滚轮或加减键缩放，Home复位",
@@ -88,13 +116,19 @@ export default function Chemistry3D({
       }
       controls.update();
       renderer.render(scene, camera);
+      if (import.meta.env.DEV && window.parent !== window)
+        window.dispatchEvent(new Event("paint-study"));
+      renderer.domElement.dataset.renderFrames = String(
+        renderer.info.render.frame,
+      );
       const width = host.current.clientWidth,
         height = host.current.clientHeight;
+      const occupied = [];
       host.current.querySelectorAll(".chem-3d-label").forEach((el, i) => {
         const l = model.labels[i];
         if (!l) return;
         pos.set(...l.pos).project(camera);
-        el.style.transform = `translate(-50%,-50%) translate(${(pos.x * 0.5 + 0.5) * width + (l.offset?.[0] || 0)}px,${(-pos.y * 0.5 + 0.5) * height + (l.offset?.[1] || 0)}px)`;
+
         el.style.display =
           state.labels &&
           l.visible !== false &&
@@ -104,6 +138,40 @@ export default function Chemistry3D({
           Math.abs(pos.y) < 1
             ? ""
             : "none";
+        if (el.style.display === "none") return;
+        const w = el.offsetWidth,
+          h = el.offsetHeight;
+        const scale = Math.min(1, width / 550);
+        const x = T.MathUtils.clamp(
+          (pos.x * 0.5 + 0.5) * width + (l.offset?.[0] || 0) * scale - w / 2,
+          4,
+          width - w - 4,
+        );
+        const y = T.MathUtils.clamp(
+          (0.5 - pos.y * 0.5) * height + (l.offset?.[1] || 0) * scale - h / 2,
+          4,
+          height - h - 4,
+        );
+        const top = [0, 1, -1, 2, -2, 3, -3]
+          .map((i) => y + i * (h + 4))
+          .find(
+            (t) =>
+              t >= 3 &&
+              t + h <= height - 3 &&
+              !occupied.some(
+                (b) =>
+                  x < b.right + 3 &&
+                  x + w > b.x - 3 &&
+                  t < b.bottom + 3 &&
+                  t + h > b.top - 3,
+              ),
+          );
+        if (top === undefined) {
+          el.style.display = "none";
+          return;
+        }
+        occupied.push({ x, top, right: x + w, bottom: top + h });
+        el.style.transform = `translate(${x}px,${top}px)`;
       });
     }
     const invalidate = () => {
@@ -117,6 +185,13 @@ export default function Chemistry3D({
       if (w && h) {
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
+        camera.fov = T.MathUtils.radToDeg(
+          2 *
+            Math.atan(
+              Math.tan(T.MathUtils.degToRad(19)) *
+                Math.max(1, 1.34 / camera.aspect),
+            ),
+        );
         camera.updateProjectionMatrix();
         invalidate();
       }
@@ -143,48 +218,23 @@ export default function Chemistry3D({
         this.focus(chemistryOverview);
       },
       focus(view) {
+        visible = true;
         camera.position.set(...view.position);
         controls.target.set(...view.target);
         controls.minDistance = view.minDistance;
         controls.update();
         invalidate();
       },
-      zoom(factor) {
-        camera.position
-          .sub(controls.target)
-          .multiplyScalar(factor)
-          .clampLength(controls.minDistance, controls.maxDistance)
-          .add(controls.target);
-        controls.update();
+      move(action) {
+        if (action === "reset") return this.reset();
+        visible = true;
+        moveOrbit(camera, controls, action);
         invalidate();
       },
     };
-    const orbit = new T.Spherical(),
-      offset = new T.Vector3();
-    const keyboard = (event) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === "Home") engine.current.reset();
-      else if (["+", "="].includes(event.key)) engine.current.zoom(0.85);
-      else if (["-", "_"].includes(event.key)) engine.current.zoom(1.15);
-      else if (
-        ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)
-      ) {
-        orbit.setFromVector3(offset.copy(camera.position).sub(controls.target));
-        const step = Math.PI / 36;
-        if (event.key === "ArrowLeft") orbit.theta -= step;
-        if (event.key === "ArrowRight") orbit.theta += step;
-        if (event.key === "ArrowUp") orbit.phi -= step;
-        if (event.key === "ArrowDown") orbit.phi += step;
-        orbit.phi = Math.max(0.08, Math.min(controls.maxPolarAngle, orbit.phi));
-        camera.position
-          .copy(offset.setFromSpherical(orbit))
-          .add(controls.target);
-        controls.update();
-        invalidate();
-      } else return;
-      event.preventDefault();
-    };
-    canvas.addEventListener("keydown", keyboard);
+    const unbind = bindOrbitKeys(canvas, (action) =>
+      engine.current?.move(action),
+    );
     invalidate();
     return () => {
       disposed = true;
@@ -194,7 +244,9 @@ export default function Chemistry3D({
       document.removeEventListener("visibilitychange", visibility);
       controls.dispose();
       canvas.removeEventListener("webglcontextlost", lost);
-      canvas.removeEventListener("keydown", keyboard);
+      unbind();
+      key.shadow.dispose();
+      environment.dispose();
       model.dispose();
       renderer.dispose();
       canvas.remove();
@@ -204,7 +256,9 @@ export default function Chemistry3D({
   useEffect(() => {
     const e = engine.current;
     if (e) {
-      e.renderer.setClearColor(theme === "dark" ? "#10191e" : "#f3f4ee");
+      e.renderer.setClearColor(
+        theme === "dark" ? "#10191e" : id === "flame" ? "#263947" : "#b5c6cc",
+      );
       e.model.setTheme(theme === "dark");
       e.invalidate();
     }
@@ -214,31 +268,47 @@ export default function Chemistry3D({
     [p, time, running, labels, annotations],
   );
   return (
-    <div className="chem-3d" ref={host}>
-      {annotations.map((l, i) => (
-        <span key={i} className="chem-3d-label" aria-hidden={!labels}>
-          {l.text}
-        </span>
-      ))}
+    <div className="chem-study">
+      <div className="chem-3d" ref={host}>
+        {annotations.map((l, i) => (
+          <span key={i} className="chem-3d-label" aria-hidden={!labels}>
+            {l.text}
+          </span>
+        ))}
+      </div>
       <div className="chem-3d-tools">
         <button
           aria-label="放大器材"
-          onClick={() => engine.current?.zoom(0.85)}
+          onClick={() => engine.current?.move("in")}
         >
           ＋
         </button>
         <button
           aria-label="缩小器材"
-          onClick={() => engine.current?.zoom(1.15)}
+          onClick={() => engine.current?.move("out")}
         >
           −
         </button>
-        <button onClick={() => engine.current?.reset()}>复位视角</button>
-        {id === "displacement" && (
+        {[
+          ["left", "向左旋转", "←"],
+          ["right", "向右旋转", "→"],
+          ["up", "提高视点", "↑"],
+          ["down", "降低视点", "↓"],
+        ].map(([action, name, icon]) => (
           <button
-            onClick={() => engine.current?.focus(displacementSurfaceView)}
+            key={action}
+            type="button"
+            aria-label={name}
+            title={name}
+            onClick={() => engine.current?.move(action)}
           >
-            观察金属表面
+            {icon}
+          </button>
+        ))}
+        <button onClick={() => engine.current?.reset()}>复位视角</button>
+        {chemistryCloseups[id] && (
+          <button onClick={() => engine.current?.focus(chemistryCloseups[id])}>
+            {chemistryCloseups[id].label}
           </button>
         )}
       </div>

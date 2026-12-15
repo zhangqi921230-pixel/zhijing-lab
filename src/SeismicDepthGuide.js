@@ -16,7 +16,7 @@ export function addSeismicDepthGuide(root) {
   bracket.frustumCulled = false;
   group.add(bracket);
   const label = seismicLabel(group, "h = 15 km", [
-    -3.03,
+    -2.97,
     -0.3,
     // Lift the billboard clear of the front face at oblique teaching views.
     // The measured bracket remains on the actual section plane below.

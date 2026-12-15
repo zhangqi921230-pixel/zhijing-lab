@@ -1,3 +1,5 @@
+import { cellLabelLayout } from "./CellLabelLayout.js";
+import { addLeafExchange } from "./ProcessLayers.js";
 import * as T from "three";
 import { createEcologySpecimens } from "./EcologySpecimens.js";
 import { panel } from "./CircuitBench.js";
@@ -47,6 +49,9 @@ export function buildPhotosynthesisBench(root, p) {
     material("#d4d5c5"),
     [0, -0.75, 0],
   );
+  for (const x of [-2.42, 2.42])
+    for (const z of [-1.28, 1.28])
+      add(new T.CylinderGeometry(0.09, 0.115, 0.16, 16), dark, [x, -0.91, z]);
   const profile = [
     [0.39, 0],
     [0.48, 0.65],
@@ -108,15 +113,22 @@ export function buildPhotosynthesisBench(root, p) {
     root,
     "photosynthesis-labels",
     [
-      ["补光灯 · 相对光照", [-0.7, 2.7, 0], [-0.2, 3.18, 0]],
-      ["叶片与叶脉", [-0.5, 1.2, 0.5], [0.75, 1.65, 0.8]],
-      ["定性模型 · 非实测仪器", [1.65, 0.4, 0.5], [1.7, 0.85, 0.6]],
+      ["补光灯", [-0.7, 2.7, 0], [-0.2, 3.18, 0]],
+      ["叶片与叶脉", [-0.5, 1.2, 0.5], [1.1, 1.76, 0.45]],
+      ["速率示意", [1.65, 0.4, 0.5], [1.7, 0.85, 0.6]],
     ],
     0.14,
   );
   let last = "";
+  root.userData.beforeRender = cellLabelLayout(root, {
+    minPixelHeight: 18,
+    maxPixelHeight: 24,
+  }).update;
+  const drawProcess = addLeafExchange(root);
+  root.userData.drawProcess = (state, time) =>
+    drawProcess(time, root.userData.rate);
   root.userData.update = (q) => {
-    light.intensity = q.light * 0.25;
+    light.intensity = q.light * 0.12;
     emitter.emissiveIntensity = q.light / 60;
     const key = `${q.light}/${q.co2}/${q.temp}`;
     if (key === last) return;

@@ -1,3 +1,4 @@
+import StudyStops from "./StudyStops.jsx";
 import { gradeFor, compareLevels } from "./curriculumLevels.mjs";
 import CellEnergyCompare from "./CellEnergyCompare.jsx";
 import InclineMassStudy from "./InclineMassStudy.jsx";
@@ -754,7 +755,12 @@ export default function Laboratory({ lesson: metadata, open, goHome }) {
     setStatus("参数与时间已复位，已有实验记录保留。");
     setView("perspective");
   }
+  const [flow, setFlow] = useState(false);
+  useEffect(() => {
+    setFlow(false);
+  }, [lesson.id, representation]);
   function change(key, value) {
+    if (["water", "photosynthesis"].includes(lesson.id)) setFlow(false);
     if (
       lesson.id === "cube" &&
       (key === "detail" || (key === "fold" && p.detail === 2))
@@ -838,6 +844,7 @@ export default function Laboratory({ lesson: metadata, open, goHome }) {
       return;
     }
     if (lesson.id === "volcano" && ["type", "intensity"].includes(key)) {
+      setT(0);
       setPlaying(false);
       setP((old) => ({ ...old, [key]: value }));
       return;
@@ -1220,6 +1227,27 @@ export default function Laboratory({ lesson: metadata, open, goHome }) {
                   id={lesson.id}
                   p={renderP}
                   t={lesson.id === "microscope" ? 0 : t}
+                  studyStops={
+                    use3d && (
+                      <StudyStops
+                        key={lesson.id}
+                        id={lesson.id}
+                        p={renderP}
+                        t={t}
+                        flow={flow}
+                        setFlow={setFlow}
+                        onChange={(k, v) => {
+                          setFlow(false);
+                          change(k, v);
+                        }}
+                        onSeek={(n) => {
+                          setPlaying(false);
+                          setT(n);
+                        }}
+                      />
+                    )
+                  }
+                  showProcess={flow}
                   running={playing}
                   dosePulse={dosePulse}
                   onToggleSupply={
@@ -1828,6 +1856,7 @@ export default function Laboratory({ lesson: metadata, open, goHome }) {
                 </div>
               )}
             </div>
+
             {lesson.id === "conics" && (
               <ConicGuide
                 p={renderP}

@@ -31,11 +31,14 @@ export function buildChemistryApparatus(id) {
     ceramic = mat("#e4e8df", 0.8),
     blue = mat("#4687a2", 0.6),
     red = mat("#ac4e43", 0.6);
-  const glass = new T.MeshPhongMaterial({
+  const glass = new T.MeshPhysicalMaterial({
     color: "#b0d9e6",
     transparent: true,
     opacity: 0.2,
-    shininess: 100,
+    roughness: 0.12,
+    ior: 1.47,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.09,
     side: T.DoubleSide,
     depthWrite: false,
   });
@@ -546,9 +549,9 @@ export function buildChemistryApparatus(id) {
     const inlet = tube(
       [
         [1.4, 1.16, 0],
-        [1.35, 0.65, -0.35],
-        [2.25, 0.15, -0.6],
-        [2.8, 0.15, -1.2],
+        [1.22, 0.65, -0.65],
+        [1.2, 0.12, -1.18],
+        [0.55, 0.12, -1.75],
       ],
       0.035,
       blue,
@@ -671,6 +674,7 @@ export function buildChemistryApparatus(id) {
   }
   return {
     root,
+    base,
     labels,
     update(p, time, running) {
       for (const fn of updates) fn(p, time, running);

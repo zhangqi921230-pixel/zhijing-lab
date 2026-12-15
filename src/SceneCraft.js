@@ -6,6 +6,9 @@ import { laboratorySurface } from "./LaboratorySurface.js";
 // All textures are generated locally. Surface detail never changes model geometry.
 const textures = new Map();
 const earthListeners = new Set();
+export function forgetEarthListener(fn) {
+  earthListeners.delete(fn);
+}
 export function earthTexture(onLoad) {
   if (typeof document === "undefined") return null;
   if (onLoad && !textures.get("earth")?.image?.complete)
@@ -17,12 +20,15 @@ export function earthTexture(onLoad) {
         earthListeners.forEach((callback) => callback());
         earthListeners.clear();
       },
+      undefined,
+      () => {
+        earthListeners.clear();
+        textures.delete("earth");
+      },
     );
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.wrapS = THREE.RepeatWrapping;
-    // Our east-positive longitude points toward +Z; SphereGeometry's U runs oppositely.
-    texture.repeat.x = -1;
-    texture.offset.x = 1;
+    // Keep east to the right when looking at Greenwich with north up.
     textures.set("earth", texture);
   }
   return textures.get("earth");
@@ -115,7 +121,11 @@ export function addStudio(scene, renderer, id) {
   if (!cosmic) {
     const generator = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
-    if (glassLab) addLaboratorySoftboxes(room);
+    if (
+      glassLab ||
+      ["microscope", "lens", "ohm", "incline", "capacitor"].includes(id)
+    )
+      addLaboratorySoftboxes(room);
     target = generator.fromScene(room, glassLab ? 0.02 : 0.04);
     scene.environment = target.texture;
     scene.environmentIntensity =
@@ -153,6 +163,10 @@ export function addStudio(scene, renderer, id) {
           : id === "ohm"
             ? -3.7
             : -1.45;
+    if (id === "photosynthesis") floor.position.y = -0.99;
+    if (id === "earthquake") floor.position.y = -1.75;
+    if (id === "volcano") floor.position.y = -1.64;
+    if (id === "incline") floor.position.y = -1.25;
     floor.receiveShadow = true;
     if (id === "ohm") {
       const texture = laboratorySurface("floor");

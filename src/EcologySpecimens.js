@@ -79,12 +79,14 @@ export function createEcologySpecimens({ plantOnly = false } = {}) {
         .applyAxisAngle(new THREE.Vector3(0, 1, 0), a)
         .add(new THREE.Vector3(0, height, 0));
     const positions = [],
+      leafUV = [],
       colors = [],
       indices = [];
     for (let i = 0; i <= 32; i++)
       for (let k = 0; k <= 8; k++) {
         const edge = (k - 4) / 4;
         positions.push(...point(i / 32, edge).toArray());
+        leafUV.push(i / 32, edge);
         const light =
           0.68 + 0.25 * Math.sin((i / 32) * Math.PI) - Math.abs(edge) * 0.12;
         colors.push(light, light, light * 0.9);
@@ -99,6 +101,7 @@ export function createEcologySpecimens({ plantOnly = false } = {}) {
       "position",
       new THREE.Float32BufferAttribute(positions, 3),
     );
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(leafUV, 2));
     geo.setIndex(indices);
     geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     geo.computeVertexNormals();

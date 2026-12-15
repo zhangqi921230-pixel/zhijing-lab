@@ -10,6 +10,28 @@ export function ecologyLeafMaterial() {
     side: THREE.DoubleSide,
   });
   material.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      "varying vec2 blade;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nblade=uv;",
+      );
+    shader.fragmentShader =
+      "varying vec2 blade;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+      float d=abs(blade.y);
+      float veinPhase=(blade.x-.144*d-.09375)*8.;
+      float band=abs(fract(veinPhase+.5)-.5);
+      float aa=max(.001,fwidth(veinPhase));
+      float secondary=(1.-smoothstep(.008,.012+aa,band))*(1.-smoothstep(.04,.32,aa));
+      float midrib=1.-smoothstep(.02,.05+fwidth(d),d);
+      float cells=sin(60.*blade.x+9.*blade.y)*sin(29.*blade.y-2.*blade.x);
+      diffuseColor.rgb*=.91+.06*cells+.13*(1.-d);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.55,.13),.26*secondary+.34*midrib);
+    `,
+      );
     const direct =
       "RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );";
     const lighting = THREE.ShaderChunk.lights_fragment_begin.replaceAll(

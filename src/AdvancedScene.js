@@ -1184,12 +1184,17 @@ function volcano(root, p) {
     );
   const lava = [];
   for (let j = 0; j < 4; j++) {
-    const angle = Math.PI / 2 - (j * 1.3 + 1);
+    const angle = Math.PI / 2 - (j * 1.3 + 0.82);
     const flow = mesh(root, volcanoLava(angle), createVolcanoLavaMaterial());
     flow.name = "volcano-lava-ribbon";
     lava.push(flow);
   }
   const updatePlume = addVolcanoPlume(root);
+  const ventGlow = new T.PointLight("#ff722c", 0, 1.65, 2);
+  ventGlow.position.set(0, 2.32, 0);
+  ventGlow.name = "vent-glow";
+  root.add(ventGlow);
+
   const structureLabels = addStructureLabels(
     root,
     "volcano-structure-labels",
@@ -1212,6 +1217,11 @@ function volcano(root, p) {
     const t = q.time;
     structureLabels.visible = !!q.cut && q.labels !== 0;
     updatePlume(q);
+    ventGlow.intensity =
+      Math.min(1, Math.max(0, t - 3)) *
+      Math.max(0, Math.min(1, (18 - t) / 6)) *
+      (0.24 + 0.12 * q.intensity) *
+      (1 + 0.13 * Math.sin(t * 8));
     closure.visible = !q.cut;
     updateDebris(q.cut);
     cutFaces.forEach((o) => (o.visible = !!q.cut));
@@ -1219,7 +1229,7 @@ function volcano(root, p) {
     magmaMaterial.userData.updateMagma(t);
     lava.forEach((o, i) => {
       const phi =
-        (((Math.PI / 2 - (i * 1.3 + 1)) % (2 * Math.PI)) + 2 * Math.PI) %
+        (((Math.PI / 2 - (i * 1.3 + 0.82)) % (2 * Math.PI)) + 2 * Math.PI) %
         (2 * Math.PI);
       o.visible =
         q.showLava !== 0 &&

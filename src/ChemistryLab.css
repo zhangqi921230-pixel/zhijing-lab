@@ -458,3 +458,48 @@
   outline: 2px solid var(--ui-primary);
   outline-offset: -4px;
 }
+.chem-study {
+  position: relative;
+  background: var(--ui-paper);
+  min-width: 0;
+}
+.chem-study .chem-3d-tools,
+.chem-study .chem-3d-hint {
+  position: static;
+  display: flex;
+  justify-content: center;
+  max-width: none;
+  padding: 6px 10px;
+  line-height: 1.6;
+}
+.chem-study .chem-3d-tools button {
+  min-height: 44px;
+  min-width: 44px;
+}
+@media (max-width: 600px) {
+  .chem-study .chem-3d {
+    aspect-ratio: 1.12;
+  }
+  .chem-study .chem-3d-label {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+}
+
+@media (max-width: 600px) {
+  .chem-study .chem-3d-tools {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+    padding-inline: 2px;
+  }
+  .chem-study .chem-3d-tools button {
+    min-width: 0;
+    padding: 4px;
+    font-size: 16px;
+  }
+  .chem-study .chem-3d-tools button:nth-child(n + 7) {
+    grid-column: span 3;
+    font-size: 13px;
+  }
+}

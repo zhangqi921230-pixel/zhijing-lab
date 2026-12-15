@@ -7,6 +7,7 @@ export function installMicroscopeKnobDrag({
   root,
   controls,
   getParams,
+  isInspecting,
   onChange,
 }) {
   let drag = null;
@@ -25,6 +26,7 @@ export function installMicroscopeKnobDrag({
       element.releasePointerCapture(saved.id);
   }
   function down(event) {
+    if (isInspecting?.()) return;
     if (drag) {
       consume(event);
       return;

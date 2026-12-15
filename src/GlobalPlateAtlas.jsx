@@ -1,3 +1,4 @@
+import { bindOrbitKeys, moveOrbit } from "./OrbitStudy.js";
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -81,7 +82,10 @@ export default function GlobalPlateAtlas({ onClose }) {
     controls.maxDistance = 14;
     host.current.appendChild(renderer.domElement);
     renderer.domElement.setAttribute("role", "img");
-    renderer.domElement.setAttribute("aria-label", "可旋转的全球板块边界地球");
+    renderer.domElement.setAttribute(
+      "aria-label",
+      "全球板块地球，方向键旋转，加减键缩放，Home 回到太平洋",
+    );
     let frames = 0;
     const render = () => {
       if (disposed) return;
@@ -141,6 +145,9 @@ export default function GlobalPlateAtlas({ onClose }) {
       lines,
       fitDistance: 5.6,
     };
+    const unbind = bindOrbitKeys(renderer.domElement, (action) =>
+      action === "reset" ? locate(0) : moveOrbit(camera, controls, action),
+    );
     controls.addEventListener("change", render);
     let pointer = null;
     const down = (e) => {
@@ -190,14 +197,19 @@ export default function GlobalPlateAtlas({ onClose }) {
     const resize = new ResizeObserver(() => {
       if (disposed) return;
       const { width, height } = host.current.getBoundingClientRect();
+      if (width < 1 || height < 1) return;
       renderer.setSize(width, height);
       camera.aspect = width / Math.max(height, 1);
       const halfAngle = Math.atan(
         Math.tan(THREE.MathUtils.degToRad(21)) * Math.min(1, camera.aspect),
       );
       const fitDistance = Math.max(5.6, 1.95 / Math.sin(halfAngle));
+      const relativeZoom =
+        camera.position.length() / engine.current.fitDistance;
       engine.current.fitDistance = fitDistance;
-      camera.position.setLength(fitDistance);
+      controls.maxDistance = Math.max(14, fitDistance * 1.4);
+      camera.position.setLength(fitDistance * relativeZoom);
+      controls.update();
       camera.updateProjectionMatrix();
       render();
     });
@@ -260,6 +272,7 @@ export default function GlobalPlateAtlas({ onClose }) {
       renderer.domElement.removeEventListener("pointermove", move);
       renderer.domElement.removeEventListener("pointerup", up);
       renderer.domElement.removeEventListener("pointercancel", cancel);
+      unbind();
       controls.dispose();
       disposeSceneResources(scene);
       renderer.dispose();
@@ -333,11 +346,29 @@ export default function GlobalPlateAtlas({ onClose }) {
           <div className="plate-atlas-hint" aria-live="polite">
             {quakes && event
               ? `M ${event.magnitude} · ${event.place} · 深度 ${event.depthKm} km`
-              : "拖动旋转 · 滚轮缩放 · 北极朝上"}
+              : "拖动或方向键旋转 · 加减键缩放 · Home 回到太平洋"}
             {quakes && <div>点击地震点查看记录；拖动旋转不会选择点位。</div>}
           </div>
         </div>
         <aside>
+          <div className="atlas-orbit" role="group" aria-label="地球仪视角">
+            {[
+              ["left", "左转"],
+              ["right", "右转"],
+              ["in", "放大"],
+              ["out", "缩小"],
+            ].map(([action, label]) => (
+              <button
+                key={action}
+                onClick={() => {
+                  const e = engine.current;
+                  if (e) moveOrbit(e.camera, e.controls, action);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <h3>从局部过程看全球联系</h3>
           <p>选择一个区域，再旋转地球观察边界在海洋和大陆中的延伸。</p>
           <div className="atlas-regions" role="group" aria-label="全球区域定位">
@@ -354,7 +385,9 @@ export default function GlobalPlateAtlas({ onClose }) {
           <p>
             {region >= 0
               ? regions[region].text
-              : "已定位所选事件；亮色圆环标记其震中位置。"}
+              : event && quakes
+                ? "已定位所选事件，亮色圆环标记其震中位置。"
+                : "拖动地球或选择区域，比较各地的边界走向。"}
           </p>
           <div className="atlas-legend">
             <span>

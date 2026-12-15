@@ -1,3 +1,5 @@
+import { cellLabelLayout } from "./CellLabelLayout.js";
+import { addRain } from "./ProcessLayers.js";
 import * as T from "three";
 import { addStructureLabels } from "./ChloroplastLabels.js";
 import { surfaceTexture } from "./SceneCraft.js";
@@ -253,6 +255,13 @@ export function buildWaterBench(root, p) {
     ],
     0.16,
   );
+  root.userData.beforeRender = cellLabelLayout(root, {
+    minPixelHeight: 18,
+    maxPixelHeight: 24,
+  }).update;
+  const drawProcess = addRain(root, watershedHeight, riverX, riverY);
+  root.userData.drawProcess = (state, time) =>
+    drawProcess(time, root.userData.amounts);
   root.userData.update = (q) => {
     forest.visible = q.vegetation !== 0;
     root.getObjectByName("watershed-bank-reeds").visible = q.vegetation !== 0;

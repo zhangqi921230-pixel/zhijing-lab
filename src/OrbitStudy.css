@@ -1,0 +1,439 @@
+.orbit-study {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  background: var(--ui-surface);
+  border-block-start: 1px solid var(--ui-line);
+  color: var(--ui-ink);
+  flex: none;
+  min-width: 0;
+}
+.orbit-actions,
+.orbit-options {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.orbit-study button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.orbit-actions button {
+  border-color: transparent;
+  padding: 0;
+}
+.orbit-study button:hover,
+.orbit-study button[aria-pressed="true"] {
+  background: var(--ui-selected);
+  border-color: var(--ui-primary);
+  color: var(--ui-primary);
+}
+.orbit-study p {
+  flex-basis: 100%;
+  margin: 0 4px 4px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.three-host canvas:focus-visible,
+.plate-atlas-canvas canvas:focus-visible {
+  outline: 3px solid var(--ui-gold);
+  outline-offset: -4px;
+}
+.three-host[data-inspect="true"] canvas {
+  cursor: crosshair !important;
+}
+@media (max-width: 600px) {
+  .orbit-study {
+    padding: 6px;
+    justify-content: center;
+  }
+  .orbit-actions {
+    width: 100%;
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .orbit-options {
+    justify-content: center;
+  }
+  .orbit-study .orbit-options button {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+}
+.geo-stage .orbit-study {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  z-index: 4;
+  max-width: min(310px, 46%);
+  border-radius: 8px;
+  justify-content: center;
+  padding: 3px;
+}
+.geo-stage .orbit-actions {
+  gap: 0;
+}
+
+@media (max-width: 1000px) {
+  .geo-workspace .geo-stage:has(.orbit-study) {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    gap: 8px;
+    padding-block: 12px;
+    overflow: visible;
+  }
+  .geo-workspace
+    .geo-stage:has(.orbit-study)
+    > :is(
+      .geo-title,
+      .geo-views,
+      .geo-level-chip,
+      .orbit-study,
+      .geo-map,
+      .geo-scale-note,
+      .three-wrap
+    ) {
+    position: relative;
+    inset: auto;
+    transform: none;
+    max-width: 100%;
+    margin: 0;
+    align-self: center;
+  }
+  .geo-workspace .geo-stage .geo-title {
+    padding-inline: 12px;
+    text-align: center;
+  }
+  .geo-stage .geo-views {
+    order: 1;
+  }
+  .geo-stage .geo-level-chip {
+    order: 2;
+  }
+  .geo-workspace .geo-stage:has(.orbit-study) > .three-wrap {
+    order: 3;
+    height: clamp(290px, 48dvh, 520px);
+    flex: none;
+  }
+  .geo-workspace .geo-stage .three-wrap > .three-host {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .geo-stage .orbit-study {
+    order: 4;
+    width: 100%;
+  }
+  .geo-stage .geo-scale-note {
+    order: 5;
+    font-size: 11px;
+  }
+  .geo-stage .geo-map {
+    order: 6;
+    width: min(240px, 85%);
+  }
+  .geo-stage .geo-map.expanded {
+    width: 96%;
+  }
+  .geo-stage .orbit-hint {
+    display: none;
+  }
+}
+.orbit-sky {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  background: #0b1723;
+  color: #cee0ea;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+.orbit-sky button {
+  color: inherit;
+  border: 1px solid #526778;
+  border-radius: 6px;
+  background: none;
+  min-height: 44px;
+  padding: 0 12px;
+  margin-left: 5px;
+}
+.orbit-sky button[aria-pressed="true"] {
+  background: #c2eee6;
+  color: #153e39;
+}
+@media (max-width: 600px) {
+  .orbit-sky {
+    justify-content: center;
+  }
+  .orbit-study:has(.orbit-options button:nth-child(4)) .orbit-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+}
+
+.study-stops {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  margin: 10px 0;
+  overflow: hidden;
+  color: var(--ui-ink);
+}
+.study-stops summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-primary);
+  padding: 14px 16px;
+}
+.study-stops > div {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 12px;
+  gap: 6px;
+}
+.study-stops button {
+  border: 1px solid var(--ui-line);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  min-height: 44px;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.study-stops button[aria-pressed="true"],
+.study-stops button:hover {
+  background: var(--ui-selected);
+  border-color: var(--ui-primary);
+  color: var(--ui-primary);
+}
+.study-stops p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 10px 16px 14px;
+}
+
+.laboratory .stage:has(.study-stops[open]) {
+  height: auto;
+  max-height: none;
+}
+.laboratory .stage > .study-stops {
+  order: initial;
+  flex: none;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--ui-line);
+  border-radius: 0;
+}
+.laboratory .stage:has(.study-stops[open]) > .three-wrap:not(.small) {
+  min-height: 360px;
+}
+@media (max-width: 760px) {
+  .laboratory
+    .stage
+    > .three-wrap:not(
+      .small,
+      .scene-volcano,
+      .scene-earthquake,
+      .scene-cell,
+      .scene-microscope,
+      .scene-plates,
+      .scene-biodiversity,
+      .scene-daynight,
+      .scene-seasons
+    ) {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+  .laboratory
+    .stage
+    > .three-wrap:not(
+      .small,
+      .scene-volcano,
+      .scene-earthquake,
+      .scene-cell,
+      .scene-microscope,
+      .scene-plates,
+      .scene-biodiversity,
+      .scene-daynight,
+      .scene-seasons
+    )
+    > .three-host {
+    position: relative;
+    inset: auto;
+    order: 0;
+    height: clamp(265px, 38dvh, 400px);
+    flex: none;
+    width: 100%;
+  }
+  .laboratory
+    .stage
+    .three-wrap:not(
+      .small,
+      .scene-volcano,
+      .scene-earthquake,
+      .scene-cell,
+      .scene-microscope,
+      .scene-plates,
+      .scene-biodiversity
+    )
+    > .scene-legend,
+  .laboratory
+    .stage
+    .three-wrap:not(
+      .small,
+      .scene-volcano,
+      .scene-earthquake,
+      .scene-cell,
+      .scene-microscope,
+      .scene-plates,
+      .scene-biodiversity
+    )
+    > .microscope-quality {
+    position: static;
+    order: 2;
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    line-height: 1.6;
+    font-size: 12px;
+    white-space: normal;
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+  }
+  .laboratory .stage .three-wrap:not(.small) > .microscope-quality {
+    order: 1;
+  }
+  .laboratory .stage .microscope-quality button {
+    min-height: 44px;
+  }
+  .laboratory .stage .three-wrap:not(.small) > .orbit-hint {
+    display: none;
+  }
+  .laboratory .stage > .study-stops summary {
+    min-height: 44px;
+    padding: 11px 14px;
+  }
+  .laboratory .stage:has(.study-stops[open]) > .three-wrap:not(.small) {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .laboratory .stage .orbit-actions {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+  }
+  .laboratory .stage .orbit-actions button {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+}
+.laboratory .stage .study-stops[open] ~ .orbit-study p {
+  margin-bottom: 4px;
+}
+
+#root dialog.plate-atlas {
+  --ui-ink: #edf7fa;
+  --ui-surface: #102632;
+  --ui-muted: #becdd3;
+  --ui-line: #435e69;
+  --ui-primary: #89e3ce;
+  --ui-selected: #224a50;
+  --ui-paper: #08141e;
+  color: #edf7fa;
+  color-scheme: dark;
+}
+#root dialog.plate-atlas :is(h2, h3, p, small, span, label, strong) {
+  color: #e6f2f4 !important;
+}
+#root dialog.plate-atlas a {
+  color: #9be9da !important;
+}
+#root dialog.plate-atlas :is(button, select) {
+  background: #18313f !important;
+  color: #e6f2f4 !important;
+  border: 1px solid #426372 !important;
+  min-height: 44px;
+}
+#root dialog.plate-atlas button[aria-pressed="true"] {
+  background: #8cdacb !important;
+  color: #0f2931 !important;
+}
+#root .plate-atlas-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+#root .plate-atlas-canvas {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+#root .plate-atlas-hint {
+  position: static;
+  padding: 8px 14px;
+  line-height: 1.55;
+}
+.atlas-orbit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#root .plate-atlas .atlas-orbit button {
+  padding: 6px 8px;
+  flex: 1;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  #root .plate-atlas aside {
+    overflow: visible;
+    min-width: 0;
+  }
+  #root .plate-atlas-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(300px, 52%) auto;
+  }
+  #root .plate-atlas select {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -8,8 +8,9 @@ import {
   CONIC_HEIGHT,
 } from "../src/conicGeometry.mjs";
 import { buildConicBench } from "../src/ConicBench.js";
-it("satisfies cone and plane equations, preserves in-plane distances, and separates nappes", () => {
-  for (const alpha of [20, 30, 45])
+it.each([20, 30, 45])(
+  "alpha=%i satisfies cone and plane equations, preserves in-plane distances, and separates nappes",
+  (alpha) => {
     for (const tilt of [0, 35, 90 - alpha, 75, 90])
       for (const offset of [0, 0.2, 0.7, 1.2]) {
         const p = { alpha, tilt, offset },
@@ -29,7 +30,8 @@ it("satisfies cone and plane equations, preserves in-plane distances, and separa
           );
         }
       }
-});
+  },
+);
 it("classifies critical and degenerate sections and renders both hyperbola branches", () => {
   const p = { alpha: 30, offset: 0.2 };
   expect(

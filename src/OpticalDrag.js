@@ -7,6 +7,7 @@ export function installOpticalDrag({
   root,
   controls,
   getParams,
+  isInspecting,
   onChange,
 }) {
   const ray = new T.Raycaster(),
@@ -60,6 +61,7 @@ export function installOpticalDrag({
     event.stopImmediatePropagation();
   }
   function down(event) {
+    if (isInspecting?.()) return;
     if (drag) {
       consume(event);
       return;

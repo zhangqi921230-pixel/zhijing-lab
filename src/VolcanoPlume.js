@@ -31,9 +31,11 @@ export function addVolcanoPlume(root) {
       void main(){vec2 p=gl_PointCoord*2.-1.;
         float n=noise(p*3.+seed)*.6+noise(p*7.+seed)*.28+noise(p*14.)*.12;
         float edge=1.-smoothstep(.48,1.,length(p)+.24*(n-.5));
-        float alpha=edge*opacity*(.68+.32*n);
+        float alpha=edge*opacity*(.45+.75*n);
         if(alpha<.005) discard;
-        vec3 tint=mix(vec3(.16,.15,.14),vec3(.62,.59,.54),n*.55+(1.-gl_PointCoord.y)*.45);
+        float sideLight=clamp(.4+.36*p.x-.32*p.y+.6*(n-.5),0.,1.);
+        vec3 tint=mix(vec3(.048,.041,.037),vec3(.53,.48,.43),sideLight*sideLight);
+        tint+=vec3(.13,.033,.002)*(1.-smoothstep(.66,.92,seed));
         gl_FragColor=vec4(tint,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -87,8 +89,14 @@ export function addVolcanoPlume(root) {
         rise = Math.max(0, age),
         strength = 0.8 + q.intensity * 0.08,
         width = (0.08 + rise * 0.11 + Math.max(0, rise - 3) * 0.16) * strength;
-      positions[i * 3] = Math.sin(a + rise * 0.12) * width + rise * 0.09;
-      positions[i * 3 + 1] = 2.15 + rise * 0.39 * strength;
+      positions[i * 3] =
+        Math.sin(a + rise * 0.12) * width +
+        rise * 0.09 +
+        0.08 * rise * Math.sin(rise * 1.45);
+      positions[i * 3 + 1] =
+        2.15 +
+        rise * 0.39 * strength +
+        0.08 * Math.sin(a + rise) * Math.min(1, rise);
       positions[i * 3 + 2] = Math.cos(a + rise * 0.12) * width;
       sizes[i] = (0.48 + rise * 0.32) * strength;
       opacity[i] = fade * (0.46 + q.intensity * 0.035);

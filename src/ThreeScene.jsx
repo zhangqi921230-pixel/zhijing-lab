@@ -1,3 +1,10 @@
+import OrbitStudyBar from "./OrbitStudyBar.jsx";
+import {
+  moveOrbit,
+  bindOrbitKeys,
+  inspectSurface,
+  fitOrbitFov,
+} from "./OrbitStudy.js";
 import MicroscopeObjectiveChoice from "./MicroscopeObjectiveChoice.jsx";
 import { useTheme } from "./Theme.jsx";
 import { applySceneTheme } from "./sceneTheme.mjs";
@@ -70,6 +77,7 @@ import {
   surfaceTexture,
   terrainDetails,
   earthTexture,
+  forgetEarthListener,
 } from "./SceneCraft.js";
 import { buildOpticalBench } from "./OpticalBench.js";
 import { buildCell } from "./CellModel.js";
@@ -155,6 +163,34 @@ function lines(parent, points, color, opacity = 1) {
   parent.add(line);
   return line;
 }
+function daylightGuides(parent, earthFrame, radius) {
+  // The great circle in the YZ plane is perpendicular to light from +X.
+  function circle(frame, color, name) {
+    const points = Array.from({ length: 192 }, (_, i) => {
+      const angle = (i * Math.PI) / 96;
+      return new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+    });
+    const line = new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(points),
+      new THREE.LineBasicMaterial({
+        color,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+    line.name = name;
+    frame.add(line);
+    return line;
+  }
+  const edge = circle(parent, "#85e8ff", "terminator");
+  edge.scale.setScalar(radius * 1.004);
+  const path = circle(earthFrame, "#ffc661", "latitude-path");
+  return (lat, angle = 0) => {
+    edge.rotation.set(0, -angle, Math.PI / 2, "YXZ");
+    path.position.y = radius * 1.006 * Math.sin(rad(lat));
+    path.scale.setScalar(radius * 1.006 * Math.cos(rad(lat)));
+  };
+}
 function earth(parent, r = 1.6) {
   const g = new THREE.Group();
   parent.add(g);
@@ -173,17 +209,20 @@ function earth(parent, r = 1.6) {
     mat("#ffffff", { map: earthTexture(), roughness: 0.83, metalness: 0 }),
   );
   atmosphere(g, r);
+  const net = new THREE.Group();
+  net.name = "earth-grid";
+  g.add(net);
   for (let lat = -60; lat <= 60; lat += 30) {
     const pts = [];
     for (let lon = 0; lon < 360; lon += 3)
       pts.push(xyz([lon, lat]), xyz([lon + 3, lat]));
-    lines(g, pts, "#a4d1cc", 0.18);
+    lines(net, pts, "#a4d1cc", 0.18);
   }
   for (let lon = 0; lon < 360; lon += 30) {
     const pts = [];
     for (let lat = -90; lat < 90; lat += 3)
       pts.push(xyz([lon, lat]), xyz([lon, lat + 3]));
-    lines(g, pts, "#a4d1cc", 0.18);
+    lines(net, pts, "#a4d1cc", 0.18);
   }
   return g;
 }
@@ -326,17 +365,48 @@ export function buildScene(root, id, p) {
       );
     }
     lines(root, orbit, "#7b9a9c", 0.5);
-    sphere(root, [0, 0, 0], 0.65, "#ffcf73", {
-      emissive: "#ffb439",
-      emissiveIntensity: 1,
-    });
+    // Surface granulation, independent of the Earth light.
+    const surface = new THREE.SphereGeometry(0.65, 144, 96);
+    const normal = surface.attributes.normal,
+      colors = [];
+    for (let i = 0; i < normal.count; i++) {
+      const x = normal.getX(i),
+        y = normal.getY(i),
+        z = normal.getZ(i);
+      const hash = Math.sin(x * 171.1 + y * 318.7 + z * 145.8) * 43758.54;
+      const grain = 0.3 + 0.6 * (hash - Math.floor(hash));
+      colors.push(1, 0.22 + 0.55 * grain, 0.025 + 0.14 * grain);
+    }
+    surface.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    mesh(
+      root,
+      surface,
+      new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
+    );
+    mesh(
+      root,
+      new THREE.SphereGeometry(1.05, 64, 40),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader:
+          "varying vec3 n; varying vec3 v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);v=-p.xyz;n=normalMatrix*normal;gl_Position=projectionMatrix*p;}",
+        fragmentShader:
+          "varying vec3 n;varying vec3 v;void main(){float edge=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(1.,.51,.12,.58*pow(edge,6.));}",
+      }),
+    );
     const location = new THREE.Group();
+    location.name = "orbit-earth";
     root.add(location);
     location.position.set(3.4 * Math.cos(a), 0, 3.4 * Math.sin(a));
     const tilt = new THREE.Group();
     location.add(tilt);
     tilt.rotation.x = -rad(23.44);
     earth(tilt, 0.68);
+    const guides = daylightGuides(location, tilt, 0.68);
+    guides(p.lat, a);
     rod(tilt, [0, -1, 0], [0, 1, 0], 0.012, "#e1e9de");
     const localSun = new THREE.Vector3(
       -Math.cos(a),
@@ -356,11 +426,15 @@ export function buildScene(root, id, p) {
       "#fbd788",
       { emissive: "#fbd788", emissiveIntensity: 0.5 },
     );
-    const sun = new THREE.PointLight("#fff4d7", 65, 20, 2);
+    const sun = new THREE.DirectionalLight("#fff4d7", 3.4);
+    sun.position.set(0, 0, 0);
+    sun.target = location;
+    sun.name = "parallel-sun";
     root.add(sun);
     const axis = new THREE.Vector3(1, 0, 0);
     root.userData.update = (state) => {
       const angle = solar(state.day, state.lat).lambda;
+      guides(state.lat, angle);
       location.position.set(3.4 * Math.cos(angle), 0, 3.4 * Math.sin(angle));
       localSun
         .set(-Math.cos(angle), 0, -Math.sin(angle))
@@ -376,7 +450,9 @@ export function buildScene(root, id, p) {
     // Fixed axis toward -Z; at lambda=pi/2 north tilts toward the Sun at origin.
   } else if (id === "daynight") {
     const g = earth(root, 1.7);
-    g.rotation.y = -rad((p.hour - 12) * 15);
+    const guides = daylightGuides(root, g, 1.7);
+    guides(p.lat);
+    g.rotation.y = rad((p.hour - 12) * 15);
     const loc = new THREE.Vector3(
       1.74 * Math.cos(rad(p.lat)),
       1.74 * Math.sin(rad(p.lat)),
@@ -388,7 +464,8 @@ export function buildScene(root, id, p) {
     });
     rod(root, [0, -2.05, 0], [0, 2.05, 0], 0.012, "#dbe8df");
     root.userData.update = (state) => {
-      g.rotation.y = -rad((state.hour - 12) * 15);
+      guides(state.lat);
+      g.rotation.y = rad((state.hour - 12) * 15);
       marker.position.set(
         1.74 * Math.cos(rad(state.lat)),
         1.74 * Math.sin(rad(state.lat)),
@@ -401,6 +478,8 @@ export default function ThreeScene({
   id,
   p,
   view = "perspective",
+  studyStops,
+  showProcess = false,
   small = false,
   preview = false,
   onPreviewError,
@@ -414,6 +493,59 @@ export default function ThreeScene({
   onUseDiagram,
 }) {
   const { theme } = useTheme();
+  const [resetToken, resetCamera] = React.useReducer((n) => n + 1, 0);
+  const [inspect, setInspect] = useState(false),
+    [message, setMessage] = useState(""),
+    [grid, setGrid] = useState(true);
+  const following = useRef(false);
+  const [follow, setFollow] = useState(false);
+  function trackEarth() {
+    const e = engine.current;
+    const earth = e?.root.getObjectByName("orbit-earth");
+    if (!earth) return;
+    if (following.current) {
+      run("reset");
+      return;
+    }
+    arm(false);
+    following.current = true;
+    setFollow(true);
+    e.controls.target.copy(earth.position);
+    e.controls.minDistance = 1.9;
+    e.camera.position
+      .copy(earth.position)
+      .add(
+        new THREE.Vector3(-earth.position.z, 1, earth.position.x)
+          .addScaledVector(earth.position, -0.35)
+          .normalize()
+          .multiplyScalar(3.05),
+      );
+    e.controls.update();
+    e.invalidate();
+  }
+  const [guide, setGuide] = useState(true);
+  const inspecting = useRef(false);
+  const sky = ["seasons", "daynight"].includes(id);
+  function arm(value, tip = "") {
+    inspecting.current = value;
+    setInspect(value);
+    setMessage(
+      value ? "轻点模型表面，把这里移到画面中心。拖动仍可旋转。" : tip,
+    );
+  }
+  function run(action) {
+    const e = engine.current;
+    if (!e || !e.controls.enabled) return;
+    e.cellCameraTransition?.cancel();
+    if (action === "reset") {
+      arm(false);
+      trackingScreen.current = false;
+      resetCamera();
+      return;
+    }
+    moveOrbit(e.camera, e.controls, action);
+    e.invalidate();
+  }
   const latest = useRef({
     p,
     view,
@@ -424,6 +556,8 @@ export default function ThreeScene({
   });
   const previousDosePulse = useRef({ id, value: dosePulse });
   latest.current = {
+    showProcess,
+    t,
     p,
     view,
     onChange,
@@ -548,6 +682,8 @@ export default function ThreeScene({
       unsubscribeTerrainTexture,
       invalidate,
       disposePicking,
+      disposeKeys,
+      releaseEarth,
       cancelMaterialWarmup,
       visibility;
     let active = true;
@@ -577,6 +713,13 @@ export default function ThreeScene({
       );
       renderer.domElement.setAttribute("aria-label", "可旋转的三维教学模型");
       renderer.domElement.setAttribute("role", "img");
+      if (!small) {
+        renderer.domElement.setAttribute(
+          "aria-label",
+          "三维教学模型，方向键旋转，加减键缩放，Home 复位视角",
+        );
+        disposeKeys = bindOrbitKeys(renderer.domElement, run);
+      }
       node.appendChild(renderer.domElement);
       scene = new THREE.Scene();
       disposeStudio = addStudio(scene, renderer, id);
@@ -636,8 +779,13 @@ export default function ThreeScene({
                       : [7, 6, 9]),
       );
       controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
+      controls.enableDamping = !window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      controls.dampingFactor = 0.13;
       controls.autoRotate = preview;
+      controls.rotateSpeed = 0.78;
+      controls.zoomSpeed = 0.82;
       controls.autoRotateSpeed = 0.55;
       controls.enabled = !preview;
       controls.enablePan = false;
@@ -724,15 +872,24 @@ export default function ThreeScene({
         if (circuitRoom)
           circuitRoom.visible =
             roomVisibleRef.current && camera.position.z > controls.target.z + 1;
+        const demo =
+          latest.current.showProcess &&
+          (id === "water" ? latest.current.p.rain > 0 : root.userData.rate > 0);
         const flow =
-          id === "contour" && latest.current.p.flow && latest.current.p.water;
+          demo ||
+          (id === "contour" && latest.current.p.flow && latest.current.p.water);
         const now = performance.now();
-        if ((flow || preview) && now - lastRender < 1000 / 30) {
+        if ((flow || controls.autoRotate) && now - lastRender < 1000 / 30) {
           if (!frame) frame = requestAnimationFrame(render);
           return;
         }
         if (flow) flowTime += Math.min(0.1, (now - lastRender) / 1000);
         lastRender = now;
+        if (root.userData.drawProcess)
+          root.userData.drawProcess(
+            { ...latest.current.p, time: latest.current.t },
+            flowTime,
+          );
         const mechanicalMotion =
           root.userData.animate?.(
             now,
@@ -754,7 +911,9 @@ export default function ThreeScene({
               window.matchMedia("(prefers-reduced-motion: reduce)").matches,
             ),
           ) || false;
-        const cameraMotion = controls.update(preview ? 1 / 30 : undefined);
+        const cameraMotion = controls.update(
+          controls.autoRotate ? 1 / 30 : undefined,
+        );
         if (id === "cell")
           renderer.domElement.dataset.cameraTransition = String(presetMotion);
         if (presetMotion)
@@ -780,6 +939,8 @@ export default function ThreeScene({
         )
           shadowPasses++;
         renderer.render(scene, camera);
+        if (import.meta.env.DEV && window.parent !== window)
+          window.dispatchEvent(new Event("paint-study"));
         if (id === "cell" && !cancelMaterialWarmup)
           cancelMaterialWarmup = scheduleCellMaterialWarmup(
             renderer,
@@ -876,7 +1037,7 @@ export default function ThreeScene({
           renderer.info.render.frame,
         );
         if (
-          (preview ||
+          (controls.autoRotate ||
             flow ||
             mechanicalMotion ||
             cameraMotion ||
@@ -907,6 +1068,31 @@ export default function ThreeScene({
           ),
           camera,
         );
+        if (inspecting.current) {
+          const hit = firstVisibleHit(
+            ray
+              .intersectObject(root, true)
+              .filter(
+                ({ object: o }) =>
+                  o.isMesh &&
+                  !o.userData.processMarker &&
+                  o.material?.visible !== false &&
+                  !(o.material?.transparent && o.material.opacity < 0.09) &&
+                  !o.material?.isShaderMaterial,
+              ),
+          );
+          if (!hit) {
+            setMessage("没有选中实体，请点模型表面，或取消选点。");
+            return;
+          }
+          cellCameraTransition?.cancel();
+          following.current = false;
+          setFollow(false);
+          inspectSurface(camera, controls, hit.point);
+          arm(false, "已对准选点。拖动可环视，复位视角可返回。");
+          invalidate();
+          return;
+        }
         if (id === "contour") {
           const surface = root.getObjectByName("terrain-surface");
           if (!surface || !latest.current.p.measure) return;
@@ -997,6 +1183,7 @@ export default function ThreeScene({
           camera,
           root,
           controls,
+          isInspecting: () => inspecting.current,
           getParams: () => latest.current.p,
           onChange: (key, value) => latest.current.onChange?.(key, value),
         });
@@ -1006,6 +1193,7 @@ export default function ThreeScene({
           camera,
           root,
           controls,
+          isInspecting: () => inspecting.current,
           getParams: () => latest.current.p,
           onChange: (key, value) => latest.current.onChange?.(key, value),
         });
@@ -1015,6 +1203,7 @@ export default function ThreeScene({
           camera,
           root,
           controls,
+          isInspecting: () => inspecting.current,
           getParams: () => latest.current.p,
           onChange: (key, value) => latest.current.onChange?.(key, value),
         });
@@ -1034,6 +1223,10 @@ export default function ThreeScene({
         const w = node.clientWidth,
           h = node.clientHeight;
         if (!w || !h) return;
+        if (renderer.domElement.dataset.quality === "detail")
+          renderer.setPixelRatio(
+            Math.min(devicePixelRatio, 2, Math.sqrt(2400000 / (w * h))),
+          );
         renderer.setSize(w, h);
         camera.aspect = w / h;
         if (
@@ -1041,6 +1234,8 @@ export default function ThreeScene({
           (id === "capacitor" && rcDetailViews[latest.current.view])
         ) {
           camera.fov = circuitDetailFov(camera.aspect);
+        } else if (["daynight", "seasons", "molecule"].includes(id)) {
+          camera.fov = fitOrbitFov(id, camera.aspect, initialFov);
         } else if (id === "lens") {
           camera.fov = opticalCameraFov(initialFov, camera.aspect);
         } else if (
@@ -1077,7 +1272,21 @@ export default function ThreeScene({
             2 *
               Math.atan(
                 Math.tan(THREE.MathUtils.degToRad(initialFov) / 2) *
-                  Math.max(1, 1.85 / camera.aspect),
+                  Math.max(
+                    1,
+                    ({
+                      photosynthesis: 1.45,
+                      volcano: 1.44,
+                      biodiversity: 1.58,
+                      microscope: 1.64,
+                      earthquake: 1.72,
+                      incline: 1.68,
+                      precipitation: 1.58,
+                      acid: 1.68,
+                      solubility: 1.67,
+                      capacitor: 1.67,
+                    }[id] ?? 1.85) / camera.aspect,
+                  ),
               ),
           );
         }
@@ -1128,6 +1337,7 @@ export default function ThreeScene({
       // The map image loads asynchronously, after the first demand-rendered frame.
       if (["daynight", "seasons"].includes(id)) {
         earthTexture(invalidate);
+        releaseEarth = () => forgetEarthListener(invalidate);
       }
       lost = (e) => {
         e.preventDefault();
@@ -1145,7 +1355,9 @@ export default function ThreeScene({
       cancelMaterialWarmup?.();
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", visibility);
+      releaseEarth?.();
       disposePicking?.();
+      disposeKeys?.();
       ro?.disconnect();
       disposeMicroscopeHover?.();
       disposeSlideDrag?.();
@@ -1165,14 +1377,35 @@ export default function ThreeScene({
   }, [id, revision]);
   useEffect(() => {
     const e = engine.current;
-    if (!e || !instrumentQuality) return;
+    if (!e) return;
+    if (small) {
+      e.controls.autoRotate = preview;
+      e.controls.enabled = false;
+      e.invalidate();
+      return;
+    }
+    if (!instrumentQuality) return;
     const detailed = instrumentQuality === "detail";
     if (preview) e.renderer.shadowMap.enabled = false;
     if (id === "water") {
       e.renderer.shadowMap.enabled = !preview && detailed;
     }
     e.root.userData.setQuality?.(instrumentQuality);
-    const ratio = Math.min(devicePixelRatio, detailed ? 1.5 : 1);
+    const ratio = Math.min(
+      devicePixelRatio,
+      detailed
+        ? Math.min(
+            2,
+            Math.sqrt(
+              2400000 /
+                Math.max(
+                  1,
+                  host.current.clientWidth * host.current.clientHeight,
+                ),
+            ),
+          )
+        : 1,
+    );
     const shadowSize = detailed ? 2048 : 1024;
     e.renderer.setPixelRatio(ratio);
     e.scene.traverse((object) => {
@@ -1197,7 +1430,7 @@ export default function ThreeScene({
     } catch {
       /* Display remains usable without browser storage. */
     }
-  }, [id, revision, instrumentQuality]);
+  }, [id, revision, instrumentQuality, preview, small]);
   useEffect(() => {
     const e = engine.current;
     if (!e) return;
@@ -1225,6 +1458,12 @@ export default function ThreeScene({
     if (e.root.userData.update) {
       const updateStarted = performance.now();
       const updated = e.root.userData.update(sceneParams);
+      if (id === "seasons" && following.current) {
+        const pos = e.root.getObjectByName("orbit-earth").position;
+        e.camera.position.add(pos.clone().sub(e.controls.target));
+        e.controls.target.copy(pos);
+        e.controls.update();
+      }
       if (id === "cell")
         e.renderer.domElement.dataset.modelUpdateMs = (
           performance.now() - updateStarted
@@ -1350,6 +1589,9 @@ export default function ThreeScene({
     e.renderer.domElement.dataset.sceneObjects = String(e.root.children.length);
   }, [id, p, t, revision, running]);
   useEffect(() => {
+    engine.current?.invalidate();
+  }, [showProcess]);
+  useEffect(() => {
     const previous = previousDosePulse.current;
     previousDosePulse.current = { id, value: dosePulse };
     if (id !== "acid" || previous.id !== id || dosePulse <= previous.value)
@@ -1383,6 +1625,13 @@ export default function ThreeScene({
       e.clearHover?.();
       e.renderer.shadowMap.needsUpdate = true;
     }
+    arm(false);
+    following.current = false;
+    setFollow(false);
+    const damping = e.controls.enableDamping;
+    e.controls.enableDamping = false;
+    e.controls.update();
+    e.controls.enableDamping = damping;
     const previousCellOrbit =
       id === "cell" ? captureOrbit(e.camera, e.controls) : null;
     e.cellCameraTransition?.cancel();
@@ -1633,7 +1882,7 @@ export default function ThreeScene({
           ? [0, 8, 0.01]
           : view === "front"
             ? [0, 1.5, 7.5]
-            : [4.5, 3.4, 7.5]),
+            : [3.6, 3.05, 7.4]),
       );
       e.controls.update();
       e.invalidate();
@@ -1796,7 +2045,7 @@ export default function ThreeScene({
         : view === "front"
           ? [0, 1.4, 11]
           : id === "volcano"
-            ? [-4.8, 6, 13.2]
+            ? [-4, 5.3, 11.8]
             : [
                   "ohm",
                   "dilution",
@@ -1807,27 +2056,31 @@ export default function ThreeScene({
                   "incline",
                 ].includes(id)
               ? [4.5, 4, 10]
-              : id === "contour"
-                ? [3.6, 5.4, 13.6]
-                : id === "molecule"
-                  ? [5, 3, 8]
-                  : [7, 6, 9]),
+              : id === "biodiversity"
+                ? [5.2, 5.2, 7.3]
+                : id === "contour"
+                  ? [3.6, 5.4, 13.6]
+                  : id === "molecule"
+                    ? [5, 3, 8]
+                    : [7, 6, 9]),
     );
     e.controls.target.set(
       id === "lens" ? 0.55 : 0,
-      id === "contour"
-        ? -0.6
-        : id === "lens"
-          ? -0.25
-          : id === "ohm"
-            ? -0.2
-            : id === "incline"
-              ? 0.65
-              : id === "volcano"
-                ? 1.3
-                : id === "precipitation"
-                  ? 1.35
-                  : 0.3,
+      sky
+        ? 0
+        : id === "contour"
+          ? -0.6
+          : id === "lens"
+            ? -0.25
+            : id === "ohm"
+              ? -0.2
+              : id === "incline"
+                ? 0.65
+                : id === "volcano"
+                  ? 1.3
+                  : id === "precipitation"
+                    ? 1.35
+                    : 0.3,
       id === "ohm" ? 0.7 : id === "cube" ? 1 - p.fold / 100 : 0,
     );
     e.controls.update();
@@ -1838,6 +2091,7 @@ export default function ThreeScene({
     id,
     revision,
     p.resetView,
+    resetToken,
     p.cellAngle,
     screenPosition,
     id === "earthquake" && view === "station" ? p.distance : null,
@@ -1846,17 +2100,30 @@ export default function ThreeScene({
   useEffect(() => {
     const e = engine.current;
     if (e) {
-      applySceneTheme(e.scene, theme);
+      if (!sky) applySceneTheme(e.scene, theme, id);
       e.invalidate();
     }
   }, [theme, id, revision]);
+  useEffect(() => {
+    const e = engine.current;
+    if (!sky || !e) return;
+    for (const name of ["terminator", "latitude-path"]) {
+      const line = e.root.getObjectByName(name);
+      if (line) line.visible = guide;
+    }
+    const net = e?.root.getObjectByName("earth-grid");
+    if (net) {
+      net.visible = grid;
+      e.invalidate();
+    }
+  }, [grid, id, revision, guide]);
   useEffect(() => {
     if (preview && error) onPreviewError?.();
   }, [preview, error, onPreviewError]);
   return (
     <>
       <div className={"three-wrap scene-" + id + " " + (small ? "small" : "")}>
-        <div className="three-host" ref={host} />
+        <div className="three-host" data-inspect={inspect} ref={host} />
         {id === "biodiversity" && !small && !error && (
           <EcologyObservation
             selected={ecologySelection}
@@ -1896,38 +2163,6 @@ export default function ThreeScene({
             </button>
           </div>
         )}
-        {!small && !error && (
-          <div className="scene-zoom" role="group" aria-label="三维场景缩放">
-            {[
-              { label: "放大三维场景", text: "+", factor: 0.82 },
-              { label: "缩小三维场景", text: "−", factor: 1.22 },
-            ].map(({ label, text, factor }) => (
-              <button
-                key={label}
-                aria-label={label}
-                onClick={() => {
-                  const e = engine.current;
-                  if (!e) return;
-                  const delta = e.camera.position
-                    .clone()
-                    .sub(e.controls.target);
-                  delta.setLength(
-                    THREE.MathUtils.clamp(
-                      delta.length() * factor,
-                      e.controls.minDistance,
-                      e.controls.maxDistance,
-                    ),
-                  );
-                  e.camera.position.copy(e.controls.target).add(delta);
-                  e.controls.update();
-                  e.invalidate();
-                }}
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        )}
         {!small && id === "contour" && (
           <div
             className="terrain-compass"
@@ -1963,7 +2198,7 @@ export default function ThreeScene({
             <span>北向</span>
           </div>
         )}
-        {!small && (
+        {!small && !sky && (
           <span className="orbit-hint">
             {id === "cell"
               ? "拖动旋转 · 点击结构近看 · Esc 返回全景"
@@ -2004,7 +2239,7 @@ export default function ThreeScene({
             ))}
           </div>
         )}
-        {!small && instrumentQuality && (
+        {!small && !sky && instrumentQuality && (
           <div
             className="microscope-quality"
             role="group"
@@ -2258,7 +2493,7 @@ export default function ThreeScene({
         )}
         {!small && id === "earthquake" && (
           <div className="scene-legend">
-            金色 P 波 · 青色 S 波 · 圆弧为地下波前的剖面截线 · 台站外形放大
+            金色 P 波 · 青色 S 波 · 彩点标记直达波前，不代表岩块运动 · 台站放大
             <br />
             震源深度 {p.depth} km · 震中距 {p.distance} km
           </div>
@@ -2313,12 +2548,46 @@ export default function ThreeScene({
             白 H · 红 O · 灰 C · 蓝 N　|　球棍结构示意
           </div>
         )}
-        {!small && ["seasons", "daynight"].includes(id) && (
-          <div className="scene-legend">
-            地表纹理示意 · 金色点为观察地点 · 尺寸与距离非同比例
-          </div>
-        )}
       </div>
+      {!small && !error && studyStops}
+      {!small && !error && sky && (
+        <div className="orbit-sky">
+          <span>
+            {guide ? "蓝线为晨昏线 · 金线为所选纬线" : "金点为观察地点"} ·
+            非等比例
+          </span>
+          {id === "seasons" && (
+            <button aria-pressed={follow} onClick={trackEarth}>
+              {follow ? "返回公转全景" : "跟随地球"}
+            </button>
+          )}
+          <div role="group" aria-label="画质">
+            画质
+            {["fluent", "detail"].map((q) => (
+              <button
+                key={q}
+                aria-pressed={instrumentQuality === q}
+                onClick={() => setInstrumentQuality(q)}
+              >
+                {q === "detail" ? "精细" : "流畅"}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {!small && !error && (
+        <OrbitStudyBar
+          run={run}
+          inspect={inspect}
+          onInspect={() => arm(!inspect)}
+          message={message}
+          sky={sky}
+          guide={guide}
+          onGuide={() => setGuide((v) => !v)}
+          grid={grid}
+          onGrid={() => setGrid((v) => !v)}
+        />
+      )}
     </>
   );
 }

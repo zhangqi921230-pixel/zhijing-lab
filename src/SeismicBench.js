@@ -1,3 +1,4 @@
+import { addSeismicTrace } from "./ProcessLayers.js";
 import * as THREE from "three";
 import { seismicRockMaterial } from "./SeismicRockMaterial.js";
 import { box, panel } from "./CircuitBench.js";
@@ -45,7 +46,7 @@ export function buildSeismicBench(root, p) {
     for (const label of captions)
       label.userData.pixelScale = view === "station" ? 0.85 : 1;
   };
-  caption(focus, "震源", [-0.42, -0.12, 0.04]);
+  caption(focus, "震源", [0.05, -0.32, 0.04]);
   caption(epicenter, "震中", [0, 0.22, 0.04]);
   const station = new THREE.Group();
   station.name = "seismic-station";
@@ -122,6 +123,9 @@ export function buildSeismicBench(root, p) {
     [1024, 64],
   );
   let last = "";
+  const drawProcess = addSeismicTrace(root);
+  root.userData.drawProcess = (state, time) =>
+    drawProcess(state, state.time || 0);
   root.userData.update = (q) => {
     updateDepthGuide(q.depth);
     vegetation.visible = q.vegetation !== 0;

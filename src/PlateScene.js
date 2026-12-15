@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { seismicRockMaterial } from "./SeismicRockMaterial.js";
 import { pineCrown } from "./TerrainEcology.js";
 import { platePoint, plateColumn } from "./plateModel.mjs";
 import { surfaceTexture } from "./SceneCraft.js";
@@ -81,15 +82,9 @@ function plateGeometry(side) {
 
 export function buildPlateScene(root, p) {
   const texture = surfaceTexture("rock");
-  const material = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    map: texture,
-    bumpMap: texture,
-    bumpScale: 0.04,
-    roughness: 1,
-    metalness: 0,
-    side: THREE.DoubleSide,
-  });
+  const material = seismicRockMaterial("#ffffff", texture, 1);
+  material.vertexColors = true;
+  material.side = THREE.DoubleSide;
   const halves = [-1, 1].map((side) => {
     const terrain = plateGeometry(side),
       mesh = new THREE.Mesh(terrain.geometry, material);
@@ -169,7 +164,7 @@ export function buildPlateScene(root, p) {
   });
   const legend = panel(
     root,
-    [0, -1.9, 2.9],
+    [0, -1.82, 2.9],
     6.3,
     0.32,
     (ctx, q) => {

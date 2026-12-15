@@ -46,12 +46,9 @@ export function seismicLabel(parent, text, position) {
     renderer.getSize(viewport);
     const unit =
       2 / (Math.max(1, viewport.y) * camera.projectionMatrix.elements[5]);
-    const height = 24 * label.userData.pixelScale;
-    label.scale.set(
-      (text.length * 15 + 16) * unit * label.userData.pixelScale,
-      height * unit,
-      1,
-    );
+    const scale = label.userData.pixelScale * (viewport.x < 460 ? 0.78 : 1);
+    const height = 24 * scale;
+    label.scale.set((text.length * 15 + 16) * unit * scale, height * unit, 1);
     label.updateMatrixWorld();
   };
   parent.add(label);

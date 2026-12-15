@@ -73,6 +73,18 @@ export function beaker(root, x) {
   surfaceMaterial.clearcoatRoughness = 0.04;
   const meniscus = add(g, liquidSurfaceGeometry(), surfaceMaterial, [0, 1, 0]);
   meniscus.name = "beaker-liquid-surface";
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.809, 0.007, 6, 96),
+    new THREE.MeshBasicMaterial({
+      color: "#bde7ef",
+      transparent: true,
+      opacity: 0.76,
+      depthWrite: false,
+    }),
+  );
+  rim.name = "liquid-contact-line";
+  rim.rotation.x = Math.PI / 2;
+  g.add(rim);
   // Relative level, not mL: no density assumption is made by this teaching model.
   if (typeof document !== "undefined") {
     const c = document.createElement("canvas");
@@ -118,6 +130,8 @@ export function beaker(root, x) {
       const h = BEAKER_SCALE_BOTTOM - 0.07 + BEAKER_SCALE_SPAN * fraction;
       meniscus.position.y = 0.07 + h;
       const radius = liquidWall.update(meniscus.position.y + MENISCUS_RISE);
+      rim.position.y = meniscus.position.y + MENISCUS_RISE;
+      rim.scale.setScalar(radius / 0.811);
       meniscus.scale.set(radius / 0.811, 1, radius / 0.811);
     },
   };
