@@ -1,3 +1,4 @@
+import { leafSurface } from "./leafSurface.mjs";
 import * as T from "three";
 import { incline, seismic } from "./advancedModels.mjs";
 import { SECTION_Z, SEISMIC_SCALE } from "./SeismicSection.js";
@@ -97,25 +98,29 @@ export function addLeafExchange(root) {
     36,
     new T.SphereGeometry(0.033, 9, 6),
   );
+  const sites = Array.from({ length: 6 }, (_, j) => {
+    const a = j * 2.39996,
+      [dx, dy] = leafSurface(0.55, 0, j),
+      x = -0.65 + Math.cos(a) * dx * 3,
+      y = (0.15 + j * 0.085 + dy) * 3,
+      z = -Math.sin(a) * dx * 3;
+    return { x, y, z, sin: Math.sin(a), cos: Math.cos(a) };
+  });
   return (time, rate) => {
     incoming.start();
     outgoing.start();
     for (let i = 0; i < Math.ceil(rate * 0.48); i++) {
-      const j = i % 6,
-        a = j * 2.39996,
-        x = -0.65 + Math.cos(a) * 0.49,
-        y = 0.15 * 3 + j * 0.255 + 0.18,
-        z = -Math.sin(a) * 0.49;
+      const { x, y, z, sin, cos } = sites[i % 6];
       const u = (i * 0.618034 + time * 0.48) % 1;
       incoming.put(
-        x + 0.57 * (1 - u) * Math.cos(a),
+        x + 0.57 * (1 - u) * cos,
         y + 0.05 + 0.26 * (1 - u),
-        z - 0.57 * (1 - u) * Math.sin(a),
+        z - 0.57 * (1 - u) * sin,
       );
       outgoing.put(
-        x - 0.32 * u * Math.sin(a),
+        x - 0.32 * u * sin,
         y + 0.045 + 0.43 * u,
-        z - 0.32 * u * Math.cos(a),
+        z - 0.32 * u * cos,
       );
     }
     incoming.finish();

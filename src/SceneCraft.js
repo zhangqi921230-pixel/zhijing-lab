@@ -61,14 +61,15 @@ export function surfaceTexture(kind, label = "") {
     ctx.strokeRect(18, 18, 476, 476);
     ctx.fillStyle = "#183d36";
     ctx.textAlign = "center";
-    ctx.font = "500 126px Georgia";
-    ctx.fillText(label, 256, 297);
+    ctx.font = "bold 166px Georgia";
+    ctx.fillText(label, 256, 310);
     ctx.font = "20px sans-serif";
     ctx.fillStyle = "#183d3688";
     ctx.fillText("知 境 · 几 何", 256, 450);
   }
   const texture = new THREE.CanvasTexture(c);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   textures.set(key, texture);
   return texture;
@@ -166,6 +167,7 @@ export function addStudio(scene, renderer, id) {
     if (id === "photosynthesis") floor.position.y = -0.99;
     if (id === "earthquake") floor.position.y = -1.75;
     if (id === "volcano") floor.position.y = -1.64;
+    if (id === "solids") floor.position.y = -1.23;
     if (id === "incline") floor.position.y = -1.25;
     floor.receiveShadow = true;
     if (id === "ohm") {

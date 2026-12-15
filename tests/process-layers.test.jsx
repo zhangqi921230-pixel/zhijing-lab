@@ -104,3 +104,35 @@ it("splits the light envelope at the calculated real image, never at a virtual i
   r.userData.update({ ...p, rays: 0 });
   expect(bundle.visible).toBe(false);
 });
+
+it("compares section areas and keeps both ruler backs attached", () => {
+  const { r, p } = setup("solids");
+  for (const radius of [0.5, 2]) {
+    const next = { ...p, radius, slice: 50 };
+    r.userData.update(next);
+    expect(observation("solids", next, 0).note).toContain("25.0%");
+    for (const i of [0, 1]) {
+      const rail = r.getObjectByName("ruler-rail-" + i);
+      expect(rail.position.x).toBeCloseTo(
+        r.getObjectByName("solid-ruler-cursor-" + i).position.x,
+      );
+      expect(rail.position.y - rail.geometry.parameters.height / 2).toBeCloseTo(
+        -0.85,
+      );
+    }
+  }
+});
+it("hides five paper hinges in volume mode", () => {
+  const { r, p } = setup("cube");
+  const hinges = r.getObjectsByProperty("name", "paper-hinge");
+  expect(hinges).toHaveLength(5);
+  r.userData.update({ ...p, fold: 100, detail: 0 });
+  r.updateMatrixWorld(true);
+  for (const h of hinges) {
+    const center = h.getWorldPosition(new T.Vector3());
+    expect(center.distanceTo(new T.Vector3(0, 0.3, 0))).toBeCloseTo(Math.SQRT2);
+    expect(h.visible).toBe(true);
+  }
+  r.userData.update({ ...p, fold: 100, detail: 2 });
+  expect(hinges.every((h) => !h.visible)).toBe(true);
+});

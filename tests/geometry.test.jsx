@@ -72,7 +72,7 @@ it("正方体完全折叠后六面中心及相对法线正确", () => {
   const centers = [],
     normals = [];
   root.traverse((o) => {
-    if (o.isMesh) {
+    if (o.isMesh && o.name.startsWith("cube-face-")) {
       centers.push(o.getWorldPosition(new THREE.Vector3()));
       normals.push(
         new THREE.Vector3(0, 1, 0).applyQuaternion(
@@ -97,7 +97,8 @@ it("展开图六面共面且没有重复中心", () => {
   root.updateMatrixWorld(true);
   const centers = [];
   root.traverse((o) => {
-    if (o.isMesh) centers.push(o.getWorldPosition(new THREE.Vector3()));
+    if (o.isMesh && o.name.startsWith("cube-face-"))
+      centers.push(o.getWorldPosition(new THREE.Vector3()));
   });
   expect(centers).toHaveLength(6);
   expect(

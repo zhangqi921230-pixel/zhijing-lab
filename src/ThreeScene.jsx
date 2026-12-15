@@ -81,7 +81,7 @@ import {
 } from "./SceneCraft.js";
 import { buildOpticalBench } from "./OpticalBench.js";
 import { buildCell } from "./CellModel.js";
-import { buildCube } from "./CubeModel.js";
+import { buildCube, cubeFov } from "./CubeModel.js";
 import { buildCircuitBench } from "./CircuitBench.js";
 import { buildGlassLab } from "./GlassLab.js";
 import { buildAdvanced, advancedBuilders } from "./AdvancedScene.js";
@@ -203,11 +203,13 @@ function earth(parent, r = 1.6) {
       r * 1.009 * Math.cos(a) * Math.sin(b),
     ];
   };
-  mesh(
+  const globe = mesh(
     g,
     new THREE.SphereGeometry(r, 128, 80),
-    mat("#ffffff", { map: earthTexture(), roughness: 0.83, metalness: 0 }),
+    mat("#437ba6", { roughness: 0.83, metalness: 0 }),
   );
+  globe.name = "earth-surface";
+  globe.userData.surfaceMap = earthTexture();
   atmosphere(g, r);
   const net = new THREE.Group();
   net.name = "earth-grid";
@@ -938,6 +940,18 @@ export default function ThreeScene({
           (renderer.shadowMap.autoUpdate || renderer.shadowMap.needsUpdate)
         )
           shadowPasses++;
+        if (sky) {
+          const globe = root.getObjectByName("earth-surface");
+          const surface = globe?.material;
+          if (surface && !surface.map) {
+            const texture = globe.userData.surfaceMap;
+            if (texture?.image?.naturalWidth) {
+              surface.map = texture;
+              surface.color.set("#ffffff");
+              surface.needsUpdate = true;
+            }
+          }
+        }
         renderer.render(scene, camera);
         if (import.meta.env.DEV && window.parent !== window)
           window.dispatchEvent(new Event("paint-study"));
@@ -962,7 +976,8 @@ export default function ThreeScene({
         }
         renderer.domElement.dataset.shadowPasses = String(shadowPasses);
         if (
-          ["precipitation", "volcano"].includes(id) &&
+          id === "precipitation" &&
+          !window.matchMedia("(max-width: 760px)").matches &&
           reagentLabel.current &&
           reagentLeader.current
         ) {
@@ -1234,6 +1249,8 @@ export default function ThreeScene({
           (id === "capacitor" && rcDetailViews[latest.current.view])
         ) {
           camera.fov = circuitDetailFov(camera.aspect);
+        } else if (id === "cube") {
+          camera.fov = cubeFov(latest.current.p.fold, camera.aspect);
         } else if (["daynight", "seasons", "molecule"].includes(id)) {
           camera.fov = fitOrbitFov(id, camera.aspect, initialFov);
         } else if (id === "lens") {
@@ -1275,15 +1292,16 @@ export default function ThreeScene({
                   Math.max(
                     1,
                     ({
-                      photosynthesis: 1.45,
+                      photosynthesis: 1.26,
+                      solids: 1.91,
                       volcano: 1.44,
-                      biodiversity: 1.58,
-                      microscope: 1.64,
-                      earthquake: 1.72,
+                      biodiversity: 1.42,
+                      microscope: 1.49,
+                      earthquake: 1.65,
                       incline: 1.68,
-                      precipitation: 1.58,
-                      acid: 1.68,
-                      solubility: 1.67,
+                      precipitation: 1.41,
+                      acid: 1.49,
+                      solubility: 1.61,
                       capacitor: 1.67,
                     }[id] ?? 1.85) / camera.aspect,
                   ),
@@ -1449,7 +1467,7 @@ export default function ThreeScene({
       e.renderer.shadowMap.needsUpdate = true;
     e.invalidate();
     if (id === "cube") {
-      e.camera.fov = 42 - (23 * p.fold) / 100;
+      e.camera.fov = cubeFov(p.fold, e.camera.aspect);
       e.camera.updateProjectionMatrix();
       e.controls.target.z = 1 - p.fold / 100;
       if (view === "top") e.camera.position.z = e.controls.target.z + 0.01;
@@ -1868,7 +1886,7 @@ export default function ThreeScene({
           ...(view === "lamp"
             ? [0.5, 3.8, 2.1]
             : view === "leaf"
-              ? [0.9, 2.25, 2.5]
+              ? [0.65, 2.12, 2.42]
               : [1.65, 0.15, 3.5]),
         );
         e.controls.update();

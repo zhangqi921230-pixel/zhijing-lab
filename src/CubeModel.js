@@ -56,13 +56,21 @@ export function buildCube(root, p) {
     return mesh;
   }
   function crease(parent) {
+    const spine = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.018, 0.018, 1.97, 12),
+      new THREE.MeshStandardMaterial({ color: "#805b34", roughness: 0.75 }),
+    );
+    spine.rotation.z = Math.PI / 2;
+    spine.name = "paper-hinge";
+    parent.add(spine);
+    creases.push(spine);
     const line = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(-1, 0.025, 0),
         new THREE.Vector3(1, 0.025, 0),
       ]),
       new THREE.LineDashedMaterial({
-        color: "#997442",
+        color: "#ffdf97",
         dashSize: 0.09,
         gapSize: 0.045,
       }),
@@ -102,10 +110,20 @@ export function buildCube(root, p) {
         cubePairs[(next.pair ?? 0) - 1]?.includes(mesh.userData.faceIndex) ??
         false;
       paper.emissive.set(selected ? "#b18a3b" : "#000000");
-      paper.emissiveIntensity = selected ? 0.2 : 0;
+      paper.emissiveIntensity = selected ? 0.32 : 0;
       outline.material.color.set(selected ? "#d99222" : "#54725d");
     }
     return true;
   };
   root.userData.update(p);
+}
+
+// The outer lid reaches furthest during the fold. Leave room for it on portrait screens.
+export function cubeFov(fold, aspect) {
+  const f = THREE.MathUtils.clamp(fold / 100, 0, 1);
+  const half =
+    THREE.MathUtils.degToRad(42 - 23 * f + 3 * Math.sin(Math.PI * f)) / 2;
+  return THREE.MathUtils.radToDeg(
+    2 * Math.atan(Math.tan(half) / Math.min(1, Math.max(0.4, aspect))),
+  );
 }

@@ -8,7 +8,7 @@ export function applySceneTheme(scene, theme, id) {
         ? "#49616e"
         : geo
           ? "#cadce4"
-          : id === "molecule"
+          : ["cell", "molecule"].includes(id)
             ? "#203448"
             : "#edf0e9";
   scene.background?.set?.(bg);

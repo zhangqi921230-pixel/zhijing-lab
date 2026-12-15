@@ -30,7 +30,25 @@ function ring(root, name, color) {
   return m;
 }
 export function buildSolidsBench(root, p) {
-  box(root, [8, 0.12, 6], "#d9d5c2", [0, -0.91, 0]);
+  const base = box(root, [8, 0.12, 6], "#334851", [0, -0.91, 0]);
+  base.material.roughness = 0.45;
+  base.material.metalness = 0.35;
+  box(root, [7.94, 0.1, 5.94], "#899fa6", [0, -1.02, 0], 0.035);
+  for (const x of [-3.6, 3.6])
+    for (const z of [-2.6, 2.6]) {
+      add(
+        root,
+        new T.CylinderGeometry(0.16, 0.18, 0.16, 24),
+        material("#27373a"),
+        "bench-foot",
+      ).position.set(x, -1.15, z);
+      add(
+        root,
+        new T.CylinderGeometry(0.06, 0.075, 0.022, 6),
+        material("#adbcc2", { metalness: 0.75 }),
+        "bench-fastener",
+      ).position.set(x, -0.845, z);
+    }
   const parts = [];
   for (let i = 0; i < 2; i++) {
     const x = i ? 1.9 : -1.9,
@@ -56,7 +74,22 @@ export function buildSolidsBench(root, p) {
       material("#f5f0dc"),
       `solid-plinth-${i}`,
     );
-    plinth.position.set(x, BASE - 0.09, 0);
+    plinth.position.set(x, BASE - 0.06, 0);
+    const seat = add(
+      root,
+      new T.CylinderGeometry(1, 1.03, 0.08, 64),
+      material("#859ca1", { metalness: 0.6 }),
+      "solid-seat-" + i,
+    );
+    seat.position.set(x, BASE - 0.16, 0);
+    const rail = box(
+      root,
+      [0.44, 3.07, 0.075],
+      "#789092",
+      [x, BASE + 1.335, -0.141],
+      0.02,
+    );
+    rail.name = "ruler-rail-" + i;
     const bottom = ring(root, `solid-base-${i}`, color),
       top = i ? null : ring(root, "solid-top", color),
       cutRing = ring(root, `solid-cut-ring-${i}`, i ? "#bd8d34" : "#287e76");
@@ -130,7 +163,7 @@ export function buildSolidsBench(root, p) {
       4.2 * SCALE,
       (ctx) => {
         ctx.setTransform(128 / 768, 0, 0, 1024 / 384, 0, 0);
-        ctx.fillStyle = "#faf7e8";
+        ctx.fillStyle = "#f6f2df";
         ctx.fillRect(0, 0, 768, 384);
         ctx.strokeStyle = "#5b6655";
         ctx.fillStyle = "#44573f";
@@ -157,6 +190,7 @@ export function buildSolidsBench(root, p) {
     );
     ruler.update({});
     const rulerMesh = ruler.object;
+    if (rulerMesh) rulerMesh.material.toneMapped = false;
     const plaque = box(
       root,
       [2.75, 0.025, 0.82],
@@ -171,10 +205,10 @@ export function buildSolidsBench(root, p) {
       2.7,
       0.78,
       (ctx, q) => {
-        ctx.fillStyle = "#f6f1df";
+        ctx.fillStyle = "#152a32";
         ctx.fillRect(0, 0, 768, 188);
         ctx.textAlign = "center";
-        ctx.fillStyle = i ? "#80622e" : "#2c6558";
+        ctx.fillStyle = i ? "#ffda87" : "#9bede2";
         ctx.font = "bold 44px sans-serif";
         ctx.fillText(i ? "圆锥" : "圆柱", 384, 51);
         ctx.font = "bold 30px sans-serif";
@@ -196,6 +230,8 @@ export function buildSolidsBench(root, p) {
       x,
       body,
       plinth,
+      seat,
+      rail,
       bottom,
       top,
       cutRing,
@@ -217,12 +253,20 @@ export function buildSolidsBench(root, p) {
       key = `${q.radius}/${q.height}`;
     parts.forEach((o, i) => {
       o.body.visible = q.solidShell !== 0;
-      for (const object of [o.measurement, o.axis, o.cursor, o.rulerMesh])
+      for (const object of [
+        o.measurement,
+        o.axis,
+        o.cursor,
+        o.rulerMesh,
+        o.rail,
+      ])
         if (object) object.visible = q.solidMeasures !== 0;
       o.updateVolume(state.fraction, r, h, o.x, BASE, q.accumulation === true);
       o.body.position.set(o.x, BASE + h / 2, 0);
       o.body.scale.set(r, h, r);
       o.plinth.scale.set(r + 0.13, 1, r + 0.13);
+      o.seat.scale.copy(o.plinth.scale);
+      o.rail.position.x = o.x + (i ? 1 : -1) * (r + 0.38);
       o.bottom.position.set(o.x, BASE, 0);
       o.bottom.scale.setScalar(r);
       if (o.top) {

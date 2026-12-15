@@ -1,6 +1,6 @@
 import { opticalState } from "./opticalModel.mjs";
 import React from "react";
-import { incline, rc, precipitate } from "./advancedModels.mjs";
+import { incline, rc, precipitate, solidsState } from "./advancedModels.mjs";
 import { photo, solubility } from "./models.mjs";
 import { reactionTiming } from "./precipitationDosing.mjs";
 
@@ -125,7 +125,8 @@ export function observation(id, p, t) {
           ? "截面经过顶点，可能退化为点或直线。"
           : "保持偏移量，比较平面倾角变化时截线的开口。",
       );
-    case "solids":
+    case "solids": {
+      const section = solidsState(p, t);
       return param(
         "slice",
         [
@@ -133,8 +134,17 @@ export function observation(id, p, t) {
           ["50%", 50],
           ["75%", 75],
         ],
-        "改变截面高度，比较圆锥和圆柱截面的半径。",
+        "截面距底面 " +
+          section.z.toFixed(2) +
+          " cm。圆柱截面半径 " +
+          p.radius +
+          " cm，圆锥截面半径 " +
+          section.sectionRadius.toFixed(2) +
+          " cm，面积为圆柱截面的 " +
+          ((100 * section.coneArea) / section.cylinderArea).toFixed(1) +
+          "%。",
       );
+    }
     case "cube":
       return param(
         "fold",
@@ -143,7 +153,9 @@ export function observation(id, p, t) {
           ["半折", 50],
           ["合拢", 100],
         ],
-        "跟踪同一条棱。折叠只改变相邻面的夹角，面本身大小不变。",
+        "每道折痕已转过 " +
+          Number((p.fold * 0.9).toFixed(1)) +
+          "°。点选一个面，寻找合拢后与它相对的面。",
       );
     case "molecule":
       return param(
