@@ -118,6 +118,7 @@ export default function GeographyLab({ goHome, open }) {
       flush();
     };
   }, []);
+  const [lensPanel, setLensPanel] = useState(null);
   const reading = useRef(null),
     chapterList = useRef(null);
   useEffect(() => {
@@ -278,7 +279,13 @@ export default function GeographyLab({ goHome, open }) {
           <h1>{c[0]}</h1>
           <span>{c[1]}</span>
         </header>
-        <SceneLoader id="contour" p={p} view={view} onChange={change} />
+        <SceneLoader
+          lensPanel={lensPanel}
+          id="contour"
+          p={p}
+          view={view}
+          onChange={change}
+        />
         <div className="geo-views" role="group" aria-label="地形视图">
           {[
             ["perspective", "立体"],
@@ -352,6 +359,7 @@ export default function GeographyLab({ goHome, open }) {
             {String(chapter).padStart(2, "0")} / FIELD NOTES
           </p>
           <h2>{c[0]}</h2>
+          <div ref={setLensPanel} className="geo-detail" />
           <p>{c[2]}</p>
           {chapter === 1 && (
             <section className="geo-scan" aria-label="水平截面演示">

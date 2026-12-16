@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import DetailLens, { publishDetail } from "./DetailLens.jsx";
 import { pinholeLayout } from "./opticalGeometryModels.mjs";
 import { globeMaterial, watchMaps, solarDisc } from "./CelestialMaterials.js";
@@ -524,6 +525,7 @@ export default function ThreeScene({
   p,
   view = "perspective",
   studyStops,
+  lensPanel,
   showProcess = false,
   small = false,
   preview = false,
@@ -2820,9 +2822,17 @@ export default function ThreeScene({
           {plateVisibility.arrows ? " 橙色箭头表示相对运动方向。" : ""}
         </div>
       )}
-      {!small && !preview && !error && (
-        <DetailLens key={revision} {...{ id, host, engine }} />
-      )}
+      {!small &&
+        !preview &&
+        !error &&
+        (lensPanel ? (
+          createPortal(
+            <DetailLens key={revision} {...{ id, host, engine }} />,
+            lensPanel,
+          )
+        ) : (
+          <DetailLens key={revision} {...{ id, host, engine }} />
+        ))}
       {!small && !error && studyStops}
       {!small && !error && sky && (
         <div className="orbit-sky">

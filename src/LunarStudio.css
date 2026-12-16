@@ -320,3 +320,17 @@
     font-size: 12px;
   }
 }
+
+/* This panel remains on the night sky in either site theme. */
+#root .lunar-orbit .detail-lens button {
+  background: #163249;
+  color: #f3f8ff;
+  border: 1px solid #567793;
+}
+#root
+  .lunar-orbit
+  .detail-lens
+  button:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
+  background: #f5d792;
+  color: #132c40;
+}

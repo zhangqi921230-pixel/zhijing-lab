@@ -115,6 +115,12 @@
   min-height: 44px;
   margin: 0;
   accent-color: #20786b;
+  background: linear-gradient(
+      to right,
+      #379786 var(--lens-value),
+      #9eafa9 var(--lens-value)
+    )
+    center / 100% 5px no-repeat;
 }
 .detail-window button {
   font-size: 14px;

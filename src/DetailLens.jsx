@@ -146,6 +146,7 @@ function Crop({ id, host, engine }) {
               min="0"
               max="100"
               value={value}
+              style={{ "--lens-value": value + "%" }}
               onChange={(e) => {
                 follow(false);
                 set(+e.target.value);

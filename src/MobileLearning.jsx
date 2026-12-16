@@ -24,7 +24,7 @@ const destinations = {
   scene:
     ".geo-stage, .motion-stage, .chem-apparatus, .exploration-stage, .stage",
   controls:
-    ".stage-tools, .motion-stage .desk-scrub, .motion-transport, .chem-playbar, .lunar-transport, .exploration-stage > .exploration-actions, .geo-scan",
+    ".photon-controls, .stage-tools, .motion-stage .desk-scrub, .motion-transport, .chem-playbar, .lunar-transport, .exploration-stage > .exploration-actions, .geo-scan",
   settings:
     ".control-panel, .motion-notes, .chem-notes, .exploration-notes, .geo-panel",
   chapters:
@@ -36,12 +36,26 @@ export default function MobileLearningNav({ goHome }) {
       [...document.querySelectorAll(selector)].find(
         (e) => e.getClientRects().length,
       );
-    const target = visible(destinations[key]) || visible(destinations.settings);
+    // The mobile toolbar precedes some diagrams and can fill the viewport.
+    // Jump directly to the visible experiment, keeping the playback state.
+    const subject =
+      key === "scene" &&
+      visible(
+        ".stage .three-host, .stage .linear-workspace, .stage .proof-boards, .stage .energy-chain, .stage .gamete-journey-scroll, .stage .genetics-grid, .stage .condition-grid, .photon-stage, .stage .conservation-canvas, .stage .projectile-workspace, .lunar-orbit .three-host, .geo-stage .three-host",
+      );
+    const target =
+      subject || visible(destinations[key]) || visible(destinations.settings);
     if (!target) return;
     target.scrollIntoView({
-      block: target.matches(".desk-scrub") ? "end" : "start",
+      block:
+        subject && target.clientHeight < window.innerHeight - 100
+          ? "center"
+          : target.matches(".desk-scrub")
+            ? "end"
+            : "start",
       behavior: "instant",
     });
+    if (subject) return;
     const control = target.querySelector(
       "button:not(:disabled), select, input:not(:disabled)",
     );

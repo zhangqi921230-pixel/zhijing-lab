@@ -49,3 +49,41 @@ it("selects all chapters through the same callback and jumps to real controls wi
     host.remove();
   }
 });
+
+it("lands on the diagram instead of a long toolbar and leaves playback paused", async () => {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host),
+    play = vi.fn();
+  try {
+    await act(async () =>
+      root.render(
+        <>
+          <div className="stage">
+            <div className="stage-tools">
+              <button onClick={play}>播放</button>
+            </div>
+            <div className="three-host" />
+          </div>
+          <MobileLearningNav />
+        </>,
+      ),
+    );
+    const stage = host.querySelector(".stage"),
+      diagram = host.querySelector(".three-host");
+    for (const el of [stage, diagram]) {
+      el.getClientRects = () => [{}];
+      el.scrollIntoView = vi.fn();
+    }
+    await act(async () =>
+      host.querySelectorAll(".mobile-learning-nav button")[2].click(),
+    );
+    expect(diagram.scrollIntoView).toHaveBeenCalledOnce();
+    expect(stage.scrollIntoView).not.toHaveBeenCalled();
+    expect(play).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+  }
+});
