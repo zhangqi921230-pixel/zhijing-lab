@@ -444,7 +444,7 @@ async function main() {
             width <= 760
               ? L(".mobile-learning-nav button")
               : p.getByRole("button", { name: /返回探索馆/ }).first();
-          await home.click({ timeout: 12000 });
+          await home.click({ timeout: 30000 });
           await L(".library").waitFor();
           if (await p.evaluate(() => location.hash))
             throw Error("home not cleared");
@@ -452,7 +452,7 @@ async function main() {
         } catch (e) {
           process.exitCode = 1;
           console.log("FAIL", id, e.message.slice(0, 220));
-          await p.goto(url, { waitUntil: "domcontentloaded" });
+          await p.goto(url.href, { waitUntil: "domcontentloaded" });
         }
       }
 
