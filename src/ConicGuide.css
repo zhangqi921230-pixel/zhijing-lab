@@ -85,8 +85,8 @@
 }
 .conic-plot-host {
   padding: 12px;
-  margin: 12px;
-  max-width: 320px;
+  margin: 12px auto;
+  width: min(320px, calc(100% - 24px));
   border: 1px solid #d8d3c6;
   border-radius: 10px;
   background: #fffefa;
@@ -113,38 +113,10 @@
   [data-scene="conics"] .lab-heading {
     margin-bottom: 14px;
   }
-  [data-scene="conics"] .stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 470px;
-    height: calc(100dvh - 190px);
-  }
-  [data-scene="conics"] .stage .three-wrap:not(.small) {
-    flex: 1;
-    min-height: 240px;
-    height: auto;
-    aspect-ratio: auto;
-  }
-  [data-scene="conics"] .stage > :not(.three-wrap) {
-    flex-shrink: 0;
-  }
   [data-scene="conics"] .stage-tools {
     padding: 8px 12px;
     gap: 8px;
     flex-wrap: wrap;
-  }
-  [data-scene="conics"] .conic-plot-host {
-    position: absolute;
-    right: 12px;
-    bottom: 106px;
-    z-index: 2;
-    width: clamp(150px, 16vw, 225px);
-    margin: 0;
-    box-shadow: 0 4px 16px #34312312;
-  }
-  .conic-plot-host small {
-    font-size: 10px;
   }
 }
 
@@ -181,8 +153,5 @@
 @media (max-width: 760px) {
   .conic-plot-expand {
     min-height: 44px;
-  }
-  .conic-plot-host:has(.is-expanded) {
-    max-width: none;
   }
 }

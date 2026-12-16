@@ -104,6 +104,20 @@
 .geo-stage .three-host {
   height: 100%;
 }
+@media (min-width: 1200px) and (min-height: 681px) {
+  .geo-stage:has(.orbit-study) {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 10px;
+    padding: 24px 26px;
+  }
+  .geo-stage:has(.orbit-study) > :is(.geo-title, .geo-views, .geo-level-chip) {
+    position: relative;
+    inset: auto;
+    max-width: calc(100% - 380px);
+  }
+}
 .geo-title {
   position: absolute;
   top: 28px;
@@ -762,7 +776,7 @@
   line-height: 1;
 }
 .geo-map.expanded {
-  width: min(420px, calc(100% - 40px));
+  width: min(420px, calc(100% - 40px), calc(100dvh - 380px));
   z-index: 4;
   box-shadow: 0 12px 36px #0007;
 }
@@ -849,8 +863,8 @@
 
 .terrain-compass {
   position: absolute;
-  top: 132px;
-  right: 24px;
+  top: 18px;
+  right: 16px;
   width: 58px;
   pointer-events: none;
   text-align: center;
@@ -870,7 +884,7 @@
   margin-top: 3px;
   letter-spacing: 2px;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1199px), (max-height: 680px) {
   .terrain-compass {
     width: 44px;
     right: 54px;

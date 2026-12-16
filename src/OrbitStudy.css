@@ -79,7 +79,7 @@
 }
 .geo-stage .orbit-study {
   position: absolute;
-  right: 10px;
+  right: 86px;
   top: 12px;
   z-index: 4;
   max-width: min(310px, 46%);
@@ -91,7 +91,7 @@
   gap: 0;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1199px), (max-height: 680px) {
   .geo-workspace .geo-stage:has(.orbit-study) {
     display: flex;
     flex-direction: column;
@@ -110,6 +110,7 @@
       .orbit-study,
       .geo-map,
       .geo-scale-note,
+      .geo-surface-legend,
       .three-wrap
     ) {
     position: relative;
@@ -148,12 +149,15 @@
     order: 5;
     font-size: 11px;
   }
-  .geo-stage .geo-map {
+  .geo-stage .geo-surface-legend {
     order: 6;
+  }
+  .geo-stage .geo-map {
+    order: 7;
     width: min(240px, 85%);
   }
-  .geo-stage .geo-map.expanded {
-    width: 96%;
+  .geo-workspace .geo-stage .geo-map.expanded {
+    width: min(96%, 420px);
   }
   .geo-stage .orbit-hint {
     display: none;
@@ -422,7 +426,6 @@
 }
 
 @media (max-width: 760px) {
-  #root .laboratory .stage .scene-microscope:not(.small) > .scene-legend,
   #root
     .laboratory
     .stage

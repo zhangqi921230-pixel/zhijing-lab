@@ -1133,18 +1133,10 @@ svg {
   fill: none;
 }
 .microscope-field {
-  position: absolute;
-  right: 18px;
-  top: 62px;
-  z-index: 2;
-  width: 255px;
-  background: #f4f4e9ee;
-  border: 1px solid #d2dcd0;
-  border-radius: 14px;
-  padding: 12px;
-  color: #254d42;
-  pointer-events: none;
-  box-shadow: 0 8px 32px #1d4b3914;
+  min-width: 0;
+  padding: 14px;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
 }
 .microscope-field header {
   display: flex;
@@ -1159,11 +1151,6 @@ svg {
 .microscope-field footer {
   font-size: 11px;
   line-height: 1.6;
-}
-.microscope-field:has(.specimen-photo-name) {
-  max-height: calc(100% - 82px);
-  overflow-y: auto;
-  pointer-events: auto;
 }
 .specimen-photo-controls {
   pointer-events: auto;
@@ -1246,19 +1233,6 @@ svg {
     font-size: 10px;
     padding: 6px 8px;
   }
-  .microscope-field {
-    width: 145px;
-    right: 8px;
-    top: 52px;
-    padding: 7px;
-  }
-  .microscope-field footer {
-    font-size: 9px;
-  }
-  .microscope-field small {
-    font-size: 8px;
-  }
-  .stage .microscope-field,
   .stage .process-chart,
   .stage .force-diagram {
     position: relative;
@@ -1268,21 +1242,6 @@ svg {
     padding: 12px;
     box-shadow: none;
   }
-  .stage .microscope-field {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 8px 12px;
-  }
-  .stage .microscope-field header {
-    grid-column: 1 / -1;
-  }
-  .stage .microscope-field svg,
-  .microscope-field canvas {
-    grid-row: 2 / 4;
-  }
-  .stage .microscope-field footer,
-  .stage .microscope-field small,
   .stage .force-diagram > span {
     font-size: 12px;
   }
@@ -1428,13 +1387,6 @@ svg {
 [data-scene="lens"] .advanced-caption strong {
   color: var(--ui-gold);
 }
-.scene-ohm .scene-legend,
-.scene-dilution .scene-legend,
-.scene-solubility .scene-legend {
-  top: auto;
-  bottom: 48px;
-  max-width: calc(100% - 32px);
-}
 .representation-switch button {
   color: #334c4b;
   padding: 7px 13px;
@@ -1476,6 +1428,8 @@ svg {
 .stage-tools > div {
   display: flex;
   gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 .stage-tools .btn {
   min-height: 34px;
@@ -1504,6 +1458,8 @@ svg {
   padding: 6px 10px;
 }
 .cell-view-controls .view-switch {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: flex-start;
 }
 .cell-view-controls .view-switch > span {
@@ -1877,7 +1833,7 @@ th {
   font-weight: 500;
   white-space: nowrap;
 }
-td:nth-child(2) {
+.record-scroll td:nth-child(2) {
   min-width: 200px;
 }
 td {
@@ -3655,14 +3611,6 @@ td {
 .microscope-field header > span {
   margin-right: auto;
 }
-.stage .microscope-field.expanded {
-  width: min(460px, calc(100% - 36px));
-  max-height: calc(100% - 145px);
-  overflow-y: auto;
-  pointer-events: auto;
-  z-index: 5;
-  box-shadow: 0 14px 48px #0005;
-}
 .field-fine-controls {
   display: flex;
   justify-content: center;
@@ -3715,25 +3663,11 @@ td {
   text-align: center;
   color: #687f71;
 }
-@media (max-width: 900px) {
-  .stage .microscope-field.expanded {
-    width: calc(100% - 24px);
-    max-height: none;
-    display: block;
-  }
-}
-
 .microscope-parts {
-  position: absolute;
-  left: 16px;
-  bottom: 45px;
-  z-index: 4;
-  width: min(245px, calc(100% - 32px));
-  color: #e9e8dd;
-  background: #17262df2;
-  border: 1px solid #66726a;
-  border-radius: 8px;
-  box-shadow: 0 6px 22px #0003;
+  min-width: 0;
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+  border-top: 1px solid var(--ui-line);
 }
 .microscope-parts > button {
   width: 100%;
@@ -4128,13 +4062,6 @@ body:has(
   color: #172127;
   background: #d0b779;
 }
-[data-scene="microscope"] .microscope-field {
-  background: #101a20f5;
-  border-color: #49524b;
-  color: #e7e5d7;
-  box-shadow: 0 10px 28px #0005;
-  border-radius: 8px;
-}
 [data-scene="microscope"] .microscope-field small,
 [data-scene="microscope"] .specimen-photo-controls > span[role="status"] {
   color: #aab8b5;
@@ -4174,9 +4101,6 @@ body:has(
   }
   [data-scene="microscope"] .lab-heading h1 {
     font-size: clamp(27px, 2.15vw, 36px);
-  }
-  [data-scene="microscope"] .stage .three-wrap {
-    height: clamp(500px, 66vh, 760px);
   }
   [data-scene="microscope"] .control-panel {
     padding: 18px;
@@ -4236,19 +4160,6 @@ body:has(
 .plate-layer-controls button:hover {
   outline: 1px solid #d0b779;
 }
-@media (max-width: 600px) {
-  [data-scene="plates"] .stage .three-wrap:not(.small) {
-    height: 420px;
-    background: #0b1723;
-  }
-  [data-scene="plates"] .three-wrap:not(.small) > .three-host {
-    bottom: 110px;
-  }
-  [data-scene="plates"] .plate-layer-controls {
-    left: 12px;
-    bottom: 50px;
-  }
-}
 .microscope-quality > span {
   padding: 0 6px;
 }
@@ -4305,20 +4216,11 @@ body:has(
   opacity: 0.4;
   cursor: default;
 }
-@media (min-width: 901px) {
-  [data-scene="microscope"] .microscope-field:not(.expanded) {
-    max-height: calc(100% - 210px);
-    overflow-y: auto;
-    pointer-events: auto;
-    scrollbar-width: thin;
-    scrollbar-color: #66766c #152127;
-  }
-}
 .microscope-hover-hint {
   position: absolute;
   top: 56px;
   left: 64px;
-  max-width: calc(100% - 360px);
+  max-width: calc(100% - 90px);
   z-index: 4;
   padding: 7px 10px;
   border: 1px solid #8c794a;
@@ -4331,119 +4233,6 @@ body:has(
 }
 .microscope-hover-hint[hidden] {
   display: none;
-}
-@media (max-width: 900px), (min-width: 901px) and (max-height: 800px) {
-  .microscope-hover-hint {
-    max-width: calc(100% - 90px);
-  }
-  [data-scene="microscope"] .stage .three-wrap:not(.small) {
-    height: auto;
-    min-height: 0;
-    aspect-ratio: auto;
-    padding-bottom: 12px;
-    background: #0d151b;
-  }
-  [data-scene="microscope"] .three-wrap:not(.small) > .three-host {
-    position: relative;
-    inset: auto;
-    height: clamp(320px, 50vw, 440px);
-  }
-  [data-scene="microscope"] .microscope-quality {
-    position: relative;
-    inset: auto;
-    width: fit-content;
-    max-width: calc(100% - 24px);
-    margin: 12px;
-    flex-wrap: wrap;
-  }
-  [data-scene="microscope"] .orbit-hint {
-    top: calc(clamp(320px, 50vw, 440px) - 32px);
-    bottom: auto;
-  }
-  [data-scene="microscope"] .microscope-parts {
-    position: relative;
-    inset: auto;
-    width: calc(100% - 24px);
-    margin: 12px;
-    box-shadow: none;
-  }
-  [data-scene="microscope"] .stage .microscope-field {
-    display: block;
-    position: relative;
-    inset: auto;
-    width: calc(100% - 24px);
-    max-height: none;
-    margin: 12px;
-    padding: 12px;
-    box-shadow: none;
-  }
-  [data-scene="microscope"] .microscope-field canvas {
-    width: min(100%, 360px);
-    margin: 12px auto;
-  }
-  [data-scene="microscope"] .microscope-field.expanded canvas {
-    width: min(100%, 520px);
-  }
-}
-@media (min-width: 901px) and (max-height: 800px) {
-  [data-scene="microscope"] .stage .microscope-field {
-    display: grid;
-    grid-template-columns: minmax(180px, 1fr) minmax(190px, 1fr);
-    gap: 8px 18px;
-    align-items: start;
-    overflow: visible;
-  }
-  [data-scene="microscope"] .microscope-field > * {
-    grid-column: 1 / -1;
-  }
-  [data-scene="microscope"]
-    .microscope-field
-    > .microscope-observation-caption {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  [data-scene="microscope"] .microscope-field > .microscope-comparison-fields {
-    grid-column: 1;
-    grid-row: 3 / 7;
-  }
-  [data-scene="microscope"] .microscope-field > .microscope-light-controls {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  [data-scene="microscope"] .microscope-field > .microscope-objective-choice {
-    grid-column: 2;
-    grid-row: 3;
-  }
-  [data-scene="microscope"] .microscope-field > .field-stage-controls {
-    grid-column: 2;
-    grid-row: 4;
-  }
-  [data-scene="microscope"] .microscope-field > .field-fine-controls {
-    grid-column: 2;
-    grid-row: 5;
-  }
-  [data-scene="microscope"]
-    .microscope-field.comparing
-    > .microscope-comparison-fields {
-    grid-column: 1 / -1;
-    grid-row: 5;
-  }
-  [data-scene="microscope"]
-    .microscope-field.comparing
-    > .microscope-objective-choice {
-    grid-column: 1;
-    grid-row: 3;
-  }
-  [data-scene="microscope"] .microscope-field.comparing > .field-fine-controls {
-    grid-column: 2;
-    grid-row: 3;
-  }
-  [data-scene="microscope"]
-    .microscope-field.comparing
-    > .field-stage-controls {
-    grid-column: 1 / -1;
-    grid-row: 4;
-  }
 }
 .microscope-quiz fieldset {
   border: 0;
@@ -4526,9 +4315,6 @@ body:has(
   cursor: pointer;
   color: #d0b779;
 }
-.stage .microscope-field.comparing.expanded {
-  width: min(640px, calc(100% - 36px));
-}
 .microscope-field.comparing .microscope-comparison-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -4538,9 +4324,6 @@ body:has(
   grid-template-columns: 1fr;
 }
 @media (max-width: 600px) {
-  .stage .microscope-field.comparing.expanded {
-    width: calc(100% - 24px);
-  }
   .microscope-field.comparing .microscope-comparison-fields {
     grid-template-columns: 1fr;
   }
