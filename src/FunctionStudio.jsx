@@ -507,7 +507,7 @@ export default function FunctionStudio({
             stroke="#617c6a"
             markerEnd="url(#function-arrow)"
           />
-          <text x={right + 4} y="311" fill="#43604a" fontSize="17">
+          <text x={right + 4} y="273" fill="#43604a" fontSize="17">
             x
           </text>
           <text x="327" y="53" fill="#43604a" fontSize="17">
@@ -555,7 +555,7 @@ export default function FunctionStudio({
                 {labels && (
                   <text
                     x={left + 8}
-                    y={Math.max(78, graphPoint(0, p.b, extent)[1] - 10)}
+                    y="36"
                     fill="var(--ui-primary)"
                     fontSize="17"
                   >
@@ -641,7 +641,7 @@ export default function FunctionStudio({
                     {labels && (
                       <text
                         x={vertical ? Math.min(right - 12, x + 10) : right - 10}
-                        y={vertical ? 85 : Math.max(82, y - 10)}
+                        y={vertical ? 85 : 26}
                         textAnchor={
                           vertical && x < right - 140 ? "start" : "end"
                         }

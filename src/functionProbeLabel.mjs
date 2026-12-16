@@ -85,6 +85,11 @@ export function functionProbeLabel(
       [px + gap + offset * scale, py + gap],
       [px - gap - width - offset * scale, py - gap - height],
       [px - gap - width - offset * scale, py + gap],
+      // Include high and low slots that still clear the vertical axis.
+      [px + gap, py - gap - height - offset * scale],
+      [px - width - gap, py - gap - height - offset * scale],
+      [px + gap, py + gap + offset * scale],
+      [px - width - gap, py + gap + offset * scale],
     ])
     .map(([x, y], index) => {
       const rect = {

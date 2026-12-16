@@ -139,7 +139,13 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
         <text x="51" y="57" fill="var(--ui-muted)" fontSize="14">
           y / m
         </text>
-        <text x="657" y="462" fill="var(--ui-muted)" fontSize="14">
+        <text
+          x="679"
+          y="487"
+          textAnchor="end"
+          fill="var(--ui-muted)"
+          fontSize="14"
+        >
           x / m
         </text>
         <path

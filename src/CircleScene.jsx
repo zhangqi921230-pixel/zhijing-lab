@@ -343,7 +343,7 @@ export default function CircleScene({ p, onChange, chapter = 1 }) {
       )}
       <svg
         className="circle-cord"
-        viewBox="0 0 960 204"
+        viewBox="0 0 960 246"
         role="img"
         aria-label={`圆周展开测量，长度 ${format(2 * Math.PI * p.r)} 厘米；直径 ${format(2 * p.r)} 厘米，周长与直径之比为 π`}
       >
@@ -384,7 +384,7 @@ export default function CircleScene({ p, onChange, chapter = 1 }) {
         })}
         <text
           x="480"
-          y="123"
+          y="134"
           textAnchor="middle"
           fill="var(--ui-muted)"
           fontSize="14"
@@ -396,7 +396,7 @@ export default function CircleScene({ p, onChange, chapter = 1 }) {
             <g key={i}>
               <rect
                 x={cordStart + i * diameterLength}
-                y="143"
+                y="155"
                 width={diameterLength}
                 height="12"
                 fill={i % 2 ? "#d7e5ec" : "#b8d0dd"}
@@ -405,7 +405,7 @@ export default function CircleScene({ p, onChange, chapter = 1 }) {
               />
               <text
                 x={cordStart + (i + 0.5) * diameterLength}
-                y="177"
+                y="194"
                 textAnchor="middle"
                 fill="#3b7194"
                 fontSize="16"
@@ -415,13 +415,13 @@ export default function CircleScene({ p, onChange, chapter = 1 }) {
             </g>
           ))}
           <path
-            d={`M${cordStart + 3 * diameterLength} 149H${cordStart + cordLength}`}
+            d={`M${cordStart + 3 * diameterLength} 161H${cordStart + cordLength}`}
             stroke="#b47e2b"
             strokeWidth="6"
           />
           <text
             x="480"
-            y="201"
+            y="231"
             textAnchor="middle"
             fill="#3b7194"
             fontSize="16"

@@ -50,7 +50,7 @@ export default function ProjectileLauncher({ x, y, angle }) {
           const a = i * 5,
             start = launchDialPoint(a, i % 3 ? 40 : 36),
             end = launchDialPoint(a, 44),
-            label = launchDialPoint(a, 52);
+            label = launchDialPoint(a, i % 6 ? 76 : 54);
           return (
             <g key={a}>
               <path

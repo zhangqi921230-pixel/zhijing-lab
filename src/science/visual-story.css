@@ -107,6 +107,11 @@
   font-size: 12px;
   color: var(--muted);
 }
+.story-credit a {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .story-credit a,
 .story-sources a,
 .story-comparison a {

@@ -402,7 +402,7 @@
     margin: 0;
     flex-shrink: 0;
   }
-  .geo-chapters > .geo-eyebrow,
+  .geo-chapter-scroll > .geo-eyebrow,
   .geo-shortcut {
     display: none;
   }
@@ -702,16 +702,20 @@
 }
 .geo-chapters {
   height: 100dvh;
-  overflow-y: auto;
-  scroll-padding-top: 48px;
   box-sizing: border-box;
 }
 @media (min-width: 761px) {
+  .geo-chapters {
+    display: flex;
+    flex-direction: column;
+  }
   .geo-home {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    box-shadow: 0 -24px var(--ui-surface), 0 1px var(--ui-line);
+    flex-shrink: 0;
+    box-shadow: 0 1px var(--ui-line);
+  }
+  .geo-chapter-scroll {
+    overflow-y: auto;
+    scroll-padding-block: 6px;
   }
 }
 @media (max-width: 760px) {

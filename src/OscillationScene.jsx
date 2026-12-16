@@ -143,7 +143,7 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
             ["y", 310, "竖直分量 y(t)"],
           ].map(([key, base, label]) => (
             <g key={key}>
-              <text x="532" y={base - 70}>
+              <text x="563" y={base - 70}>
                 {label}
               </text>
               <path d={`M535 ${base}H850`} stroke="var(--ui-muted)" />

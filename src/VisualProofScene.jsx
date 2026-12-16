@@ -155,7 +155,7 @@ export default function VisualProofScene({
                 ab/2
               </text>
             </g>
-            <text x="450" y="445" textAnchor="middle" fontSize="24">
+            <text x="450" y="460" textAnchor="middle" fontSize="24">
               外框面积 − 四个三角形面积 = 中央正方形面积
             </text>
             <text x="450" y="495" textAnchor="middle" fontSize="27" fill={gold}>
@@ -317,11 +317,11 @@ export default function VisualProofScene({
                 </g>
               )}
               <path
-                d={`M330 ${R[1]}H545`}
+                d={`M330 ${R[1]}H783`}
                 stroke={muted}
                 strokeDasharray="5 5"
               />
-              <text x="500" y={R[1] - 12} fill={muted}>
+              <text x="792" y={R[1] + 6} fill={muted}>
                 法线
               </text>
               {[O, E].map((point, i) => {

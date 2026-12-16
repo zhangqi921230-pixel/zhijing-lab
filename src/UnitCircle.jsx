@@ -181,7 +181,7 @@ export default function UnitCircle({ p, onChange, onObserve }) {
           <text x="211" y="114">
             x
           </text>
-          <text x="128" y="22">
+          <text x="101" y="22">
             y
           </text>
         </g>

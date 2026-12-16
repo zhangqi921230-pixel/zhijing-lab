@@ -399,6 +399,8 @@
   touch-action: none;
 }
 .chem-3d-label {
+  /* Keep new labels off the canvas until the first camera projection. */
+  transform: translateX(-110%);
   position: absolute;
   left: 0;
   top: 0;

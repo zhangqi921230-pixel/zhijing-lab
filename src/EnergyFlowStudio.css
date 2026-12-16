@@ -241,6 +241,9 @@
     margin: 6px 0;
   }
   .energy-link i {
+    width: fit-content;
+    margin-inline: auto;
+    pointer-events: none;
     transform: rotate(90deg);
   }
   .energy-chain.is-running .energy-link.reached i {

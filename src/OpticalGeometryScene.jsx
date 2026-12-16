@@ -178,7 +178,7 @@ export default function OpticalGeometryScene({
           <text x="450" y="565" textAnchor="middle">
             小孔
           </text>
-          <text x={sx} y="565" textAnchor="middle">
+          <text x={sx} y="565" textAnchor={sx < 565 ? "start" : "middle"}>
             光屏 · 倒立像
           </text>
           {guides && (

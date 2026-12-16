@@ -154,7 +154,8 @@ export default function SimilarAreaTiles({ p, time, onSeek }) {
                     />
                     <text
                       x={cx}
-                      y={cy + 6}
+                      y={cy + 5}
+                      style={{ fontSize: q.unit === 1 ? 17 : 14 }}
                       textAnchor="middle"
                       pointerEvents="none"
                     >

@@ -39,7 +39,7 @@ function Plot({
   return (
     <svg
       className="science-plot"
-      viewBox="0 0 700 300"
+      viewBox="0 0 700 318"
       role="img"
       aria-label={`${yLabel}随${xLabel}变化的图像`}
     >
@@ -65,7 +65,7 @@ function Plot({
       <text x="55" y="22">
         {yLabel}
       </text>
-      <text x="645" y="290" textAnchor="end">
+      <text x="645" y="305" textAnchor="end">
         {xLabel}
       </text>
       {points && (

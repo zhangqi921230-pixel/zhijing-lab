@@ -16,7 +16,7 @@ export default function SeismicArrival({ p, time, onSeek }) {
         </span>
       </header>
       <svg
-        viewBox="0 0 720 250"
+        viewBox="0 0 720 276"
         role="slider"
         tabIndex="0"
         aria-valuemin={0}
@@ -117,11 +117,16 @@ export default function SeismicArrival({ p, time, onSeek }) {
           />
         ))}
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-          <text key={f} x={x(f * end)} y="218" textAnchor="middle">
+          <text
+            key={f}
+            x={x(f * end)}
+            y="228"
+            textAnchor={f === 0 ? "start" : "middle"}
+          >
             {(f * end).toFixed(1)}
           </text>
         ))}
-        <text x="358" y="243" textAnchor="middle">
+        <text x="358" y="264" textAnchor="middle">
           震后时间 / s
         </text>
       </svg>

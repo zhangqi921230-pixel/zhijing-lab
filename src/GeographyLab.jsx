@@ -202,71 +202,73 @@ export default function GeographyLab({ goHome, open }) {
         <button className="geo-home" onClick={goHome}>
           ← 返回探索馆
         </button>
-        {open && (
-          <TopicPicker
-            lesson={lessons.find((item) => item.id === "contour")}
-            lessons={lessons}
-            onSelect={open}
+        <div className="geo-chapter-scroll">
+          {open && (
+            <TopicPicker
+              lesson={lessons.find((item) => item.id === "contour")}
+              lessons={lessons}
+              onSelect={open}
+            />
+          )}
+          <ThemeSwitch />
+          <p className="geo-eyebrow">CHAPTERS · 章节</p>
+          <MobileChapterPicker
+            chapters={chapters}
+            chapter={chapter}
+            onSelect={select}
           />
-        )}
-        <ThemeSwitch />
-        <p className="geo-eyebrow">CHAPTERS · 章节</p>
-        <MobileChapterPicker
-          chapters={chapters}
-          chapter={chapter}
-          onSelect={select}
-        />
-        {chapters.map((item, i) => (
-          <button
-            key={item[0]}
-            className="geo-chapter"
-            aria-current={chapter === i ? "step" : undefined}
-            onClick={() => select(i)}
-          >
-            <span>{String(i).padStart(2, "0")}</span>
-            <div>
-              {item[0]}
-              <small>{item[1]}</small>
-            </div>
-          </button>
-        ))}
-        <div className="geo-session">
-          <button
-            onClick={() => {
-              setView("perspective");
-              change("resetView", (p.resetView ?? 0) + 1);
-            }}
-          >
-            复位视角
-          </button>
-          <button
-            onClick={() => {
-              setPlaying(false);
-              setChapter(0);
-              setP({
-                ...CONTOUR_DEFAULTS,
-                probes: [],
-                resetView: (p.resetView ?? 0) + 1,
-              });
-              setView("perspective");
-              setMap(true);
-              setSpeed(200);
-              if (reading.current) reading.current.scrollTop = 0;
-            }}
-          >
-            重置本主题
-          </button>
-          <p role="status">
-            {storageOk
-              ? "章节与显示设置保存在此浏览器；测量点和动画不恢复。"
-              : "当前浏览器无法保存，刷新后设置会丢失。"}
+          {chapters.map((item, i) => (
+            <button
+              key={item[0]}
+              className="geo-chapter"
+              aria-current={chapter === i ? "step" : undefined}
+              onClick={() => select(i)}
+            >
+              <span>{String(i).padStart(2, "0")}</span>
+              <div>
+                {item[0]}
+                <small>{item[1]}</small>
+              </div>
+            </button>
+          ))}
+          <div className="geo-session">
+            <button
+              onClick={() => {
+                setView("perspective");
+                change("resetView", (p.resetView ?? 0) + 1);
+              }}
+            >
+              复位视角
+            </button>
+            <button
+              onClick={() => {
+                setPlaying(false);
+                setChapter(0);
+                setP({
+                  ...CONTOUR_DEFAULTS,
+                  probes: [],
+                  resetView: (p.resetView ?? 0) + 1,
+                });
+                setView("perspective");
+                setMap(true);
+                setSpeed(200);
+                if (reading.current) reading.current.scrollTop = 0;
+              }}
+            >
+              重置本主题
+            </button>
+            <p role="status">
+              {storageOk
+                ? "章节与显示设置保存在此浏览器；测量点和动画不恢复。"
+                : "当前浏览器无法保存，刷新后设置会丢失。"}
+            </p>
+          </div>
+          <p className="geo-shortcut">
+            ← → 切换章节
+            <br />
+            拖动旋转 · 滚轮缩放
           </p>
         </div>
-        <p className="geo-shortcut">
-          ← → 切换章节
-          <br />
-          拖动旋转 · 滚轮缩放
-        </p>
       </nav>
       <section className="geo-stage" aria-label="地形观察工作区">
         <header className="geo-title">

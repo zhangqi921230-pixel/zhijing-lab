@@ -25,7 +25,7 @@ export default function ExpansionScene({
     return (
       <svg
         className="motion-diagram observable-scene"
-        viewBox="0 0 900 620"
+        viewBox="0 0 900 700"
         role="img"
         aria-label="三原色色光重叠与加色混合"
       >
@@ -40,9 +40,9 @@ export default function ExpansionScene({
             ][chapter]
           }
         </text>
-        <rect x="30" y="75" width="840" height="490" rx="18" fill="#080b10" />
+        <rect x="30" y="75" width="840" height="570" rx="18" fill="#080b10" />
         <g style={{ isolation: "isolate" }}>
-          <rect x="32" y="77" width="836" height="486" rx="16" fill="#000" />
+          <rect x="32" y="77" width="836" height="566" rx="16" fill="#000" />
           {centers.map(([cx, cy], i) => (
             <circle
               key={i}
@@ -67,7 +67,7 @@ export default function ExpansionScene({
               />
               <text
                 x={cx}
-                y={i === 2 ? cy + radius + 25 : cy - radius - 15}
+                y={i === 2 ? cy + radius + 21 : cy - radius - 15}
                 textAnchor="middle"
                 style={{ fill: "#eef3f7" }}
               >
@@ -75,7 +75,7 @@ export default function ExpansionScene({
               </text>
             </g>
           ))}
-        <text x="35" y="603">
+        <text x="35" y="681">
           光束重叠才混合；虚线标记光斑边界，黑色表示没有入射光
         </text>
       </svg>

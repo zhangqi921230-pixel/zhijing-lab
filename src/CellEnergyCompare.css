@@ -32,6 +32,8 @@
 }
 .cell-energy-table th,
 .cell-energy-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
   padding: 12px;
   vertical-align: top;
   text-align: left;

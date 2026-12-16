@@ -77,7 +77,7 @@ export default function VisualPhysicsScene({ id, p, t, onChange }) {
           >
             {rows.map(([key, base, label, color]) => (
               <g key={key} data-wave-row={key}>
-                <text x="24" y={base - 113}>
+                <text x="66" y={base - 113}>
                   {label}
                 </text>
                 <path d={`M60 ${base}H780`} className="vp-axis" />

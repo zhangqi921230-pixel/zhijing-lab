@@ -169,11 +169,11 @@ export default function VividScene({
               : "正在转弯 · 累计转角增加"}
         </text>
         {guides && (
-          <text x="35" y="548">
+          <text x="35" y="571">
             金色实弧：外角　灰色虚弧：内角　绿色弧：本次已转过
           </text>
         )}
-        <text x="35" y="580">
+        <text x="35" y="605">
           箭头表示前进朝向；圆环只累计转弯，不累计直线行走。
         </text>
       </svg>

@@ -64,7 +64,7 @@
   margin-top: 28px;
   border: 1px solid var(--ui-line);
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
   background: var(--ui-paper);
 }
 .motion-diagram {

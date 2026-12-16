@@ -265,8 +265,8 @@
     padding: 12px 14px;
     overflow: visible;
   }
-  .geo-chapters > .geo-chapter,
-  .geo-chapters > .geo-eyebrow {
+  .geo-chapter-scroll > .geo-chapter,
+  .geo-chapter-scroll > .geo-eyebrow {
     display: none;
   }
   .geo-chapters .geo-session {
@@ -314,6 +314,9 @@
   }
   .mobile-learning-nav button:hover {
     box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  html:has(.mobile-learning-nav) {
+    scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
   body:has(.mobile-learning-nav) {
     padding-bottom: calc(76px + env(safe-area-inset-bottom));

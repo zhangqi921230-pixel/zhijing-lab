@@ -45,6 +45,7 @@ export default function LinearScene({ p, onChange, chapter = 0 }) {
   const anchorPoint = graphPoint(anchor, p.k * anchor + p.b, extent),
     zero = linearZero(p.k, p.b);
   const visible = Math.abs(y) <= extent;
+  const labelLeft = Math.abs(p.x) < extent / 2 ? p.x < 0 : p.x > 0;
   const linePath = (k, b) => {
     const seg = linearSegment(k, b, extent);
     return seg.length === 2
@@ -353,9 +354,9 @@ export default function LinearScene({ p, onChange, chapter = 0 }) {
                 strokeWidth="3"
               />
               <text
-                x={point[0] + (p.x > 0 ? -14 : 14)}
+                x={point[0] + (labelLeft ? -14 : 14)}
                 y={point[1] + (y > extent - 1 ? 26 : -16)}
-                textAnchor={p.x > 0 ? "end" : "start"}
+                textAnchor={labelLeft ? "end" : "start"}
                 fontSize="15"
                 fill="var(--ui-primary)"
                 paintOrder="stroke"
