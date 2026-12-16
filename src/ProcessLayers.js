@@ -38,23 +38,23 @@ export function addRain(root, height, rx, ry) {
   const rain = markers(
     root,
     "falling-rain",
-    "#399bda",
+    "#297fb9",
     168,
-    new T.CylinderGeometry(0.009, 0.014, 0.115, 5),
+    new T.CylinderGeometry(0.014, 0.022, 0.14, 7),
   );
   const river = markers(
     root,
     "surface-current",
     "#baf5ff",
     48,
-    new T.SphereGeometry(0.026, 7, 5),
+    new T.SphereGeometry(0.042, 7, 5),
   );
   const vapour = markers(
     root,
     "evaporation",
     "#e6a333",
     50,
-    new T.SphereGeometry(0.018, 7, 5),
+    new T.SphereGeometry(0.031, 7, 5),
   );
   const sites = Array.from({ length: 168 }, (_, i) => {
     const x = 5.86 * (((0.618034 * i) % 1) - 0.5),

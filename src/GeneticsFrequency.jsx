@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { recessiveFrequencyHistory } from "./geneticsSampling.mjs";
 export default function GeneticsFrequency({ samples, probability }) {
+  const [detail, setDetail] = React.useState(false);
   const history = useMemo(() => recessiveFrequencyHistory(samples), [samples]);
   const last = history.at(-1),
     maximum = Math.max(20, samples.length);
@@ -14,14 +15,23 @@ export default function GeneticsFrequency({ samples, probability }) {
         {(probability * 100).toFixed(0)}
         %。两条线使用相同的0–100%纵轴；横轴随样本量展开。
       </p>
+      <button
+        type="button"
+        className="genetics-zoom"
+        aria-pressed={detail}
+        onClick={() => setDetail(!detail)}
+      >
+        {detail ? "看完整曲线" : "放大频率图"}
+      </button>
       <div
+        data-detail={detail}
         className="genetics-frequency-scroll"
         tabIndex={0}
         role="region"
         aria-label="累计频率图，可横向滚动"
       >
         <svg
-          viewBox="0 0 550 260"
+          viewBox="-22 0 580 278"
           role="img"
           aria-label={
             last
@@ -64,7 +74,7 @@ export default function GeneticsFrequency({ samples, probability }) {
           ))}
           <text
             x="280"
-            y="254"
+            y="264"
             textAnchor="middle"
             fill="currentColor"
             fontSize="15"
@@ -77,7 +87,7 @@ export default function GeneticsFrequency({ samples, probability }) {
             y1={y(probability)}
             y2={y(probability)}
             stroke="var(--ui-gold)"
-            strokeWidth="2"
+            strokeWidth="3"
             strokeDasharray="7 5"
           />
           {history.length > 0 && (
@@ -88,7 +98,7 @@ export default function GeneticsFrequency({ samples, probability }) {
                   .join(" ")}
                 fill="none"
                 stroke="var(--ui-primary)"
-                strokeWidth="2.5"
+                strokeWidth="4"
               />
               <circle
                 cx={x(last.n)}

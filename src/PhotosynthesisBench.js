@@ -68,6 +68,29 @@ export function buildPhotosynthesisBench(root, p) {
     material("#40372b"),
     [-0.65, -0.025, 0],
   );
+  // A single instanced layer gives the potting mix texture at leaf-level zoom.
+  const soil = new T.InstancedMesh(
+    new T.DodecahedronGeometry(1, 0),
+    material(0xffffff),
+    175,
+  );
+  const crumb = new T.Object3D();
+  for (let i = 0; i < soil.count; i++) {
+    const a = i * 2.39996,
+      rad = 0.42 * Math.sqrt(i / soil.count),
+      r = 0.016 + 0.019 * (0.5 + 0.5 * Math.sin(i * 47));
+    crumb.position.set(-0.65 + rad * Math.cos(a), 0.003, rad * Math.sin(a));
+    crumb.rotation.set(i * 0.53, a, 0.27);
+    crumb.scale.set(r, r * 0.6, r * 1.18);
+    crumb.updateMatrix();
+    soil.setMatrixAt(i, crumb.matrix);
+    soil.setColorAt(
+      i,
+      new T.Color([0x433629, 0x584533, 0x382d24, 0x715539, 0x523c2d][i % 5]),
+    );
+  }
+  soil.receiveShadow = soil.castShadow = true;
+  root.add(soil);
   const plant = createEcologySpecimens({ plantOnly: true }).plant();
   plant.scale.setScalar(3);
   plant.position.set(-0.65, 0, 0);

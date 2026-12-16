@@ -59,7 +59,10 @@ export function layoutConicLabels(root, camera, height) {
       label,
       width: label.width,
       z: projected.z,
-      x: ((projected.x + 1) * width) / 2,
+      x:
+        width <= 480
+          ? width * (projected.x < 0 ? 0.16 : 0.84)
+          : ((projected.x + 1) * width) / 2,
       y: ((1 - projected.y) * height) / 2,
     });
   });

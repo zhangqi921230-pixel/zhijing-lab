@@ -39,8 +39,8 @@ export default function MechanismScene({
           同模数齿轮　·　轮缘标记追踪转动
         </text>
         {[
-          { x: x1, r: r1, z: p.driver, angle: a, color: "var(--ui-primary)" },
-          { x: x2, r: r2, z: p.driven, angle: b, color: "var(--ui-gold)" },
+          { x: x1, r: r1, z: p.driver, angle: a, color: "var(--ui-gold)" },
+          { x: x2, r: r2, z: p.driven, angle: b, color: "var(--ui-primary)" },
         ].map((g, i) => (
           <g key={i}>
             <g transform={`translate(${g.x} 300) rotate(${g.angle})`}>
@@ -56,10 +56,18 @@ export default function MechanismScene({
                 strokeDasharray="5 6"
               />
             )}
-            <text x={g.x} y="475" textAnchor="middle">
+            <text
+              x={i ? Math.max(g.x, 540) : Math.min(g.x, 360)}
+              y="475"
+              textAnchor="middle"
+            >
               {i === 0 ? "主动轮 ↻" : "从动轮 ↺"}　{g.z} 齿
             </text>
-            <text x={g.x} y="515" textAnchor="middle">
+            <text
+              x={i ? Math.max(g.x, 540) : Math.min(g.x, 360)}
+              y="515"
+              textAnchor="middle"
+            >
               {(i === 0 ? q.input : q.output).toFixed(2)} r/min
             </text>
           </g>
@@ -93,7 +101,7 @@ export default function MechanismScene({
         d={`M${x} ${from}V${to}m-7 ${to < from ? 10 : -10}l7 ${to < from ? -10 : 10} 7 ${to < from ? 10 : -10}`}
         fill="none"
         stroke={color}
-        strokeWidth="3"
+        strokeWidth="5"
       />
       <text x={x + 14} y={to}>
         {label}
@@ -124,10 +132,10 @@ export default function MechanismScene({
         stroke="var(--ui-muted)"
         strokeWidth="6"
       />
-      <text x="355" y="105">
+      <text x="378" y="105">
         悬吊测力装置
       </text>
-      <text x="355" y="139" style={{ fontSize: 16 }}>
+      <text x="378" y="139" style={{ fontSize: 16 }}>
         缓慢放线 · 保持张紧
       </text>
       {[350, 400, 450, 500].map((level) => (
@@ -187,8 +195,17 @@ export default function MechanismScene({
         width={w}
         height={h * q.fraction}
         fill="#469bbc"
-        fillOpacity=".35"
+        fillOpacity=".6"
       />
+      {guides &&
+        Array.from({ length: 9 }, (_, i) => (
+          <path
+            key={i}
+            d={`M${center - w / 2} ${y - 10 * (i + 1)}h${i === 4 ? w * 0.46 : w * 0.24}`}
+            stroke="var(--ui-ink)"
+            strokeWidth={i === 4 ? 3 : 1.7}
+          />
+        ))}
       <text x="155" y="285">
         液面
       </text>

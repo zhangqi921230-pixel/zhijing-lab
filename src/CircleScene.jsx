@@ -75,7 +75,7 @@ function Board({
     exact = rearranged && t === 1;
   return (
     <svg
-      viewBox="0 0 480 340"
+      viewBox={cordAligned ? "112 32 256 258" : "0 0 480 340"}
       role={rearranged ? "img" : "group"}
       aria-label={
         rearranged ? "扇形交错重排，保留真实圆弧边缘" : "等分圆盘与半径"
@@ -111,7 +111,7 @@ function Board({
       />
       <text
         x="240"
-        y="22"
+        y={cordAligned ? 58 : 22}
         textAnchor="middle"
         fill="var(--ui-muted)"
         fontSize="15"
@@ -132,14 +132,11 @@ function Board({
           <path d={`M240 160h${r}`} stroke="#e7b354" strokeWidth="3" />
           <circle cx="240" cy="160" r="3" fill="#fff6d9" />
           <text
-            x={240 + r / 2}
-            y="146"
+            x="240"
+            y={cordAligned ? 244 : 298}
             textAnchor="middle"
-            fill="#fff6de"
-            fontSize="16"
-            paintOrder="stroke"
-            stroke="#315e49"
-            strokeWidth="3"
+            fill="var(--ui-ink)"
+            fontSize={cordAligned ? 14 : 19}
           >
             r = {format(p.r)} cm
           </text>
@@ -285,12 +282,20 @@ function Board({
           </text>
         </>
       )}
-      <text x="240" y="326" textAnchor="middle" fill="#62735f" fontSize="15">
+      <text
+        x="240"
+        y={cordAligned ? 270 : 326}
+        textAnchor="middle"
+        fill="var(--ui-muted)"
+        fontSize={cordAligned ? 11 : 15}
+      >
         {rearranged
           ? t > 0 && t < 1
             ? "移动中可能投影重叠，以端点拼合为准"
             : "分割越细，越接近长 πr、宽 r 的矩形"
-          : "拖动金色端点调节半径 · 方向键微调 0.1 cm"}
+          : cordAligned
+            ? "圆盘放大观察 · 拖动金点调半径"
+            : "拖动金色端点调节半径 · 方向键微调 0.1 cm"}
       </text>
     </svg>
   );

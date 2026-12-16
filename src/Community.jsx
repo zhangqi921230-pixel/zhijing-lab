@@ -54,7 +54,8 @@ async function request(path = "", body) {
   const result = await response
     .json()
     .catch(() => ({ error: "共建服务尚未连接，请稍后重试。" }));
-  if (!response.ok) throw new Error(result.error || "服务暂不可用，请重试。");
+  if (!response.ok || !result || result.error)
+    throw new Error(result?.error || "服务暂不可用，请重试。");
   return result;
 }
 export function CommunityProvider({ children }) {
@@ -68,6 +69,7 @@ export function CommunityProvider({ children }) {
     setError("");
     try {
       const data = await request();
+      if (!data.likes || !Array.isArray(data.entries)) throw new Error();
       setLikes(data.likes);
       setRecent(data.entries);
       setReady(true);

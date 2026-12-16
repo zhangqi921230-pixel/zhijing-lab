@@ -1,0 +1,102 @@
+.phenomenon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  flex-wrap: wrap;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  font-size: 14px;
+  line-height: 1.55;
+  padding: 12px 16px;
+  border-block: 1px solid var(--ui-line);
+  font-variant-numeric: tabular-nums;
+}
+.phenomenon > div:first-child {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.observed-scale {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+.observed-scale > div {
+  flex: 1;
+  position: relative;
+  height: 8px;
+  border-radius: 8px;
+  background: #8299953b;
+}
+.observed-scale i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--ui-primary);
+}
+.observed-scale .neutral-point:before {
+  position: absolute;
+  content: "";
+  left: 50%;
+  height: 16px;
+  top: -4px;
+  border-left: 2px solid currentColor;
+}
+.observed-scale .neutral-point i {
+  position: absolute;
+  top: -3px;
+  width: 14px;
+  height: 14px;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px var(--ui-surface);
+  background: #b66519;
+}
+.observed-scale b {
+  min-width: 5em;
+  text-align: right;
+}
+.phenomenon-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.phenomenon-actions button {
+  min-height: 44px;
+  padding: 5px 10px;
+  font: inherit;
+  color: var(--ui-ink);
+  background: transparent;
+  border: 1px solid var(--ui-line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.phenomenon-actions button[aria-pressed="true"] {
+  background: var(--ui-primary);
+  color: var(--ui-surface);
+}
+.phenomenon-actions button:disabled {
+  opacity: 0.55;
+}
+#root .laboratory .stage:has(> .phenomenon) {
+  height: auto;
+  max-height: none;
+}
+#root .laboratory .stage:has(> .phenomenon) > .three-wrap {
+  flex: none;
+  height: clamp(340px, 54dvh, 660px);
+}
+@media (max-width: 760px) {
+  .phenomenon {
+    scroll-margin-block: 85px;
+    padding: 10px;
+  }
+  .phenomenon-actions button {
+    padding-inline: 8px;
+  }
+  #root .laboratory .stage:has(> .phenomenon) > .three-wrap {
+    height: auto;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+}

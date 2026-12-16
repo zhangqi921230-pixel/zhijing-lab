@@ -6,6 +6,10 @@
 
 [在线体验](https://zhangqi921230-pixel.github.io/zhijing-lab/) · [建议与许愿](https://zhangqi921230-pixel.github.io/zhijing-lab/#community) · [课程依据与模型边界](https://zhangqi921230-pixel.github.io/zhijing-lab/curriculum.html)
 
+## v1.7 · 让实验现象看得更清楚
+
+在[月相课](https://zhangqi921230-pixel.github.io/zhijing-lab/#moon)对照月球位置与地面看到的亮面，在[三棱镜实验](https://zhangqi921230-pixel.github.io/zhijing-lab/#prism)展开红到紫的光谱，在[电解水实验](https://zhangqi921230-pixel.github.io/zhijing-lab/#electrolysis)比较两极集气量。局部放大、关键时刻定位和条件对照，方便课堂演示和手机自学。
+
 ## v1.5 · 科普馆优化
 
 新增独立的[科普馆](https://zhangqi921230-pixel.github.io/zhijing-lab/#science)，覆盖12个领域、120个生活科学主题。通过结构标注、实物对照、分步过程图和互动观察学习日常原理，支持手机阅读、本机收藏和继续阅读。图像与模型用于教学示意，具体适用条件和科学来源见各主题说明。

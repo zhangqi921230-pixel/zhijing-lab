@@ -29,7 +29,7 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
   return (
     <svg
       className="motion-diagram"
-      viewBox="0 0 900 480"
+      viewBox={isFigure ? "0 0 900 480" : "0 0 900 600"}
       role="img"
       aria-label={
         isFigure
@@ -103,7 +103,7 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
                 )}
                 fill="none"
                 stroke="var(--ui-gold)"
-                strokeWidth="3"
+                strokeWidth="5"
               />
             </>
           )}
@@ -113,18 +113,19 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
                 d={`M${px(point.x)} 255V${py(point.y)}H260`}
                 fill="none"
                 stroke="var(--ui-primary)"
+                strokeWidth="3"
                 strokeDasharray="6 4"
               />
               <circle
                 cx={px(point.x)}
                 cy="255"
-                r="5"
+                r="7"
                 fill="var(--ui-primary)"
               />
               <circle
                 cx="260"
                 cy={py(point.y)}
-                r="5"
+                r="7"
                 fill="var(--ui-primary)"
               />
             </>
@@ -132,7 +133,7 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
           <circle
             cx={px(point.x)}
             cy={py(point.y)}
-            r="8"
+            r="11"
             fill="var(--ui-gold)"
             stroke="var(--ui-ink)"
             strokeWidth="1.5"
@@ -166,7 +167,7 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
               <circle
                 cx={535 + (time / 6) * 310}
                 cy={base - point[key] * 48}
-                r="5"
+                r="7"
                 fill="var(--ui-gold)"
               />
               <text x="535" y={base + 78}>
@@ -184,12 +185,12 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
       ) : (
         <>
           {[
-            ["right", 110, "① 向右传播 →"],
-            ["left", 230, "② ← 向左传播"],
-            ["y", 365, "③ 两波叠加 = 弦的位移"],
+            ["right", 116, "① 向右传播 →"],
+            ["left", 266, "② ← 向左传播"],
+            ["y", 440, "③ 两波叠加 = 弦的位移"],
           ].map(([key, base, label]) => (
             <g key={key}>
-              <text x="42" y={base - 49}>
+              <text x="42" y={base - 67}>
                 {label}
               </text>
               <path d={`M55 ${base}H845`} stroke="var(--ui-line)" />
@@ -199,6 +200,7 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
                     d={wave("envelope", base)}
                     fill="none"
                     stroke="var(--ui-muted)"
+                    strokeWidth="2"
                     strokeDasharray="5 5"
                   />
                   <path
@@ -212,6 +214,7 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
                     )}
                     fill="none"
                     stroke="var(--ui-muted)"
+                    strokeWidth="2"
                     strokeDasharray="5 5"
                   />
                 </>
@@ -220,21 +223,21 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
                 d={wave(key, base)}
                 fill="none"
                 stroke={key === "y" ? "var(--ui-gold)" : "var(--ui-primary)"}
-                strokeWidth={key === "y" ? 4 : 2}
+                strokeWidth={key === "y" ? 6 : 3.6}
               />
               <circle
                 cx={55 + (790 * p.probe) / 100}
                 cy={base - q[key] * displacementScale}
-                r="5"
+                r="7"
                 fill="var(--ui-gold)"
               />
-              <text x="835" y={base - 49} textAnchor="end">
+              <text x="835" y={base - 67} textAnchor="end">
                 {q[key].toFixed(2)} mm
               </text>
             </g>
           ))}
           <path
-            d={`M${55 + (790 * p.probe) / 100} 75V420`}
+            d={`M${55 + (790 * p.probe) / 100} 75V510`}
             stroke="var(--ui-gold)"
             strokeDasharray="4 5"
           />
@@ -242,13 +245,13 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
             <g key={x}>
               <rect
                 x={x - 7}
-                y="342"
+                y="417"
                 width="14"
                 height="46"
                 rx="3"
                 fill="var(--ui-muted)"
               />
-              <circle cx={x} cy="365" r="5" fill="var(--ui-ink)" />
+              <circle cx={x} cy="440" r="7" fill="var(--ui-ink)" />
             </g>
           ))}
           {guides &&
@@ -256,21 +259,21 @@ export default function OscillationScene({ id, p, time, guides, trace }) {
               <g key={i}>
                 <circle
                   cx={55 + (790 * i) / p.mode}
-                  cy="365"
-                  r="5"
+                  cy="440"
+                  r="7"
                   fill="var(--ui-paper)"
                   stroke="var(--ui-ink)"
                   strokeWidth="2"
                 />
-                <text x={55 + (790 * i) / p.mode} y="431" textAnchor="middle">
+                <text x={55 + (790 * i) / p.mode} y="543" textAnchor="middle">
                   {(i / p.mode).toFixed(2)}
                 </text>
               </g>
             ))}
-          <text x="42" y="453">
+          <text x="42" y="581">
             x / m · 空心点为波节 · 位移纵向放大 4 倍
           </text>
-          <text x="850" y="453" textAnchor="end">
+          <text x="850" y="581" textAnchor="end">
             物理时间 {(time / 60).toFixed(3)} s
           </text>
         </>

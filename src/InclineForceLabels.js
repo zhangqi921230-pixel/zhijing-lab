@@ -24,6 +24,7 @@ export function addInclineForceLabels(root) {
   // Reuse the shared screen-space layout; force origins remain in world space.
   root.userData.beforeRender = cellLabelLayout(root, {
     maxScreenHeight: 0.08,
+    minPixelHeight: 15,
   }).update;
   return (arrows) =>
     labels.forEach(({ group, line, sprite, lastTip }, i) => {
@@ -34,7 +35,9 @@ export function addInclineForceLabels(root) {
       tip.set(0, arrow.scale.y, 0).applyQuaternion(arrow.quaternion);
       if (lastTip.equals(tip)) return;
       lastTip.copy(tip);
-      anchor.set(i > 1 ? -0.65 : 0.65, i === 3 ? -0.24 : 0.15, 0.035).add(tip);
+      anchor
+        .set(i > 1 ? -1.15 : 1.15, i === 3 || i === 0 ? -0.66 : 0.74, 0.035)
+        .add(tip);
       const positions = line.geometry.attributes.position;
       positions.setXYZ(0, tip.x, tip.y, tip.z);
       positions.setXYZ(1, anchor.x, anchor.y, anchor.z);

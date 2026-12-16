@@ -97,7 +97,8 @@ export function volcanoShell(start, length, segments = 128) {
         (terrainNoise(point.x * 5 + 37, point.z * 5 + 17) - 0.5) * 0.065 +
         (terrainNoise(point.x * 13, point.z * 13) - 0.5) * 0.025;
       const mineral = terrainNoise(point.x * 2.1 + 71, point.z * 2.1 + 53);
-      const light = 0.29 + grain + 0.045 * (r / 3.1) + (mineral - 0.5) * 0.075;
+      const light =
+        0.22 + grain * 1.65 + 0.115 * (r / 3.1) + (mineral - 0.5) * 0.14;
       color.setHSL(0.075, 0.07 + (0.08 * r) / 3.1, light);
       colors.push(color.r, color.g, color.b);
       if (j < rings && i < segments) {
@@ -177,6 +178,7 @@ export function volcanoLava(angle) {
       color.set(
         j === 0 || j === 4 ? "#3d211a" : j === 2 ? "#ffac3c" : "#bb3913",
       );
+      color.multiplyScalar(0.75 + 0.25 * terrainNoise(i * 0.43, j * 5.2));
       colors.push(color.r, color.g, color.b);
       if (i < rows && j < 4) {
         const k = i * 5 + j;

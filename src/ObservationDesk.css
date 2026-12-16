@@ -1,0 +1,346 @@
+.lesson-desk,
+.desk-scroll,
+.compare-control,
+.bench-view {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.lesson-desk {
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+}
+.desk-tabs,
+.compare-control div,
+.desk-scrub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.desk-tabs,
+.desk-scrub {
+  padding: 8px;
+  justify-content: center;
+  background: var(--ui-surface);
+  border-block: 1px solid var(--ui-line);
+}
+.lesson-desk .desk-tabs button,
+.compare-control button,
+.desk-scrub button {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  color: var(--ui-ink);
+  background: var(--ui-surface);
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: 7px;
+}
+.lesson-desk .desk-tabs button[aria-pressed="true"],
+.compare-control button[aria-pressed="true"] {
+  background: var(--ui-selected);
+  color: var(--ui-primary);
+  border-color: currentColor;
+  font-weight: 650;
+}
+.compare-control button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.desk-scrub input {
+  min-width: 60px;
+  flex: 1;
+  width: 0;
+  height: 40px;
+  accent-color: var(--ui-primary);
+}
+.desk-scroll {
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.desk-scroll[data-zoom="true"] > div {
+  width: calc(100% * var(--desk-zoom));
+}
+#root .desk-scroll > div > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+}
+.compare-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border-block: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  flex: none;
+}
+.compare-control strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.compare-control p,
+.bench-view p,
+.bench-note {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ui-muted);
+  margin: 0;
+  flex-basis: 100%;
+}
+.bench-view p,
+.bench-note {
+  padding: 10px 16px;
+  background: var(--ui-surface);
+  flex: none;
+}
+#root .bench-view .three-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(315px, 49vh, 530px);
+  min-height: 0;
+  aspect-ratio: auto;
+}
+#root .bench-view .three-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#root .bench-view .orbit-hint {
+  display: none;
+}
+#root .laboratory .stage:has(> .compare-control) {
+  height: auto;
+  max-height: none;
+}
+#root .laboratory .stage:has(> .compare-control) > .three-wrap {
+  flex: none;
+}
+#root .conservation-studio {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.conservation-ledger {
+  overflow-x: auto;
+}
+@media (max-width: 700px) {
+  #root .desk-tabs button,
+  #root .desk-scrub button {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  #root .bench-view .orbit-actions {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+  }
+  #root .bench-view .orbit-actions button {
+    width: 100%;
+    min-width: 0;
+  }
+  #root .bench-view .orbit-study {
+    padding: 6px;
+  }
+  #root .desk-scroll[data-zoom="true"] > div {
+    width: calc(100% * var(--desk-zoom));
+  }
+  #root .motion-stage:has(.lesson-desk) {
+    overflow: hidden;
+  }
+  #root .compare-control {
+    padding: 12px;
+  }
+  #root .compare-control button {
+    padding: 4px 10px;
+  }
+  #root .bench-view .three-wrap {
+    height: clamp(270px, 90vw, 420px);
+  }
+  #root .motion-readouts {
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  }
+  #root .motion-readouts > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+#root .conservation-canvas svg {
+  min-width: 0;
+  height: auto;
+}
+.desk-scrub output {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+@media (max-width: 760px) {
+  #root .bench-view .microscope-quality {
+    position: static;
+    max-width: none;
+    width: auto;
+    justify-content: center;
+    border: 0;
+    border-radius: 0;
+  }
+  #root .bench-view .three-wrap:not(.small) {
+    height: auto;
+  }
+  #root .bench-view .three-host {
+    position: relative;
+    height: clamp(270px, 90vw, 420px);
+  }
+}
+
+.desk-pair {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.desk-pair :is(td, th) {
+  text-align: left;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--ui-line);
+}
+.desk-pair tr > :last-child {
+  color: var(--ui-primary);
+  background: var(--ui-selected);
+}
+@media (max-width: 500px) {
+  #root .desk-scrub input {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+.desk-scroll[data-zoom="true"] {
+  max-height: 66dvh;
+  overscroll-behavior: contain;
+}
+.desk-delta {
+  display: block;
+  font-weight: 650;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.desk-scroll:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: -2px;
+}
+
+#root .lesson-desk .motion-readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  margin: 0;
+  padding: 12px 16px;
+  gap: 12px;
+  background: var(--ui-surface);
+  border: 0;
+}
+#root .lesson-desk .motion-readouts span {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+#root .lesson-desk .motion-readouts strong {
+  font-size: clamp(14px, 1.25vw, 18px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.lesson-desk .motion-readouts > div {
+  min-width: 0;
+}
+#root .lesson-desk .desk-scroll[data-zoom="true"] {
+  max-height: 58dvh;
+}
+@media (max-width: 500px) {
+  #root .lesson-desk .motion-readouts {
+    padding: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr));
+    gap: 8px;
+  }
+  #root .lesson-desk .motion-readouts span {
+    font-size: 12px;
+  }
+  #root .lesson-desk .desk-scrub {
+    padding: 7px 3px;
+    gap: 4px;
+  }
+  #root .lesson-desk .desk-scrub button {
+    padding-inline: 6px;
+  }
+  .lesson-desk .desk-scrub output {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.lesson-desk:is(
+    [data-experiment="standing"],
+    [data-experiment="lissajous"],
+    [data-experiment="polar"],
+    [data-experiment="ballistics"],
+    [data-experiment="doppler"]
+  )
+  .motion-diagram
+  text {
+  font-size: 23px;
+}
+.lesson-desk:is(
+    [data-experiment="beat-frequency"],
+    [data-experiment="vector-sum"],
+    [data-experiment="radian-arc"]
+  )
+  .motion-diagram
+  text {
+  font-size: 24px;
+}
+
+#root .desk-tabs.feature-targets {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0 8px;
+}
+#root .feature-targets button {
+  font-size: 14px;
+  min-height: 44px;
+  background: #368e8312;
+  color: var(--ui-primary);
+  border: 1px solid #64968b55;
+}
+#root .feature-targets button:hover {
+  border-color: currentColor;
+}
+#root .feature-targets button:first-child:before {
+  content: "⊕ ";
+  font-weight: 700;
+}
+
+#root .process-stops {
+  border-bottom: 0;
+  gap: 4px;
+  padding: 6px 4px 0;
+}
+#root .process-stops button {
+  font-size: 13px;
+  min-height: 44px;
+  flex: 1 0 auto;
+  padding: 4px 8px;
+}
+#root .process-stops button[aria-pressed="true"] {
+  background: var(--ui-primary);
+  color: var(--ui-surface);
+}

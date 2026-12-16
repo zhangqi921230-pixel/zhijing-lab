@@ -1,3 +1,4 @@
+import { Compare, Desk } from "./ObservationDesk.jsx";
 import { natureTopics } from "./natureTopics.mjs";
 import { natureReadouts } from "./natureModels.mjs";
 import { geometricReadouts } from "./geometricLessons.mjs";
@@ -60,6 +61,7 @@ import { motionTopics } from "./motionLessons.mjs";
 export default function MotionLab({ lesson: metadata, open, goHome }) {
   const isNature = natureTopics.some((x) => x.id === metadata.id);
   const lesson = motionTopics.find((item) => item.id === metadata.id);
+  const [expand, setExpand] = useState(true);
   const [shadowStep, setShadowStep] = useState(0);
   const [chapter, setChapter] = useState(0),
     [p, setP] = useState(lesson.chapters[0].preset),
@@ -255,6 +257,17 @@ export default function MotionLab({ lesson: metadata, open, goHome }) {
                                                       `${(2 * p.mach).toFixed(2)} m/s`,
                                                     ],
                                                   ];
+  const diagramP = lesson.id === "prism" ? { ...p, expand } : p;
+  const togglePlayback = () => {
+    if (lesson.id === "shadow-height" && chapter === 1 && shadowStep !== 2) {
+      setShadowStep(2);
+      setTime(0);
+      setRunning(true);
+      return;
+    }
+    if (time >= duration) setTime(0);
+    setRunning((v) => !v);
+  };
   return (
     <main className="motion-lab">
       <aside className="motion-nav">
@@ -340,23 +353,83 @@ export default function MotionLab({ lesson: metadata, open, goHome }) {
           role="region"
           aria-label="互动图形，可横向滚动"
         >
-          <MotionScene
-            onSeek={seek}
-            id={lesson.id}
-            p={p}
-            time={time}
-            guides={guides}
-            showField={showField}
-            trace={trace}
-            chapter={chapter}
-            shadowStep={shadowStep}
-            selectedPoint={
-              lesson.id === "doppler" && chapter === 5
-                ? Math.max(0, selectedPoint)
-                : selectedPoint
+          <Desk
+            readings={
+              <div className="motion-readouts">
+                {values.map(([label, value]) => (
+                  <div key={label}>
+                    <span>{label}</span>
+                    <strong>{value}</strong>
+                  </div>
+                ))}
+              </div>
             }
-          />
+            key={lesson.id}
+            id={lesson.id}
+            p={{ ...diagramP, guides, showField, selectedPoint, trace }}
+            onExpand={setExpand}
+            onCondition={(next, at = 6) => {
+              setP((prev) => ({ ...prev, ...next }));
+              seek(at);
+            }}
+            time={time}
+            chapter={chapter}
+            seek={(next) => {
+              if (
+                lesson.id === "shadow-height" &&
+                chapter === 1 &&
+                next !== time
+              )
+                setShadowStep(2);
+              seek(next);
+            }}
+            running={running}
+            toggle={togglePlayback}
+            duration={duration}
+          >
+            <MotionScene
+              onSeek={seek}
+              id={lesson.id}
+              p={diagramP}
+              time={time}
+              guides={guides}
+              showField={showField}
+              trace={trace}
+              chapter={chapter}
+              shadowStep={shadowStep}
+              selectedPoint={
+                lesson.id === "doppler" && chapter === 5
+                  ? Math.max(0, selectedPoint)
+                  : selectedPoint
+              }
+            />
+          </Desk>
         </div>
+        <Compare
+          key={"compare-" + chapter}
+          result={[["时间", time.toFixed(2) + " s"], ...values]}
+          lesson={lesson}
+          p={p}
+          change={(key, value) => {
+            setP({ ...p, [key]: value });
+            seek(
+              [
+                "river-deposition",
+                "fence-area",
+                "germination",
+                "pollination",
+                "crystallization",
+                "rusting",
+                "thermal-length",
+                "vector-sum",
+                "radian-arc",
+                "similar-area",
+              ].includes(lesson.id)
+                ? 6
+                : time,
+            );
+          }}
+        />
         {lesson.id === "pinhole" && (
           <PinholeStudy
             p={p}
@@ -385,7 +458,7 @@ export default function MotionLab({ lesson: metadata, open, goHome }) {
             }}
           />
         )}
-        {["prism", "circle-area"].includes(lesson.id) && (
+        {lesson.id === "circle-area" && (
           <RevealControls
             id={lesson.id}
             p={p}
@@ -432,14 +505,6 @@ export default function MotionLab({ lesson: metadata, open, goHome }) {
             }}
           />
         )}
-        <div className="motion-readouts">
-          {values.map(([label, value]) => (
-            <div key={label}>
-              <span>{label}</span>
-              <strong>{value}</strong>
-            </div>
-          ))}
-        </div>
         {lesson.id === "doppler" && (
           <p className="motion-note">
             接收频率显示首个波面到达后的理论稳态值；本图将传播放慢以便观察，不代表空气中的实际声速。
@@ -452,23 +517,7 @@ export default function MotionLab({ lesson: metadata, open, goHome }) {
           </p>
         )}
         <div className="motion-transport">
-          <Button
-            primary
-            onClick={() => {
-              if (
-                lesson.id === "shadow-height" &&
-                chapter === 1 &&
-                shadowStep !== 2
-              ) {
-                setShadowStep(2);
-                setTime(0);
-                setRunning(true);
-                return;
-              }
-              if (time >= duration) setTime(0);
-              setRunning((v) => !v);
-            }}
-          >
+          <Button primary onClick={togglePlayback}>
             {running ? "暂停演示" : "播放演示"}
           </Button>
           <Button onClick={() => seek(0)}>回到起点</Button>
@@ -1019,7 +1068,17 @@ export default function MotionLab({ lesson: metadata, open, goHome }) {
                         "solid-volume",
                         "cylinder-net",
                         "additive-light",
-                      ].includes(lesson.id)
+                      ].includes(lesson.id) ||
+                        ([
+                          "prism",
+                          "cycloid",
+                          "germination",
+                          "river-deposition",
+                          "pollination",
+                          "crystallization",
+                          "rusting",
+                        ].includes(lesson.id) &&
+                          time === 6)
                         ? time
                         : 0,
                     );

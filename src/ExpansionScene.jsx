@@ -1,6 +1,6 @@
 import React from "react";
 import CylinderUnroll from "./CylinderUnroll.jsx";
-import { expansionState } from "./expansionLessons.mjs";
+import { expansionState, lightSpots } from "./expansionLessons.mjs";
 import "./ObservableScene.css";
 export default function ExpansionScene({
   id,
@@ -12,11 +12,7 @@ export default function ExpansionScene({
   const progress = Math.max(0, Math.min(1, time / 6)),
     q = expansionState(id, p);
   if (id === "additive-light") {
-    const centers = [
-        [190 + 170 * progress, 265],
-        [710 - 170 * progress, 265],
-        [450, 465 - 105 * progress],
-      ],
+    const centers = lightSpots(time),
       radius = 130;
     // Disjoint channel lights are added with screen: no channel is duplicated.
     const colors = q.rgb.map(
@@ -81,7 +77,14 @@ export default function ExpansionScene({
       </svg>
     );
   }
-  const scale = 18,
+  const scale =
+      chapter === 0
+        ? Math.min(36, 465 / q.circumference, 173 / p.height)
+        : Math.min(
+            30,
+            460 / q.circumference,
+            (chapter === 1 ? 235 : 310) / (4 * p.radius + p.height),
+          ),
     r = p.radius * scale,
     h = p.height * scale,
     w = q.circumference * scale,

@@ -1,0 +1,147 @@
+.field-inspection {
+  min-width: 0;
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  padding: 12px clamp(10px, 2vw, 20px);
+  font-size: 14px;
+  line-height: 1.55;
+  color: #34514f;
+  background: #f3f7f4;
+  border-block: 1px solid #d7e3df;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.field-inspection strong {
+  color: #163d38;
+  font-size: 15px;
+}
+.field-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.field-inspection button,
+.field-actions button {
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid #a6c8bd;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f564e;
+  cursor: pointer;
+  font: inherit;
+}
+.field-actions button:is(:hover, [aria-pressed="true"]) {
+  background: #155f57;
+  color: white;
+}
+.field-actions i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -2px;
+  box-shadow: 0 0 0 1px #122d3150;
+}
+.field-measure {
+  display: grid;
+  grid-template-columns: 5.3em minmax(24px, 1fr) 6.4em;
+  gap: 5px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(12px, 3.4vw, 14px);
+}
+.field-measure > div {
+  background: #dce6e3;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.field-measure > div > div {
+  height: 11px;
+}
+.field-measure b {
+  text-align: right;
+}
+
+.detail-lens {
+  box-sizing: border-box;
+  padding: 6px 0;
+  min-width: 0;
+  width: 100%;
+  color: var(--ui-ink, #24453c);
+}
+.detail-lens > button {
+  width: 100%;
+  border: 1px solid #90afa955;
+  background: #659f9615;
+  color: inherit;
+  min-height: 44px;
+  border-radius: 8px;
+  cursor: zoom-in;
+  font: inherit;
+  font-size: 14px;
+}
+.detail-lens > button[aria-expanded="true"] {
+  cursor: zoom-out;
+}
+.detail-window {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 264px), 1fr));
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+#root .detail-window canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.65;
+  max-height: none;
+  position: static;
+  border-radius: 8px;
+  background: #e7ede9;
+}
+.detail-window label {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  align-items: center;
+  font-size: 14px;
+}
+#root .detail-window label input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  accent-color: #20786b;
+}
+.detail-window button {
+  font-size: 14px;
+}
+
+.plate-reading {
+  font-size: 14px;
+  padding: 8px 12px;
+  line-height: 1.65;
+}
+.lunar-orbit .detail-lens {
+  color: #eefcff;
+}
+.detail-window .field-actions {
+  justify-content: center;
+}
+
+.field-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.field-actions {
+  justify-content: center;
+  font-size: 14px;
+}
+.fraction-studio > .field-actions {
+  flex: 1 0 100%;
+  grid-column: 1/-1;
+  margin-block: 8px;
+}

@@ -274,7 +274,7 @@ export default function LinearScene({ p, onChange, chapter = 0 }) {
                     r="10"
                     fill="none"
                     stroke="var(--ui-gold)"
-                    strokeWidth="3"
+                    strokeWidth="4.5"
                   />
                   <text
                     x={graphPoint(zero.x, 0, extent)[0]}
@@ -308,7 +308,7 @@ export default function LinearScene({ p, onChange, chapter = 0 }) {
                   d={linePath(p.k, p.b)}
                   fill="none"
                   stroke="var(--ui-primary)"
-                  strokeWidth="3"
+                  strokeWidth="4.5"
                 />
               </>
             )}
@@ -317,7 +317,7 @@ export default function LinearScene({ p, onChange, chapter = 0 }) {
                 d={linePath(p.k, p.b)}
                 fill="none"
                 stroke="var(--ui-primary)"
-                strokeWidth="3"
+                strokeWidth="4.5"
               />
             )}
             <path
@@ -351,7 +351,7 @@ export default function LinearScene({ p, onChange, chapter = 0 }) {
                 r="8"
                 fill="var(--ui-primary)"
                 stroke="var(--ui-paper)"
-                strokeWidth="3"
+                strokeWidth="4.5"
               />
               <text
                 x={point[0] + (labelLeft ? -14 : 14)}
@@ -378,6 +378,21 @@ export default function LinearScene({ p, onChange, chapter = 0 }) {
           </text>
         </svg>
         <div className="linear-insights">
+          <div>
+            <div className="field-actions">
+              {[-1, 1].map((d) => (
+                <button
+                  type="button"
+                  key={d}
+                  disabled={Math.abs(p.x + d) > 4}
+                  onClick={() => onChange("x", snapLinear(p.x + d, -4, 4))}
+                >
+                  {d < 0 ? "向左一格" : "向右一格"}
+                </button>
+              ))}
+            </div>
+            横坐标 {format(p.x)}，纵坐标 {format(y)}
+          </div>
           <LinearStudyGuide
             {...{ p, chapter, anchor, onChange }}
             onAnchor={setAnchor}

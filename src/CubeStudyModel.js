@@ -15,7 +15,7 @@ export function addCubeStudy(root, faces, creases) {
     mesh.add(grid);
     return grid;
   });
-  let volume, blocks, lastN;
+  let volume, blocks, floorGrid, lastN;
   const transform = new THREE.Object3D();
   const layerColors = [
     "#7aa899",
@@ -42,18 +42,39 @@ export function addCubeStudy(root, faces, creases) {
       blocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       blocks.frustumCulled = false;
       volume.add(blocks);
-      const cageBox = new THREE.BoxGeometry(2, 2, 2);
-      const cage = new THREE.LineSegments(
-        new THREE.EdgesGeometry(cageBox),
-        new THREE.LineBasicMaterial({
-          color: "#779588",
-          transparent: true,
-          opacity: 0.6,
+      // Model the twelve frame rods so the silhouette survives subpixel antialiasing.
+      const frame = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.013, 0.013, 2.015, 10),
+        new THREE.MeshStandardMaterial({
+          color: "#345b59",
+          roughness: 0.48,
+          metalness: 0.34,
         }),
+        12,
       );
-      cageBox.dispose();
-      cage.position.y = 1;
-      volume.add(cage);
+      frame.name = "cube-volume-frame";
+      const rod = new THREE.Object3D();
+      let j = 0;
+      for (const a of [-1, 1])
+        for (const b of [-1, 1]) {
+          for (const [x, y, z, rx, rz] of [
+            [a, 1, b, 0, 0],
+            [0, 1 + a, b, 0, Math.PI / 2],
+            [a, 1 + b, 0, Math.PI / 2, 0],
+          ]) {
+            rod.position.set(x, y, z);
+            rod.rotation.set(rx, 0, rz);
+            rod.updateMatrix();
+            frame.setMatrixAt(j++, rod.matrix);
+          }
+        }
+      volume.add(frame);
+      floorGrid = new THREE.LineSegments(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: "#477278" }),
+      );
+      floorGrid.name = "cube-floor-divisions";
+      volume.add(floorGrid);
       root.add(volume);
     }
     faces.forEach(({ mesh }) => {
@@ -83,6 +104,17 @@ export function addCubeStudy(root, faces, creases) {
     }
     if (blocks && blocks.userData.divisions !== q.n) {
       const s = 2 / q.n;
+      const lines = [];
+      for (let i = 1; i < q.n; i++) {
+        const u = -1 + s * i;
+        lines.push(u, 0, -1, u, 0, 1, -1, 0, u, 1, 0, u);
+      }
+      floorGrid.geometry.dispose();
+      floorGrid.geometry = new THREE.BufferGeometry();
+      floorGrid.geometry.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(lines, 3),
+      );
       for (let layer = 0; layer < q.n; layer++)
         for (let z = 0; z < q.n; z++)
           for (let x = 0; x < q.n; x++) {

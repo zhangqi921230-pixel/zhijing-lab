@@ -344,7 +344,14 @@ export function extensionReadouts(id, p, t) {
     return [
       ["迎风侧", p.wind ? "左侧" : "右侧"],
       ["抬升超出凝结高度", Math.max(0, p.height - p.cloudbase) + " m"],
-      ["示意降水", q.rain > 0 ? "迎风坡出现降水" : "抬升不足"],
+      [
+        "示意降水",
+        q.rain > 0
+          ? "迎风坡出现降水"
+          : p.height === p.cloudbase
+            ? "刚到凝结高度"
+            : "抬升不足",
+      ],
     ];
   return [
     [

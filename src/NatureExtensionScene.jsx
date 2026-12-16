@@ -37,7 +37,7 @@ export default function NatureExtensionScene({
         stroke={green}
       />
       <path
-        d="M0 0L-85 -14M-35 -6L-47 -25M-55 -10L-65 0"
+        d="M0 0Q-45 -5 -98 -15M-21 -3L-40 -23M-40 -5L-59 -28M-59 -8L-73 -24M-74 -11L-84 -20M-25 -4L-40 6M-48 -7L-62 3M-65 -10L-76 -3"
         fill="none"
         stroke={green}
       />
@@ -69,6 +69,16 @@ export default function NatureExtensionScene({
           <stop stopColor="#89a373" />
           <stop offset="1" stopColor="#a18a65" />
         </linearGradient>
+        <radialGradient id={uid + "petal"} cx=".5" cy="1" r="1">
+          <stop stopColor="#942949" />
+          <stop offset=".55" stopColor="#f0788b" />
+          <stop offset="1" stopColor="#ffd4d7" />
+        </radialGradient>
+        <radialGradient id={uid + "fruit"} cx=".3" cy=".3" r=".8">
+          <stop stopColor="#ffe2a1" />
+          <stop offset=".7" stopColor="#ec924b" />
+          <stop offset="1" stopColor="#b55a37" />
+        </radialGradient>
       </defs>
       {text(32, 42, title, 25)}
       {text(32, 73, "观察 · 对照 · 解释", 14)}
@@ -93,6 +103,22 @@ export default function NatureExtensionScene({
             fill={blue}
             opacity=".2"
           />
+          <ellipse
+            cx="295"
+            cy="170"
+            rx="165"
+            ry="12"
+            fill="none"
+            stroke={blue}
+            strokeWidth="3"
+          />
+          <path
+            d="M150 188V405M426 188V412"
+            stroke="#fff"
+            strokeWidth="9"
+            opacity=".55"
+          />
+          {text(70, 209, "水 / g", 15)}
           {dots(9, (i) => (
             <g>
               <path
@@ -104,9 +130,12 @@ export default function NatureExtensionScene({
           ))}
           {dots(Math.round(q.dissolved), (i) => (
             <circle
-              cx={165 + ((i * 71) % 260)}
-              cy={435 - ((i * 37 + time * 8) % Math.max(10, q.water * 1.8))}
-              r="3"
+              cx={165 + ((i * 71 + i * i * 27) % 260)}
+              cy={
+                435 -
+                ((i * 37 + i * i * 13 + time * 8) % Math.max(10, q.water * 1.8))
+              }
+              r="4.5"
               fill={blue}
             />
           ))}
@@ -114,11 +143,14 @@ export default function NatureExtensionScene({
             <g
               transform={`translate(${170 + ((i * 37) % 250)} ${428 - Math.floor(i / 7) * 13}) rotate(${i * 29})`}
             >
-              <rect width="12" height="12" fill="#d2b16b" stroke={gold} />
+              <rect width="12" height="12" fill="#fff8e0" stroke="#967647" />
+              <path d="M0 0l5 -4h12l-5 4Z" fill="white" />
+              <path d="M12 0l5 -4v12l-5 4Z" fill="#ab8b55" />
               <path d="M0 0L12 12M0 12L12 0" stroke={gold} opacity=".4" />
             </g>
           ))}
-          {p.evaporation > 0 &&
+          {q.progress < 1 &&
+            p.evaporation > 0 &&
             dots(12, (i) => {
               const z = (time / 4 + i / 12) % 1;
               return (
@@ -160,7 +192,12 @@ export default function NatureExtensionScene({
           {text(565, 390, "蓝色：溶液中 · 金色：晶体", 16)}
           {guides && text(160, 490, "蒸发只移走水分；晶体留在容器内", 18)}
           {guides &&
-            text(160, 520, "圆点示意溶解的溶质；底部方块示意析出的晶体", 15)}
+            text(
+              160,
+              520,
+              "液内圆点表示溶质，液面上方表示水分逸出，方块表示晶体",
+              15,
+            )}
         </>
       )}
       {id === "rusting" &&
@@ -176,6 +213,35 @@ export default function NatureExtensionScene({
                 stroke={blue}
                 strokeWidth="3"
               />
+              <ellipse
+                cx={x}
+                cy="160"
+                rx="85"
+                ry="9"
+                fill="none"
+                stroke={blue}
+                strokeWidth="2"
+              />
+              {!!j && !p.oxygen && (
+                <rect
+                  x={x - 90}
+                  y="146"
+                  width="180"
+                  height="24"
+                  rx="6"
+                  fill="#53616a"
+                />
+              )}
+              {wet === 1 && (
+                <ellipse
+                  cx={x}
+                  cy="345"
+                  rx="81"
+                  ry="7"
+                  fill={blue}
+                  opacity=".29"
+                />
+              )}
               {wet === 1 && (
                 <path
                   d={`M${x - 81} 345H${x + 81}V405Q${x + 81} 465 ${x} 465Q${x - 81} 465 ${x - 81} 405Z`}
@@ -184,18 +250,21 @@ export default function NatureExtensionScene({
                 />
               )}
               <path
-                d={`M${x - 20} 220h40v13h-13v178l-7 18-7-18V233h-13Z`}
+                d={`M${x - 20} 220h40v13h-9v178l-11 18-11-18V233h-9Z`}
                 fill={j && p.coating ? green : `url(#${uid}metal)`}
                 stroke={ink}
               />
               {dots(45, (i) => (
                 <ellipse
-                  cx={x - 5 + ((i * 13) % 11)}
+                  cx={x - 7 + ((i * i * 7 + 5 * i) % 15)}
                   cy={240 + ((i * 31) % 175)}
-                  rx={2 + (i % 3)}
-                  ry="4"
-                  fill="#b46b39"
-                  opacity={rust * (((i % 4) + 1) / 4)}
+                  rx={3 + (i % 4)}
+                  ry={3 + ((i * 7) % 6)}
+                  fill={["#973719", "#c25d28", "#80381c"][i % 3]}
+                  opacity={Math.min(
+                    1,
+                    Math.max(0, rust * 1.55 - (i % 6) * 0.1),
+                  )}
                 />
               ))}
               {text(
@@ -299,28 +368,50 @@ export default function NatureExtensionScene({
             fill={`url(#${uid}glass)`}
             stroke={blue}
           />
-          <path
-            d={`M675 190Q${610 - p.opening * 0.1} 270 675 350Q${705 - p.opening * 0.5} 270 675 190`}
-            fill={green}
-            opacity=".6"
-          />
-          <path
-            d={`M705 190Q${770 + p.opening * 0.1} 270 705 350Q${675 + p.opening * 0.5} 270 705 190`}
-            fill={green}
-            opacity=".6"
-          />
+          {[-1, 1].map((k) => (
+            <g key={k} transform={"translate(690 270) scale(" + k + " 1)"}>
+              <path
+                d={
+                  "M0 -80 C65 -108 96 74 0 80 Q" +
+                  p.opening * 0.52 +
+                  " 0 0 -80Z"
+                }
+                fill={"url(#" + uid + "leaf)"}
+                stroke="#336a4a"
+                strokeWidth="2.5"
+              />
+              {[-54, -29, 0, 28, 52].map((y, i) => (
+                <ellipse
+                  key={i}
+                  cx={20 + (1 - (y * y) / 3600) * 19}
+                  cy={y}
+                  rx="5"
+                  ry="8"
+                  fill="#30643f"
+                  opacity=".76"
+                />
+              ))}
+            </g>
+          ))}
           {q.flux > 0 &&
             dots(10, (i) => {
               const z = (time * q.flux + i / 10) % 1;
               return (
                 <circle
-                  cx={686 + (i % 3) * 5}
-                  cy={330 - z * 120}
-                  r="3"
+                  cx={690 + ((i % 3) - 1) * p.opening * 0.08}
+                  cy={298 - z * 105}
+                  r={Math.min(5, p.opening * 0.1)}
                   fill={blue}
+                  opacity={1 - z}
                 />
               );
             })}
+          {text(
+            590,
+            395,
+            p.opening === 0 ? "保卫细胞间的孔隙闭合" : "两侧为保卫细胞",
+            17,
+          )}
           {text(590, 130, "叶片气孔 · 放大示意", 20)}
           {text(600, 435, `蒸腾相对指数 ${q.flux.toFixed(2)}`, 20)}
           {guides && (
@@ -343,8 +434,9 @@ export default function NatureExtensionScene({
               rx="60"
               ry="125"
               transform={`rotate(${a} 310 330)`}
-              fill="#cd8295"
-              fillOpacity={0.32 * (1 - q.fruitGrowth)}
+              fill={`url(#${uid}petal)`}
+              fillOpacity={0.62 * (1 - q.fruitGrowth)}
+              strokeOpacity={1 - q.fruitGrowth}
               stroke="#bc7287"
             />
           ))}
@@ -353,18 +445,18 @@ export default function NatureExtensionScene({
             cy="345"
             rx={42 + 30 * q.fruitGrowth}
             ry={53 + 27 * q.fruitGrowth}
-            fill={q.fruit ? "#d8ab52" : green}
+            fill={q.fruit ? `url(#${uid}fruit)` : green}
             fillOpacity=".5"
             stroke={green}
             strokeWidth="2"
           />
           <path
+            opacity={0.55 * (1 - q.fruitGrowth)}
             d="M299 305V184Q275 180 286 166Q310 152 334 166Q346 180 321 184V305"
             fill={green}
-            opacity=".55"
           />
           {[210, 245, 375, 410].map((x, i) => (
-            <g key={x}>
+            <g key={x} opacity={1 - q.fruitGrowth}>
               <path
                 d={`M310 360Q${x} 290 ${x} ${200 + (i % 2) * 25}`}
                 fill="none"
@@ -388,38 +480,52 @@ export default function NatureExtensionScene({
             fill={q.fruit ? "#785b34" : "#e3c98e"}
           />
           {p.pollen === 1 &&
+            q.fruitGrowth < 0.5 &&
             dots(7, (i) => (
               <circle
                 cx={290 + i * 6}
                 cy={162 - (i % 2) * 6}
-                r="3"
+                r="5"
+                stroke="#934723"
                 fill={gold}
               />
             ))}
           <path
-            d="M310 172V317Q330 345 310 350"
+            opacity={1 - q.fruitGrowth}
+            d="M310 162V317Q330 345 310 350"
             fill="none"
-            stroke={gold}
-            strokeWidth="4"
+            stroke="#bf4515"
+            strokeWidth="7"
             pathLength="1"
             strokeDasharray={`${q.tube} 1`}
           />
           <path d="M380 345H535" stroke={gold} strokeDasharray="5 5" />
           {text(555, 175, q.fruit ? "果实与种子的来源" : "花的纵剖面", 23)}
-          {text(555, 225, "柱头：接受花粉")}
-          {text(555, 265, "花柱：花粉管经过")}
-          {text(555, 305, "子房：包含胚珠")}
-          {text(555, 375, q.fruit ? "子房 → 果实" : "胚珠内发生受精", 22)}
+          {text(555, 225, q.fruit ? "花瓣逐渐凋落" : "柱头：接受花粉")}
+          {text(555, 265, q.fruit ? "子房逐渐膨大" : "花柱：花粉管经过")}
+          {text(555, 305, q.fruit ? "种子在果实内发育" : "子房：包含胚珠")}
+          {text(
+            555,
+            375,
+            q.fruit
+              ? "子房 → 果实"
+              : q.tube === 1
+                ? "花粉管抵达胚珠"
+                : "尚未完成受精",
+            22,
+          )}
           {text(
             555,
             415,
             q.fruit
               ? "胚珠 → 种子"
-              : q.tube > 0
-                ? "金线：正在生长的花粉管"
-                : p.pollen && p.compatible
-                  ? "花粉准备萌发"
-                  : "等待相容花粉",
+              : q.tube === 1
+                ? "精细胞进入胚珠参与受精"
+                : q.tube > 0
+                  ? "金线：正在生长的花粉管"
+                  : p.pollen && p.compatible
+                    ? "花粉准备萌发"
+                    : "等待相容花粉",
             18,
           )}
           {guides && text(105, 525, "花粉到达柱头，不等于已经完成受精。", 18)}
@@ -429,50 +535,45 @@ export default function NatureExtensionScene({
         (() => {
           const peak = 440 - p.height * 0.1,
             base = 440 - p.cloudbase * 0.1;
+          const profile = (x) =>
+            440 - (440 - peak) * (1 - Math.abs(x - 450) / 390);
           return (
             <>
               <path
-                d={`M60 440L220 400L450 ${peak}L650 390L840 440V485H60Z`}
+                d={`M60 440L450 ${peak}L840 440V485H60Z`}
                 fill={`url(#${uid}earth)`}
               />
               <path
-                d={`M450 ${peak}L485 360L650 390Z`}
-                fill="#46594a"
-                opacity=".25"
+                d={`M450 ${peak}L515 440H840Z`}
+                fill="#654936"
+                opacity=".32"
               />
               <path
-                d={`M450 ${peak}L335 375L220 400Z`}
-                fill="#bec69a"
-                opacity=".35"
+                d={`M450 ${peak}L310 440H60Z`}
+                fill="#b9bc78"
+                opacity=".4"
               />
-              {dots(7, (i) => (
+              {dots(6, (i) => (
                 <path
-                  d={`M${270 + i * 24} ${410 - i * 12}Q440 ${430 - i * 22} ${620 - i * 12} ${415 - i * 8}`}
+                  d={`M${80 + i * 34} 449L450 ${peak + (440 - peak) * (0.17 + i * 0.137)}L${820 - i * 34} 449`}
+                  stroke="#f1d497"
                   fill="none"
-                  stroke={gold}
-                  opacity=".2"
+                  opacity=".34"
+                  strokeWidth="3"
                 />
               ))}
-              <path
-                d={`M450 ${peak}L510 ${peak + 85}L475 ${peak + 60}L450 ${peak + 83}L425 ${peak + 60}L389 ${peak + 88}Z`}
-                fill="#e5e5d4"
-                opacity=".7"
-              />
               <path d={`M60 ${base}H840`} stroke={blue} strokeDasharray="6 6" />
               {text(65, base - 12, `凝结高度 ${p.cloudbase} m`, 16)}
               {dots(24, (i) => {
                 const a = (time / 7 + i / 24) % 1;
                 const x = 80 + 740 * (p.wind ? a : 1 - a);
-                const y =
-                  405 -
-                  (440 - peak) * Math.sin((Math.PI * (x - 80)) / 740) -
-                  55;
+                const y = profile(x) - 36;
                 return (
                   <path
                     d={`M${x} ${y}l${p.wind ? -12 : 12} -5m${p.wind ? 12 : -12} 5l${p.wind ? -12 : 12} 5`}
                     stroke={blue}
                     fill="none"
-                    strokeWidth="2"
+                    strokeWidth="4"
                   />
                 );
               })}
@@ -481,9 +582,18 @@ export default function NatureExtensionScene({
                   {cloud(p.wind ? 355 : 545, peak - 5)}
                   {dots(Math.ceil(q.rain * 35), (i) => {
                     const x = (p.wind ? 305 : 505) + ((i * 19) % 85),
-                      y = peak + 25 + ((time * 90 + i * 17) % 105);
+                      y =
+                        peak +
+                        ((time * 90 + i * 17) %
+                          Math.max(2, profile(x) - peak - 7));
                     return (
-                      <path d={`M${x} ${y}l-4 10`} stroke={blue} opacity=".7" />
+                      <path
+                        d={`M${x} ${y}l-4 10`}
+                        stroke="#1765af"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        opacity=".95"
+                      />
                     );
                   })}
                 </>
@@ -517,7 +627,11 @@ export default function NatureExtensionScene({
                 text(
                   575,
                   120,
-                  q.rain > 0 ? "迎风坡形成云雨" : "未达到凝结高度",
+                  q.rain > 0
+                    ? "迎风坡形成云雨"
+                    : p.height === p.cloudbase
+                      ? "刚到凝结高度"
+                      : "未达到凝结高度",
                   20,
                 )}
             </>
@@ -567,49 +681,68 @@ export default function NatureExtensionScene({
               })}
               {nodes.map(([x, y, label], i) => (
                 <g key={label}>
-                  <path
-                    d={`M${x - 66} ${y + 25}L${x - 59} ${y - 26}L${x - 25} ${y - 42}L${x + 43} ${y - 34}L${x + 66} ${y - 10}L${x + 57} ${y + 36}L${x - 39} ${y + 40}Z`}
-                    fill={
-                      i === 0
-                        ? "#af6646"
-                        : i === 2
-                          ? "#a99570"
-                          : i === 4
-                            ? "#82938a"
-                            : "#9b9c89"
-                    }
-                    stroke={ink}
-                    strokeWidth="2"
-                  />
-                  <path
-                    d={`M${x - 59} ${y - 26}L${x - 30} ${y - 10}L${x + 43} ${y - 34}L${x - 25} ${y - 42}Z`}
-                    fill="#f4ecd9"
-                    opacity=".25"
-                  />
-                  {dots(16, (j) =>
-                    i === 2 ? (
-                      <circle
-                        cx={x - 52 + (j % 6) * 19}
-                        cy={y - 25 + Math.floor(j / 6) * 22}
-                        r="5"
-                        fill={gold}
-                      />
-                    ) : i >= 3 ? (
+                  {i === 0 ? (
+                    <g transform={"translate(" + x + " " + y + ")"}>
                       <path
-                        d={`M${x - 58} ${y - 29 + j * 4}q35 ${i === 4 ? 10 * Math.sin(j) : 0} 116 0`}
+                        d="M-63 7Q-56-26-21-21Q10-49 45-20Q77-3 52 26Q22 45-19 32Q-58 36-63 7Z"
+                        fill="#b14623"
+                      />
+                      {dots(5, (j) => (
+                        <path
+                          d={"M-45 " + (j * 8 - 10) + "q28 -13 48 0t42 -2"}
+                          fill="none"
+                          stroke={j % 2 ? "#ff9d35" : "#ffd465"}
+                          strokeWidth="4"
+                        />
+                      ))}
+                    </g>
+                  ) : i === 2 ? (
+                    <g transform={"translate(" + x + " " + y + ")"}>
+                      {dots(42, (j) => (
+                        <ellipse
+                          cx={-55 + (j % 7) * 17 + Math.sin(j) * 4}
+                          cy={-28 + Math.floor(j / 7) * 12 + Math.cos(j) * 4}
+                          rx={5 + (j % 5)}
+                          ry={3 + (j % 4)}
+                          fill={
+                            ["#a77851", "#e6bf83", "#866b56", "#b49769"][j % 4]
+                          }
+                          stroke="#694722"
+                        />
+                      ))}
+                    </g>
+                  ) : (
+                    <>
+                      <path
+                        d={`M${x - 66} ${y + 25}L${x - 59} ${y - 26}L${x - 25} ${y - 42}L${x + 43} ${y - 34}L${x + 66} ${y - 10}L${x + 57} ${y + 36}L${x - 39} ${y + 40}Z`}
+                        fill={i === 4 ? "#82938a" : "#9b9c89"}
                         stroke={ink}
+                        strokeWidth="2"
+                      />
+                      <path
+                        d={`M${x - 59} ${y - 26}L${x - 30} ${y - 10}L${x + 43} ${y - 34}L${x - 25} ${y - 42}Z`}
+                        fill="#f4ecd9"
                         opacity=".25"
-                        fill="none"
                       />
-                    ) : (
-                      <circle
-                        cx={x - 50 + (j % 5) * 24}
-                        cy={y - 25 + Math.floor(j / 5) * 17}
-                        r={i === 0 ? 4 : 2}
-                        fill={i === 0 ? "#e8a75c" : ink}
-                        opacity=".5"
-                      />
-                    ),
+                      {dots(16, (j) =>
+                        i >= 3 ? (
+                          <path
+                            d={`M${x - 58} ${y - 29 + j * 4}q35 ${i === 4 ? 10 * Math.sin(j) : 0} 116 0`}
+                            stroke={ink}
+                            opacity=".25"
+                            fill="none"
+                          />
+                        ) : (
+                          <circle
+                            cx={x - 50 + (j % 5) * 24}
+                            cy={y - 25 + Math.floor(j / 5) * 17}
+                            r={2 + (j % 3)}
+                            fill={j % 2 ? "#ffefcf" : ink}
+                            opacity=".5"
+                          />
+                        ),
+                      )}
+                    </>
                   )}
                   <rect
                     x={x - 60}

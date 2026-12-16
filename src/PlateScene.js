@@ -153,12 +153,19 @@ export function buildPlateScene(root, p) {
     const arrow = new THREE.ArrowHelper(
       new THREE.Vector3(side, 0, 0),
       new THREE.Vector3(side * 1.9, 0.55, 1),
-      0.65,
-      0xf0c57b,
-      0.16,
-      0.1,
+      0.96,
+      0xff7514,
+      0.32,
+      0.31,
     );
     arrow.name = `plate-arrow-${side}`;
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 0.69, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff7514, toneMapped: false }),
+    );
+    stem.position.y = 0.345;
+    arrow.add(stem);
+    arrow.line.visible = false;
     root.add(arrow);
     return { side, arrow };
   });

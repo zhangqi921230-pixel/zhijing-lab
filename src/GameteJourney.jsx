@@ -14,6 +14,7 @@ export default function GameteJourney({
   onSelect,
   onPauseSampling = () => {},
 }) {
+  const [detail, setDetail] = useState(false);
   const [time, setTime] = useState(0),
     [running, setRunning] = useState(false);
   useEffect(() => {
@@ -52,14 +53,23 @@ export default function GameteJourney({
       <p>
         选择要观察的组合，再播放。每个配子在这个基因位点只携带一个等位基因；结合后子代得到两个，分别来自两个亲本。
       </p>
+      <button
+        type="button"
+        className="genetics-zoom"
+        aria-pressed={detail}
+        onClick={() => setDetail(!detail)}
+      >
+        {detail ? "看完整过程" : "放大配子图"}
+      </button>
       <div
+        data-detail={detail}
         className="gamete-journey-scroll"
         tabIndex="0"
         role="region"
         aria-label="配子形成与结合示意图，可横向滚动"
       >
         <svg
-          viewBox="0 0 800 400"
+          viewBox="70 0 660 400"
           role="img"
           aria-label={`亲本${genotypeNames[p.parent1]}与${genotypeNames[p.parent2]}，选定${alleles[0]}和${alleles[1]}，子代${genotype}`}
         >
@@ -156,7 +166,7 @@ export default function GameteJourney({
                 })}
                 <text
                   x={center}
-                  y="220"
+                  y="247"
                   textAnchor="middle"
                   fontSize="16"
                   opacity={1 - travel}

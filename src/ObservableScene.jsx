@@ -184,8 +184,8 @@ export default function ObservableScene({ id, p, time, guides = true }) {
                 <path
                   d={`M${x} ${y}H${x + l}`}
                   stroke="var(--ui-ink)"
-                  strokeWidth="9"
-                  opacity=".32"
+                  strokeWidth="13"
+                  opacity=".68"
                 />
                 <text x="36" y={y - h - 17}>
                   {obj.label} · {obj.height} m
@@ -195,9 +195,9 @@ export default function ObservableScene({ id, p, time, guides = true }) {
                     <path
                       d={`M${x} ${y - h}L${x + l} ${y}H${x}Z`}
                       fill="var(--ui-gold)"
-                      fillOpacity=".08"
+                      fillOpacity=".16"
                       stroke="var(--ui-gold)"
-                      strokeWidth="2"
+                      strokeWidth="4"
                     />
                     <path
                       d={`M${x} ${y - 15}h15v15`}

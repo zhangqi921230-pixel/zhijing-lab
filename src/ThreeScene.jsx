@@ -1,3 +1,8 @@
+import DetailLens, { publishDetail } from "./DetailLens.jsx";
+import { pinholeLayout } from "./opticalGeometryModels.mjs";
+import { globeMaterial, watchMaps, solarDisc } from "./CelestialMaterials.js";
+import { buildTeachingBench } from "./TeachingBench.js";
+import { spatialIds, benchTargets } from "./spatialLessons.mjs";
 import OrbitStudyBar from "./OrbitStudyBar.jsx";
 import {
   moveOrbit,
@@ -76,8 +81,6 @@ import {
   atmosphere,
   surfaceTexture,
   terrainDetails,
-  earthTexture,
-  forgetEarthListener,
 } from "./SceneCraft.js";
 import { buildOpticalBench } from "./OpticalBench.js";
 import { buildCell } from "./CellModel.js";
@@ -116,7 +119,7 @@ function updateContourLines(root, interval) {
         .flat()
         .map(([x, y, z]) => [x, y / TERRAIN_SCALE + 0.012, z]),
       "#dedbbe",
-      0.48,
+      0.62,
     );
   root.userData.interval = interval;
 }
@@ -203,13 +206,9 @@ function earth(parent, r = 1.6) {
       r * 1.009 * Math.cos(a) * Math.sin(b),
     ];
   };
-  const globe = mesh(
-    g,
-    new THREE.SphereGeometry(r, 128, 80),
-    mat("#437ba6", { roughness: 0.83, metalness: 0 }),
-  );
+  const globe = mesh(g, new THREE.SphereGeometry(r, 128, 80), globeMaterial());
   globe.name = "earth-surface";
-  globe.userData.surfaceMap = earthTexture();
+  g.userData.sunward = globe.material.uniforms.sunward.value;
   atmosphere(g, r);
   const net = new THREE.Group();
   net.name = "earth-grid";
@@ -229,6 +228,7 @@ function earth(parent, r = 1.6) {
   return g;
 }
 export function buildScene(root, id, p) {
+  if (spatialIds.includes(id)) return buildTeachingBench(root, id, p);
   if (id === "plates") return buildPlateScene(root, p);
   if (id === "acid") return buildTitrationLab(root, p);
   if (id === "cube") return buildCube(root, p);
@@ -266,7 +266,7 @@ export function buildScene(root, id, p) {
       contourSegments(p.level)
         .flat()
         .map(([x, y, z]) => [x, y / TERRAIN_SCALE + 0.025, z]),
-      "#f6f4dc",
+      "#ffb32b",
     );
     selected.name = "selected-contour";
     const section = new THREE.Line(
@@ -295,7 +295,7 @@ export function buildScene(root, id, p) {
             : types[i] === "N"
               ? "#4d83ce"
               : "#41525c",
-        { roughness: 0.17, metalness: 0.14 },
+        { roughness: 0.29, metalness: 0.055 },
       ),
     );
     points.slice(1).forEach((pt) => {
@@ -323,7 +323,7 @@ export function buildScene(root, id, p) {
           new THREE.MeshBasicMaterial({
             color: "#d1a352",
             transparent: true,
-            opacity: 0.09,
+            opacity: 0.17,
             side: THREE.DoubleSide,
             depthWrite: false,
           }),
@@ -356,7 +356,7 @@ export function buildScene(root, id, p) {
     buildCell(root, p);
   } else if (id === "seasons") {
     const q = solar(p.day, p.lat),
-      a = q.lambda;
+      a = -q.lambda;
     const orbit = [];
     for (let i = 0; i < 180; i++) {
       let b = (i * Math.PI) / 90,
@@ -366,28 +366,39 @@ export function buildScene(root, id, p) {
         [Math.cos(c) * 3.4, 0, Math.sin(c) * 3.4],
       );
     }
-    lines(root, orbit, "#7b9a9c", 0.5);
-    // Surface granulation, independent of the Earth light.
-    const surface = new THREE.SphereGeometry(0.65, 144, 96);
-    const normal = surface.attributes.normal,
-      colors = [];
-    for (let i = 0; i < normal.count; i++) {
-      const x = normal.getX(i),
-        y = normal.getY(i),
-        z = normal.getZ(i);
-      const hash = Math.sin(x * 171.1 + y * 318.7 + z * 145.8) * 43758.54;
-      const grain = 0.3 + 0.6 * (hash - Math.floor(hash));
-      colors.push(1, 0.22 + 0.55 * grain, 0.025 + 0.14 * grain);
+    lines(root, orbit, "#7b9a9c", 0.65);
+    for (let i = 0; i < 24; i++) {
+      const theta = (i * Math.PI) / 12,
+        major = i % 6 === 0;
+      const radial = new THREE.Vector3(Math.cos(theta), 0, -Math.sin(theta));
+      lines(
+        root,
+        [
+          radial.clone().multiplyScalar(3.45).toArray(),
+          radial
+            .clone()
+            .multiplyScalar(major ? 3.69 : 3.54)
+            .toArray(),
+        ],
+        major ? "#f4d69a" : "#8eb1c6",
+        0.9,
+      );
+      if (i % 6 === 3)
+        root.add(
+          new THREE.ArrowHelper(
+            new THREE.Vector3(-Math.sin(theta), 0, -Math.cos(theta)),
+            radial.multiplyScalar(3.4),
+            0.21,
+            0x82c7cd,
+            0.14,
+            0.115,
+          ),
+        );
     }
-    surface.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    mesh(root, new THREE.SphereGeometry(0.65, 96, 64), solarDisc());
     mesh(
       root,
-      surface,
-      new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
-    );
-    mesh(
-      root,
-      new THREE.SphereGeometry(1.05, 64, 40),
+      new THREE.SphereGeometry(1.38, 64, 40),
       new THREE.ShaderMaterial({
         side: THREE.BackSide,
         transparent: true,
@@ -396,7 +407,7 @@ export function buildScene(root, id, p) {
         vertexShader:
           "varying vec3 n; varying vec3 v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);v=-p.xyz;n=normalMatrix*normal;gl_Position=projectionMatrix*p;}",
         fragmentShader:
-          "varying vec3 n;varying vec3 v;void main(){float edge=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(1.,.51,.12,.58*pow(edge,6.));}",
+          "varying vec3 n;varying vec3 v;void main(){float edge=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(1.,.51,.12,.52*pow(edge,10.));}",
       }),
     );
     const location = new THREE.Group();
@@ -405,8 +416,24 @@ export function buildScene(root, id, p) {
     location.position.set(3.4 * Math.cos(a), 0, 3.4 * Math.sin(a));
     const tilt = new THREE.Group();
     location.add(tilt);
-    tilt.rotation.x = -rad(23.44);
-    earth(tilt, 0.68);
+    tilt.rotation.x = rad(23.44);
+    const planet = earth(tilt, 0.68);
+    const sunbeam = new THREE.Group();
+    sunbeam.name = "solar-rays";
+    root.add(sunbeam);
+    for (const h of [-0.38, 0, 0.38])
+      sunbeam.add(
+        new THREE.ArrowHelper(
+          new THREE.Vector3(1, 0, 0),
+          new THREE.Vector3(0.79, h, 0),
+          1.81,
+          0xfed68d,
+          0.135,
+          0.074,
+        ),
+      );
+    sunbeam.rotation.y = -a;
+    planet.userData.sunward.copy(location.position).normalize().negate();
     const guides = daylightGuides(location, tilt, 0.68);
     guides(p.lat, a);
     rod(tilt, [0, -1, 0], [0, 1, 0], 0.012, "#e1e9de");
@@ -414,7 +441,7 @@ export function buildScene(root, id, p) {
       -Math.cos(a),
       0,
       -Math.sin(a),
-    ).applyAxisAngle(new THREE.Vector3(1, 0, 0), rad(23.44));
+    ).applyAxisAngle(new THREE.Vector3(1, 0, 0), -rad(23.44));
     const longitude = Math.atan2(localSun.z, localSun.x),
       latitude = rad(p.lat);
     const marker = sphere(
@@ -435,12 +462,14 @@ export function buildScene(root, id, p) {
     root.add(sun);
     const axis = new THREE.Vector3(1, 0, 0);
     root.userData.update = (state) => {
-      const angle = solar(state.day, state.lat).lambda;
+      const angle = -solar(state.day, state.lat).lambda;
       guides(state.lat, angle);
+      sunbeam.rotation.y = -angle;
       location.position.set(3.4 * Math.cos(angle), 0, 3.4 * Math.sin(angle));
+      planet.userData.sunward.copy(location.position).normalize().negate();
       localSun
         .set(-Math.cos(angle), 0, -Math.sin(angle))
-        .applyAxisAngle(axis, rad(23.44));
+        .applyAxisAngle(axis, -rad(23.44));
       const longitude = Math.atan2(localSun.z, localSun.x),
         latitude = rad(state.lat);
       marker.position.set(
@@ -449,9 +478,23 @@ export function buildScene(root, id, p) {
         0.7 * Math.cos(latitude) * Math.sin(longitude),
       );
     };
-    // Fixed axis toward -Z; at lambda=pi/2 north tilts toward the Sun at origin.
+    // Fixed axis toward +Z; at lambda=pi/2 north tilts toward the Sun at origin.
   } else if (id === "daynight") {
     const g = earth(root, 1.7);
+    const parallel = new THREE.Group();
+    parallel.name = "solar-rays";
+    root.add(parallel);
+    for (const h of [-0.94, 0, 0.94])
+      parallel.add(
+        new THREE.ArrowHelper(
+          new THREE.Vector3(-1, 0, 0),
+          new THREE.Vector3(2.4, h, 0),
+          0.655,
+          0xffd985,
+          0.115,
+          0.084,
+        ),
+      );
     const guides = daylightGuides(root, g, 1.7);
     guides(p.lat);
     g.rotation.y = rad((p.hour - 12) * 15);
@@ -525,6 +568,7 @@ export default function ThreeScene({
     e.controls.update();
     e.invalidate();
   }
+  const [sideLight, setSideLight] = useState(false);
   const [guide, setGuide] = useState(true);
   const inspecting = useRef(false);
   const sky = ["seasons", "daynight"].includes(id);
@@ -569,7 +613,7 @@ export default function ThreeScene({
   };
   const [instrumentQualities, setInstrumentQualities] = useState(() => {
     return Object.fromEntries(
-      threeIds
+      [...new Set([...threeIds, ...spatialIds])]
         .filter((name) => name !== "contour")
         .map((name) => {
           try {
@@ -829,7 +873,7 @@ export default function ThreeScene({
                   : 0.65,
         ),
       );
-      if (id !== "seasons") {
+      if (id !== "seasons" && id !== "moon") {
         const sun = new THREE.DirectionalLight(
           "#fff4d8",
           id === "daynight" ? 3 : id === "contour" ? 2.1 : 2.2,
@@ -843,6 +887,8 @@ export default function ThreeScene({
           id === "daynight" ? 0 : id === "biodiversity" ? 5 : 9,
           id === "daynight" ? 0 : 5,
         );
+        sun.name = "study-key";
+        sun.userData.originalPosition = sun.position.clone();
         sun.castShadow = id !== "daynight";
         sun.shadow.mapSize.set(2048, 2048);
         sun.shadow.camera.left = sun.shadow.camera.bottom = -7;
@@ -940,19 +986,24 @@ export default function ThreeScene({
           (renderer.shadowMap.autoUpdate || renderer.shadowMap.needsUpdate)
         )
           shadowPasses++;
-        if (sky) {
-          const globe = root.getObjectByName("earth-surface");
-          const surface = globe?.material;
-          if (surface && !surface.map) {
-            const texture = globe.userData.surfaceMap;
-            if (texture?.image?.naturalWidth) {
-              surface.map = texture;
-              surface.color.set("#ffffff");
-              surface.needsUpdate = true;
-            }
-          }
+        if (
+          renderer.domElement.dataset.detailLens &&
+          renderer.getPixelRatio() < 1.5 &&
+          node.clientWidth <= 480
+        ) {
+          renderer.setPixelRatio(1.5);
+          renderer.domElement.dataset.detailRatio = "raised";
+        } else if (
+          !renderer.domElement.dataset.detailLens &&
+          renderer.domElement.dataset.detailRatio
+        ) {
+          delete renderer.domElement.dataset.detailRatio;
+          renderer.setPixelRatio(
+            Number(renderer.domElement.dataset.pixelRatio) || 1,
+          );
         }
         renderer.render(scene, camera);
+        publishDetail(renderer.domElement);
         if (import.meta.env.DEV && window.parent !== window)
           window.dispatchEvent(new Event("paint-study"));
         if (id === "cell" && !cancelMaterialWarmup)
@@ -1083,6 +1134,19 @@ export default function ThreeScene({
           ),
           camera,
         );
+        if (id === "moon" && latest.current.view !== "lunar") {
+          const pos = ray.ray.intersectPlane(
+            new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
+            new THREE.Vector3(),
+          );
+          if (pos && Math.abs(pos.length() - 2.32) < 0.44)
+            latest.current.onChange?.(
+              "angle",
+              (Math.round((180 * Math.atan2(-pos.z, pos.x)) / Math.PI) + 360) %
+                360,
+            );
+          return;
+        }
         if (inspecting.current) {
           const hit = firstVisibleHit(
             ray
@@ -1093,7 +1157,7 @@ export default function ThreeScene({
                   !o.userData.processMarker &&
                   o.material?.visible !== false &&
                   !(o.material?.transparent && o.material.opacity < 0.09) &&
-                  !o.material?.isShaderMaterial,
+                  (!o.material?.isShaderMaterial || id === "moon"),
               ),
           );
           if (!hit) {
@@ -1238,6 +1302,12 @@ export default function ThreeScene({
         const w = node.clientWidth,
           h = node.clientHeight;
         if (!w || !h) return;
+        if (id === "plates" || id === "earthquake") {
+          for (const child of root.children)
+            if (child.userData.dynamicDisplay) child.visible = w > 600;
+          const depthLabel = root.getObjectByName("seismic-depth-value");
+          if (depthLabel) depthLabel.visible = w >= 460;
+        }
         if (renderer.domElement.dataset.quality === "detail")
           renderer.setPixelRatio(
             Math.min(devicePixelRatio, 2, Math.sqrt(2400000 / (w * h))),
@@ -1249,6 +1319,36 @@ export default function ThreeScene({
           (id === "capacitor" && rcDetailViews[latest.current.view])
         ) {
           camera.fov = circuitDetailFov(camera.aspect);
+        } else if (spatialIds.includes(id)) {
+          camera.fov = THREE.MathUtils.radToDeg(
+            2 *
+              Math.atan(
+                Math.max(
+                  id === "hydraulic"
+                    ? 0.31
+                    : id === "moon"
+                      ? 0.28
+                      : ["lever", "gear-drive", "ripple-interference"].includes(
+                            id,
+                          )
+                        ? 0.225
+                        : 0.26,
+                  (id === "moon"
+                    ? 0.309
+                    : [
+                          "lever",
+                          "gear-drive",
+                          "buoyancy",
+                          "buoyancy-lift",
+                          "gas",
+                          "pulley",
+                          "communicating",
+                        ].includes(id)
+                      ? 0.307
+                      : 0.35) / camera.aspect,
+                ),
+              ),
+          );
         } else if (id === "cube") {
           camera.fov = cubeFov(latest.current.p.fold, camera.aspect);
         } else if (["daynight", "seasons", "molecule"].includes(id)) {
@@ -1293,12 +1393,12 @@ export default function ThreeScene({
                     1,
                     ({
                       photosynthesis: 1.26,
-                      solids: 1.91,
-                      volcano: 1.44,
-                      biodiversity: 1.42,
-                      microscope: 1.49,
-                      earthquake: 1.65,
-                      incline: 1.68,
+                      solids: 1.65,
+                      volcano: 1.26,
+                      biodiversity: 1.23,
+                      microscope: 1.34,
+                      earthquake: 1.5,
+                      incline: 1.46,
                       precipitation: 1.41,
                       acid: 1.49,
                       solubility: 1.61,
@@ -1353,10 +1453,7 @@ export default function ThreeScene({
         unsubscribeTerrainTexture = subscribeTerrainTexture(invalidate);
       invalidate();
       // The map image loads asynchronously, after the first demand-rendered frame.
-      if (["daynight", "seasons"].includes(id)) {
-        earthTexture(invalidate);
-        releaseEarth = () => forgetEarthListener(invalidate);
-      }
+      if (sky || id === "moon") releaseEarth = watchMaps(invalidate);
       lost = (e) => {
         e.preventDefault();
         cancelAnimationFrame(frame);
@@ -1411,7 +1508,7 @@ export default function ThreeScene({
     e.root.userData.setQuality?.(instrumentQuality);
     const ratio = Math.min(
       devicePixelRatio,
-      detailed
+      detailed || id === "moon"
         ? Math.min(
             2,
             Math.sqrt(
@@ -1476,6 +1573,18 @@ export default function ThreeScene({
     if (e.root.userData.update) {
       const updateStarted = performance.now();
       const updated = e.root.userData.update(sceneParams);
+      if (updated && id === "cycloid" && view === "detail") {
+        const pos = e.root.getObjectByName("rolling-wheel").position;
+        e.camera.position.add(pos.clone().sub(e.controls.target));
+        e.controls.target.copy(pos);
+        e.controls.update();
+      }
+      if (id === "moon" && view === "lunar") {
+        const pos = e.root.getObjectByName("lunar-orbit").position;
+        e.camera.position.add(pos.clone().sub(e.controls.target));
+        e.controls.target.copy(pos);
+        e.controls.update();
+      }
       if (id === "seasons" && following.current) {
         const pos = e.root.getObjectByName("orbit-earth").position;
         e.camera.position.add(pos.clone().sub(e.controls.target));
@@ -1719,6 +1828,117 @@ export default function ThreeScene({
     trackingScreen.current = false;
     e.controls.minDistance =
       id === "ohm" ? (circuitViews[view]?.minDistance ?? 4) : 4;
+    if (spatialIds.includes(id)) {
+      if (id === "moon" && view === "lunar") {
+        const pos = e.root.getObjectByName("lunar-orbit").position;
+        e.controls.target.copy(pos);
+        e.controls.minDistance = 0.55;
+        e.camera.position
+          .copy(pos)
+          .normalize()
+          .negate()
+          .multiplyScalar(1.55)
+          .add(pos);
+        e.controls.update();
+        e.invalidate();
+        return;
+      }
+      if (id === "pinhole" && view === "image") {
+        const { screen, axis, image } = pinholeLayout(p);
+        e.controls.target.set(screen - 0.006, axis - image / 2, 0);
+        e.controls.minDistance = 0.25;
+        e.camera.position
+          .set(-0.76, 0.07, 1)
+          .setLength(Math.max(1.25, image * 2.45))
+          .add(e.controls.target);
+        e.controls.update();
+        e.invalidate();
+        return;
+      }
+      if (view === "detail" && id !== "moon") {
+        const target =
+          id === "cycloid"
+            ? [
+                ...e.root.getObjectByName("rolling-wheel").position.toArray(),
+                3.2 * p.radius,
+              ]
+            : benchTargets[id]?.(p);
+        if (target) {
+          e.controls.target.set(...target.slice(0, 3));
+          e.controls.minDistance = 0.48;
+          e.camera.position
+            .set(
+              ...([
+                "circular-motion",
+                "ripple-interference",
+                "filtration",
+              ].includes(id)
+                ? [0.18, 1, 0.51]
+                : id === "prism"
+                  ? [0, 0, 1]
+                  : id === "polarization"
+                    ? [-1, 0.22, 0.68]
+                    : [0.22, 0.12, 1]),
+            )
+            .setLength(target[3])
+            .add(e.controls.target);
+          e.controls.update();
+          e.invalidate();
+          return;
+        }
+      }
+      const y =
+        id === "hydraulic"
+          ? 1.74
+          : id === "gear-drive"
+            ? 1.14
+            : id === "gas"
+              ? 0.56
+              : id === "pulley" || id === "buoyancy-lift"
+                ? 0.88
+                : id === "moon"
+                  ? 0
+                  : 0.43;
+      e.controls.target.set(0, id === "cycloid" ? -0.15 : y, 0);
+      const d =
+        view === "top"
+          ? id === "prism"
+            ? [0.06, 1, 0.84]
+            : [0, 1, 0.0001]
+          : view === "front"
+            ? id === "circular-motion"
+              ? [0.62, 0.72, 1]
+              : [0, 0, 1]
+            : ["moon", "circular-motion", "ripple-interference"].includes(id)
+              ? [0, 1, 0.65]
+              : id === "prism"
+                ? [0.12, 0.15, 1]
+                : id === "polarization" || id === "pinhole"
+                  ? [-0.62, 0.29, 1]
+                  : id === "filtration"
+                    ? [0.25, 0.91, 1]
+                    : [0.34, 0.26, 1];
+      e.camera.position
+        .set(...d)
+        .setLength(
+          id === "additive-light"
+            ? 12.65
+            : id === "filtration"
+              ? 9.5
+              : id === "cycloid"
+                ? 10.4
+                : ["pulley", "gas"].includes(id)
+                  ? 10.9
+                  : id === "hydraulic"
+                    ? 11.7
+                    : 11.3,
+        )
+        .add(e.controls.target);
+      e.controls.minDistance = 1;
+      e.controls.update();
+      e.invalidate();
+      return;
+    }
     if (id === "ohm" && circuitViews[view]) {
       e.camera.fov = circuitDetailFov(e.camera.aspect);
       e.camera.updateProjectionMatrix();
@@ -2057,30 +2277,32 @@ export default function ThreeScene({
       ...(view === "top"
         ? [
             id === "lens" ? 0.55 : 0,
-            id === "contour" ? 16 : id === "seasons" ? 14 : 11,
+            id === "contour" ? 16 : id === "seasons" ? 11.45 : 11,
             (id === "cube" ? 1 - p.fold / 100 : 0) + 0.01,
           ]
-        : view === "front"
-          ? [0, 1.4, 11]
-          : id === "volcano"
-            ? [-4, 5.3, 11.8]
-            : [
-                  "ohm",
-                  "dilution",
-                  "solubility",
-                  "lens",
-                  "solids",
-                  "capacitor",
-                  "incline",
-                ].includes(id)
-              ? [4.5, 4, 10]
-              : id === "biodiversity"
-                ? [5.2, 5.2, 7.3]
-                : id === "contour"
-                  ? [3.6, 5.4, 13.6]
-                  : id === "molecule"
-                    ? [5, 3, 8]
-                    : [7, 6, 9]),
+        : id === "seasons" && view !== "front"
+          ? [7.8, 6.85, 3.87]
+          : view === "front"
+            ? [0, 1.4, 11]
+            : id === "volcano"
+              ? [-4, 5.3, 11.8]
+              : [
+                    "ohm",
+                    "dilution",
+                    "solubility",
+                    "lens",
+                    "solids",
+                    "capacitor",
+                    "incline",
+                  ].includes(id)
+                ? [4.5, 4, 10]
+                : id === "biodiversity"
+                  ? [5.2, 5.2, 7.3]
+                  : id === "contour"
+                    ? [3.6, 5.4, 13.6]
+                    : id === "molecule"
+                      ? [5, 3, 8]
+                      : [7, 6, 9]),
     );
     e.controls.target.set(
       id === "lens" ? 0.55 : 0,
@@ -2109,6 +2331,11 @@ export default function ThreeScene({
     id,
     revision,
     p.resetView,
+    id === "cycloid" && view === "detail" ? p.radius : null,
+    id === "pinhole" && ["detail", "image"].includes(view)
+      ? [p.object, p.screen, p.height].join("/")
+      : null,
+    view === "detail" && id === "gear-drive" ? p.driver + "/" + p.driven : null,
     resetToken,
     p.cellAngle,
     screenPosition,
@@ -2118,7 +2345,7 @@ export default function ThreeScene({
   useEffect(() => {
     const e = engine.current;
     if (e) {
-      if (!sky) applySceneTheme(e.scene, theme, id);
+      if (!sky && id !== "moon") applySceneTheme(e.scene, theme, id);
       e.root.userData.updateTerrainLabels?.();
       e.invalidate();
     }
@@ -2126,7 +2353,7 @@ export default function ThreeScene({
   useEffect(() => {
     const e = engine.current;
     if (!sky || !e) return;
-    for (const name of ["terminator", "latitude-path"]) {
+    for (const name of ["terminator", "latitude-path", "solar-rays"]) {
       const line = e.root.getObjectByName(name);
       if (line) line.visible = guide;
     }
@@ -2136,6 +2363,16 @@ export default function ThreeScene({
       e.invalidate();
     }
   }, [grid, id, revision, guide]);
+  useEffect(() => {
+    const e = engine.current;
+    const key = e?.scene.getObjectByName("study-key");
+    if (!key || sky || small || preview) return;
+    const pos = key.userData.originalPosition;
+    key.position.copy(pos);
+    if (sideLight) key.position.set(-Math.sign(pos.x) * 9.5, 3.9, 3.35);
+    e.renderer.shadowMap.needsUpdate = true;
+    e.invalidate();
+  }, [sideLight, id, revision, sky, small, preview]);
   useEffect(() => {
     if (preview && error) onPreviewError?.();
   }, [preview, error, onPreviewError]);
@@ -2197,7 +2434,10 @@ export default function ThreeScene({
                 fill="var(--ui-surface)"
                 stroke="var(--ui-line)"
               />
-              <path d="M32 2V6M62 32H58M32 62V58M2 32H6" stroke="var(--ui-muted)" />
+              <path
+                d="M32 2V6M62 32H58M32 62V58M2 32H6"
+                stroke="var(--ui-muted)"
+              />
               <g ref={compass} style={{ transformOrigin: "32px 32px" }}>
                 <text
                   x="32"
@@ -2217,7 +2457,7 @@ export default function ThreeScene({
             <span>北向</span>
           </div>
         )}
-        {!small && !sky && (
+        {!small && !sky && id !== "moon" && (
           <span className="orbit-hint">
             {id === "cell"
               ? "拖动旋转 · 点击结构近看 · Esc 返回全景"
@@ -2258,7 +2498,7 @@ export default function ThreeScene({
             ))}
           </div>
         )}
-        {!small && !sky && instrumentQuality && (
+        {!small && !sky && id !== "moon" && instrumentQuality && (
           <div
             className="microscope-quality"
             role="group"
@@ -2512,9 +2752,9 @@ export default function ThreeScene({
         )}
         {!small && id === "earthquake" && (
           <div className="scene-legend">
-            金色 P 波 · 青色 S 波 · 彩点标记直达波前，不代表岩块运动 · 台站放大
+            金色 P 波 · 青色 S 波 · 彩点标记直达波前 · 台站放大
             <br />
-            震源深度 {p.depth} km · 震中距 {p.distance} km
+            震源深度 {p.depth} km · 震中距 {p.distance} km · 竖线标出深度
           </div>
         )}
         {!small && id === "cell" && (
@@ -2568,12 +2808,29 @@ export default function ThreeScene({
           </div>
         )}
       </div>
+      {!small && !preview && !error && id === "plates" && (
+        <div className="plate-reading">
+          {
+            [
+              "张裂时两侧向外运动，地壳变薄，中央下陷。",
+              "碰撞时两侧相向运动，地壳增厚，地表隆起。",
+              "水平错动时，沿金色标记找出交界处的错位。",
+            ][p.type]
+          }
+          {plateVisibility.arrows ? " 橙色箭头表示相对运动方向。" : ""}
+        </div>
+      )}
+      {!small && !preview && !error && (
+        <DetailLens key={revision} {...{ id, host, engine }} />
+      )}
       {!small && !error && studyStops}
       {!small && !error && sky && (
         <div className="orbit-sky">
           <span>
-            {guide ? "蓝线为晨昏线 · 金线为所选纬线" : "金点为观察地点"} ·
-            非等比例
+            {guide
+              ? "蓝线为晨昏线 · 金线为所选纬线 · 金箭头表示太阳光"
+              : "金点为观察地点"}{" "}
+            · 天体与距离非等比
           </span>
           {id === "seasons" && (
             <button aria-pressed={follow} onClick={trackEarth}>
@@ -2594,8 +2851,10 @@ export default function ThreeScene({
           </div>
         </div>
       )}
-      {!small && !error && (
+      {!small && !error && id !== "moon" && (
         <OrbitStudyBar
+          sideLight={sideLight}
+          toggleLight={() => setSideLight((v) => !v)}
           run={run}
           inspect={inspect}
           onInspect={() => arm(!inspect)}

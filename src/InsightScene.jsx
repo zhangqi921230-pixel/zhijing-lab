@@ -62,7 +62,7 @@ export default function InsightScene({ id, p, time, guides = true }) {
           <path
             d={`M${ax} ${ay}L${bx} ${ay}L${cx} ${cy}Z`}
             fill="var(--ui-primary)"
-            fillOpacity=".08"
+            fillOpacity=".15"
             stroke={ink}
             strokeWidth="2"
           />
@@ -113,7 +113,7 @@ export default function InsightScene({ id, p, time, guides = true }) {
                   <path
                     d={wedge(x, y, angleRadius, start, start + angle)}
                     fill={palette[i]}
-                    fillOpacity=".08"
+                    fillOpacity=".28"
                     stroke={palette[i]}
                     strokeDasharray="4 4"
                     strokeWidth="1.5"
@@ -122,7 +122,7 @@ export default function InsightScene({ id, p, time, guides = true }) {
                 <path
                   d={wedge(px, py, angleRadius, a, a + angle)}
                   fill={palette[i]}
-                  fillOpacity=".7"
+                  fillOpacity=".88"
                   stroke={palette[i]}
                   strokeWidth="2"
                 />
@@ -194,8 +194,8 @@ export default function InsightScene({ id, p, time, guides = true }) {
           />
           <path
             d={`M201 ${leftY}H247M531 ${rightY}H${529 + rw}`}
-            stroke="#3184a7"
-            strokeWidth="3"
+            stroke="#206d8c"
+            strokeWidth="6"
           />
           <text x="190" y="102">
             左管 A₁
@@ -215,6 +215,7 @@ export default function InsightScene({ id, p, time, guides = true }) {
                 d={`M160 ${430 - q.equilibrium * 10}H790`}
                 stroke={ink}
                 strokeDasharray="7 6"
+                strokeWidth="2"
               />
               <text x="590" y="514">
                 长虚线：最终共同液面
@@ -246,7 +247,7 @@ export default function InsightScene({ id, p, time, guides = true }) {
                   d={`M${x - q.direction * 8} 442l${q.direction * 8} 8l${-q.direction * 8} 8`}
                   fill="none"
                   stroke="var(--ui-ink)"
-                  strokeWidth="2"
+                  strokeWidth="4"
                 />
               );
             })}

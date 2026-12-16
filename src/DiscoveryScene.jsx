@@ -80,7 +80,7 @@ export default function DiscoveryScene({ id, p, time, guides = true }) {
             <polygon
               points={`${d},0 ${b},0 ${b + d},${-h} ${d},${-h}`}
               fill={accent}
-              fillOpacity=".24"
+              fillOpacity=".35"
               stroke={accent}
               strokeWidth="3"
             />
@@ -89,7 +89,7 @@ export default function DiscoveryScene({ id, p, time, guides = true }) {
               points={`0,0 ${d},0 ${d},${-h}`}
               transform={`translate(${q.shift * scale} ${q.drop * scale})`}
               fill="#d8a345"
-              fillOpacity=".65"
+              fillOpacity=".82"
               stroke="#a66d1c"
               strokeWidth="3"
             />
@@ -156,6 +156,17 @@ export default function DiscoveryScene({ id, p, time, guides = true }) {
             d={`M190 ${sy}H222V380H490V${oy}H${490 + w}V430H190Z`}
             fill={`url(#fluid-${uid})`}
           />
+          {guides &&
+            Array.from({ length: 6 }, (_, i) => (
+              <path
+                key={i}
+                d={`M${245 + ((i * 37 + q.distance * 12) % 222)} 395l9 10-9 10`}
+                fill="none"
+                stroke="#164b5f"
+                strokeWidth="4"
+              />
+            ))}
+
           <path
             d={`M182 126V438H${498 + w}V126M230 126V372H482V126`}
             fill="none"

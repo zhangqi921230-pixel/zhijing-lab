@@ -81,7 +81,7 @@ export default function OpticalGeometryScene({
               <path
                 d={`M${ox} ${cy - p.height * 14}L${ox} ${cy}L450 ${cy}Z`}
                 fill={green}
-                fillOpacity=".12"
+                fillOpacity=".21"
                 stroke={green}
               />
               <path
@@ -217,18 +217,18 @@ export default function OpticalGeometryScene({
             d={`M${pt(q.A)}A205 205 0 ${p.side === 1 ? 1 : 0} ${p.side === 1 ? 0 : 1} ${pt(q.B)}`}
             data-testid="intercepted-arc"
             stroke={gold}
-            strokeWidth="6"
+            strokeWidth="10"
             fill="none"
           />
           <path
             d={`M${pt(q.A)}L${pt(q.P)}L${pt(q.B)}`}
             stroke={green}
-            strokeWidth="3"
+            strokeWidth="5"
             fill={green}
             fillOpacity=".07"
           />
           {guides && (
-            <g fill="none" strokeWidth="2.5">
+            <g fill="none" strokeWidth="4.5">
               <path d={angleArc(q.P, q.A, q.B, 32)} stroke={green} />
               <path d={angleArc([0, 0], q.A, q.B, 44)} stroke={gold} />
             </g>

@@ -71,9 +71,8 @@ export const expansionLessons = [
       chapter(
         "三束光相遇",
         "红、绿、蓝是显示设备常用的三原色；光束重叠时，各通道相加。",
-        "播放光斑靠近，观察中央重叠区。",
+        "先看中央白色区域，点播放重看三个光斑怎样靠近。",
         { red: 100, green: 100, blue: 100 },
-        0,
       ),
       chapter(
         "红光加绿光",
@@ -96,8 +95,8 @@ export const expansionLessons = [
       chapter(
         "互补色能合成白光",
         "红与青、绿与品红、蓝与黄，按匹配的通道强度相加可得到中性的白。",
-        "从红加青开始，降低蓝光，观察白色如何偏黄。",
-        { red: 100, green: 100, blue: 100 },
+        "先看中央偏黄的区域。把蓝光升到 100%，让绿光和蓝光合成的青光与红光互补，观察中心怎样变白。",
+        { red: 100, green: 100, blue: 40 },
       ),
     ],
     formula: "(R,0,0) + (0,G,0) + (0,0,B) = (R,G,B)",
@@ -140,4 +139,13 @@ export function expansionReadouts(id, p) {
         ["绿光", `${p.green}%`],
         ["蓝光", `${p.blue}%`],
       ];
+}
+
+export function lightSpots(t) {
+  const f = Math.max(0, Math.min(1, t / 6));
+  return [
+    [190 + 170 * f, 253],
+    [710 - 170 * f, 253],
+    [450, 405 - 45 * f],
+  ];
 }

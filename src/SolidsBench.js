@@ -22,7 +22,7 @@ const material = (color, extra = {}) =>
 function ring(root, name, color) {
   const m = add(
     root,
-    new T.TorusGeometry(1, 0.016, 8, 96),
+    new T.TorusGeometry(1, name.includes("cut-ring") ? 0.034 : 0.016, 8, 96),
     material(color),
     name,
   );
@@ -96,10 +96,10 @@ export function buildSolidsBench(root, p) {
     const section = add(
       root,
       new T.CircleGeometry(1, 96),
-      material(i ? "#e6b64f" : "#47aaa0", {
+      material(i ? "#ffa623" : "#12a893", {
         side: T.DoubleSide,
         transparent: true,
-        opacity: 0.76,
+        opacity: 0.91,
         depthWrite: false,
       }),
       `solid-section-${i}`,

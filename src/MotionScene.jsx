@@ -49,8 +49,11 @@ export default function MotionScene({
   const point =
     id === "cycloid" ? rollingPoint(p.radius, p.ratio, theta) : null;
   const q = id === "doppler" ? dopplerState(p.mach, p.frequency, time) : null;
-  const x = (v) => 85 + v * 52,
-    y = (v) => 350 - v * 52;
+  // Fit the whole turn including the wheel at both ends and the prolate loop.
+  // Keep a metre in x and y identical, and keep the scale fixed during playback.
+  const scale = point ? Math.min(134, 94 / p.radius) : 52;
+  const x = (v) => 138 + v * scale,
+    y = (v) => 336 - v * scale;
   const dx = (v) => 440 + v * 24;
   if (natureTopics.some((x) => x.id === id))
     return <NatureScene {...{ id, p, time, guides }} />;
@@ -108,7 +111,7 @@ export default function MotionScene({
         display: "block",
         fill: "var(--ui-ink)",
         fontFamily: "Microsoft YaHei, sans-serif",
-        fontSize: 16,
+        fontSize: point ? 24 : 16,
       }}
       viewBox="0 0 900 480"
       role="img"
@@ -121,12 +124,14 @@ export default function MotionScene({
       <defs>
         <pattern
           id={`grid${uid}`}
-          width="26"
-          height="26"
+          x={point ? 138 : 0}
+          y={point ? 336 : 0}
+          width={scale / 2}
+          height={scale / 2}
           patternUnits="userSpaceOnUse"
         >
           <path
-            d="M26 0H0V26"
+            d={"M" + scale / 2 + " 0H0V" + scale / 2}
             fill="none"
             stroke="var(--ui-line)"
             strokeWidth=".7"
@@ -157,16 +162,16 @@ export default function MotionScene({
       </text>
       {point ? (
         <>
-          <path d="M34 350H866" stroke="var(--ui-muted)" strokeWidth="2" />
-          {Array.from({ length: 15 }, (_, i) => (
+          <path d="M34 336H866" stroke="var(--ui-muted)" strokeWidth="2" />
+          {Array.from({ length: Math.floor(701 / scale) + 1 }, (_, i) => (
             <g key={i}>
-              <path d={`M${x(i)} 350v8`} stroke="var(--ui-muted)" />
-              <text x={x(i)} y="384" textAnchor="middle">
+              <path d={`M${x(i)} 336v8`} stroke="var(--ui-muted)" />
+              <text x={x(i)} y="414" textAnchor="middle">
                 {i}
               </text>
             </g>
           ))}
-          <text x="850" y="416">
+          <text x="845" y="414">
             x / m
           </text>
           {trace && (
@@ -178,8 +183,9 @@ export default function MotionScene({
                 .map((v, i) => `${i ? "L" : "M"}${x(v.x)} ${y(v.y)}`)
                 .join(" ")}
               fill="none"
-              stroke="var(--ui-gold)"
-              strokeWidth="3.5"
+              stroke="#de4c23"
+              strokeWidth="6"
+              strokeLinecap="round"
             />
           )}
           {trace && p.ratio > 1 && time === 6 && (
@@ -194,7 +200,7 @@ export default function MotionScene({
                 strokeWidth="2"
                 strokeDasharray="6 5"
               />
-              <text x="440" y="461">
+              <text x="590" y="469">
                 虚线：下一周轨迹参考
               </text>
             </>
@@ -202,16 +208,16 @@ export default function MotionScene({
           {guides && (
             <>
               <path
-                d={`M85 ${y(p.radius)}H${x(point.centerX)}`}
+                d={`M138 ${y(p.radius)}H${x(point.centerX)}`}
                 stroke="var(--ui-muted)"
                 strokeDasharray="6 5"
               />
               <path
-                d={`M85 437H${x(point.centerX)}`}
+                d={`M138 437H${x(point.centerX)}`}
                 stroke="var(--ui-primary)"
                 strokeWidth="2"
               />
-              <text x="85" y="461">
+              <text x="36" y="469">
                 轮心前进 {point.distance.toFixed(2)} m · 转角{" "}
                 {((theta * 180) / Math.PI).toFixed(0)}°
               </text>
@@ -221,14 +227,14 @@ export default function MotionScene({
             transform={`translate(${x(point.centerX)} ${y(p.radius)}) rotate(${(theta * 180) / Math.PI})`}
           >
             <circle
-              r={p.radius * 52}
+              r={p.radius * scale}
               fill="var(--ui-primary)"
               fillOpacity=".06"
               stroke={`url(#rim${uid})`}
               strokeWidth="8"
             />
             <circle
-              r={p.radius * 52 - 7}
+              r={p.radius * scale - 7}
               fill="none"
               stroke="var(--ui-primary)"
               strokeWidth="1"
@@ -236,13 +242,13 @@ export default function MotionScene({
             {Array.from({ length: 8 }, (_, i) => (
               <path
                 key={i}
-                d={`M0 0L${Math.sin((i * Math.PI) / 4) * p.radius * 48} ${Math.cos((i * Math.PI) / 4) * p.radius * 48}`}
+                d={`M0 0L${Math.sin((i * Math.PI) / 4) * (p.radius * scale - 7)} ${Math.cos((i * Math.PI) / 4) * (p.radius * scale - 7)}`}
                 stroke="var(--ui-muted)"
                 strokeWidth="1.5"
               />
             ))}
             <path
-              d={`M0 0V${p.radius * p.ratio * 52}`}
+              d={`M0 0V${p.radius * p.ratio * scale}`}
               stroke="var(--ui-gold)"
               strokeWidth="4"
             />
@@ -251,13 +257,13 @@ export default function MotionScene({
           <circle
             cx={x(point.x)}
             cy={y(point.y)}
-            r="7"
-            fill="var(--ui-gold)"
+            r="11"
+            fill="#de4c23"
             stroke="var(--ui-surface)"
             strokeWidth="2"
           />
-          <text x="550" y="30">
-            ● 描迹点　— 已走过的轨迹
+          <text x="550" y="30" style={{ fill: "#de4c23" }}>
+            {trace ? "● 描迹点　— 已走过的轨迹" : "● 描迹点"}
           </text>
         </>
       ) : (
@@ -281,11 +287,11 @@ export default function MotionScene({
                   stroke={
                     selectedPoint === i ? "var(--ui-gold)" : "var(--ui-primary)"
                   }
-                  strokeWidth={selectedPoint === i ? 4 : i === 0 ? 2.5 : 1.5}
+                  strokeWidth={selectedPoint === i ? 6 : i === 0 ? 3.6 : 3}
                   opacity={
                     selectedPoint === i
                       ? 1
-                      : 0.38 + (0.5 * (i + 1)) / q.fronts.length
+                      : 0.59 + (0.36 * (i + 1)) / q.fronts.length
                   }
                 />
                 {selectedPoint === i && (
@@ -308,7 +314,7 @@ export default function MotionScene({
                   <circle
                     cx={dx(front.x)}
                     cy="232"
-                    r="2.5"
+                    r="4"
                     fill="var(--ui-gold)"
                   />
                 )}
@@ -327,7 +333,7 @@ export default function MotionScene({
                   d={`M0 -28H${Math.sign(p.mach) * 38}M${Math.sign(p.mach) * 30} -34L${Math.sign(p.mach) * 38} -28L${Math.sign(p.mach) * 30} -22`}
                   fill="none"
                   stroke="var(--ui-gold)"
-                  strokeWidth="2"
+                  strokeWidth="4"
                 />
               )}
             </g>

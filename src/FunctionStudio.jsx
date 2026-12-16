@@ -614,7 +614,7 @@ export default function FunctionStudio({
                   key={`base-${i}`}
                   d={d}
                   fill="none"
-                  stroke="#929e91"
+                  stroke="#627970"
                   strokeDasharray="6 5"
                   strokeWidth="2"
                 />
@@ -670,8 +670,8 @@ export default function FunctionStudio({
                 key={i}
                 d={d}
                 fill="none"
-                stroke="#be790b"
-                strokeWidth="3"
+                stroke="#b36a00"
+                strokeWidth="4.5"
               />
             ))}
             {!bisection && (
@@ -963,6 +963,17 @@ export default function FunctionStudio({
         )}
       </div>
       <div className="linear-tools">
+        {!bisection &&
+          [-0.1, 0.1].map((d) => (
+            <button
+              type="button"
+              key={d}
+              disabled={Math.abs(p.probe + d) > 5.00001}
+              onClick={() => onChange("probe", snapLinear(p.probe + d, -5, 5))}
+            >
+              {d < 0 ? "x − 0.1" : "x + 0.1"}
+            </button>
+          ))}
         {!bisection && y !== null && !visible && (
           <div className="graph-outside" role="status">
             探针超出当前视野。

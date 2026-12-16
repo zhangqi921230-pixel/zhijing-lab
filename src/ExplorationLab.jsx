@@ -1,7 +1,10 @@
+import "./field-inspection.css";
+import { Compare, Desk } from "./ObservationDesk.jsx";
 import { explorations } from "./explorations.mjs";
 import { gradeFor } from "./curriculumLevels.mjs";
 import React, { useState, useEffect, useMemo } from "react";
 import { Play, Pause, RotateCcw, ArrowLeft } from "lucide-react";
+import LunarStudio from "./LunarStudio.jsx";
 import MoonCycle from "./MoonCycle.jsx";
 import ProbabilityEvent from "./ProbabilityEvent.jsx";
 import ProbabilityComparison from "./ProbabilityComparison.jsx";
@@ -17,7 +20,6 @@ import {
   binomial,
   sampleCoins,
   moonState,
-  moonLitPath,
   GAS_R,
 } from "./explorationModels.mjs";
 import "./ExplorationLab.css";
@@ -39,7 +41,7 @@ function Plot({
   return (
     <svg
       className="science-plot"
-      viewBox="0 0 700 318"
+      viewBox="-35 -12 745 342"
       role="img"
       aria-label={`${yLabel}随${xLabel}变化的图像`}
     >
@@ -56,7 +58,7 @@ function Plot({
         <text
           key={i}
           x={x(theoretical ? i : (i * xMax) / 4)}
-          y="267"
+          y="273"
           textAnchor="middle"
         >
           {theoretical ? i : Number(f((i * xMax) / 4, 2))}
@@ -94,9 +96,9 @@ function Plot({
           <path
             d={`M${x(i) - 8} ${y(v)}h16`}
             stroke="#b46c16"
-            strokeWidth="3"
+            strokeWidth="5"
           />
-          <circle cx={x(i)} cy={y(v)} r="3" fill="#b46c16" />
+          <circle cx={x(i)} cy={y(v)} r="5" fill="#b46c16" />
         </g>
       ))}
       {marker && (
@@ -310,134 +312,11 @@ function GasScene({ p, time }) {
     </svg>
   );
 }
-function MoonScene({ angle }) {
-  const state = moonState(angle),
-    a = (angle * Math.PI) / 180,
-    mx = 230 + 150 * Math.cos(a),
-    my = 210 - 150 * Math.sin(a);
-  return (
-    <div className="moon-views">
-      <svg
-        viewBox="0 0 460 440"
-        role="img"
-        aria-label={`北极上方示意，月球周期角 ${angle} 度`}
-      >
-        <defs>
-          <radialGradient id="earth-light" cx="85%" cy="30%">
-            <stop stopColor="#99d9dd" />
-            <stop offset=".7" stopColor="#2b6881" />
-            <stop offset="1" stopColor="#102533" />
-          </radialGradient>
-        </defs>
-        <text x="24" y="32">
-          01 / 从北极上方看
-        </text>
-        {[90, 150, 210, 270, 330].map((y) => (
-          <g key={y}>
-            <path d={`M450 ${y}H28`} stroke="#d4b775" opacity=".25" />
-            <path d={`M38 ${y - 4}l-10 4 10 4`} fill="none" stroke="#d4b775" />
-          </g>
-        ))}
-        <circle
-          cx="230"
-          cy="210"
-          r="150"
-          fill="none"
-          stroke="#628392"
-          strokeDasharray="4 7"
-        />
-        <path
-          d={`M230 210L${mx} ${my}`}
-          stroke="#e3c986"
-          strokeDasharray="5 5"
-        />
-        <circle cx="230" cy="210" r="33" fill="url(#earth-light)" />
-        <path
-          d="M241 182l-12 9 5 13-8 7 10 13 7-7 7-23Z"
-          fill="#94aa80"
-          opacity=".7"
-        />
-        <text x="230" y="266" textAnchor="middle">
-          地球
-        </text>
-        <circle cx={mx} cy={my} r="18" fill="#253342" />
-        <path
-          d={`M${mx} ${my - 18}A18 18 0 0 1 ${mx} ${my + 18}Z`}
-          fill="#e7deca"
-        />
-        <text x="420" y="55" textAnchor="end" fill="#e3c986">
-          太阳光 ←
-        </text>
-        <text x="230" y="407" textAnchor="middle">
-          虚线为地球到月球的视线
-        </text>
-      </svg>
-      <div className="moon-observer">
-        <svg
-          viewBox="0 0 380 370"
-          role="img"
-          aria-label={`从地球观察：${state.name}，亮面 ${f(state.fraction * 100, 1)}%`}
-        >
-          <defs>
-            <radialGradient id="lunar-surface" cx="40%" cy="35%">
-              <stop stopColor="#f0eadc" />
-              <stop offset=".8" stopColor="#bfbfb5" />
-              <stop offset="1" stopColor="#969e9e" />
-            </radialGradient>
-            <clipPath id="moon-disc">
-              <circle r="112" />
-            </clipPath>
-            <clipPath id="moon-lit">
-              <path d={moonLitPath(angle, 112)} />
-            </clipPath>
-          </defs>
-          <text x="20" y="32">
-            02 / 从地球看月面
-          </text>
-          <g transform="translate(190 180)">
-            <circle r="114" fill="#394858" />
-            <circle r="112" fill="#17232d" />
-            <g clipPath="url(#moon-lit)">
-              <circle r="112" fill="url(#lunar-surface)" />
-              <g fill="#6d7778" opacity=".28">
-                <ellipse cx="-29" cy="-35" rx="34" ry="27" />
-                <ellipse cx="36" cy="-47" rx="24" ry="38" />
-                <ellipse cx="-54" cy="14" rx="31" ry="42" />
-                <ellipse cx="6" cy="12" rx="29" ry="20" />
-              </g>
-              {Array.from({ length: 29 }, (_, i) => {
-                const ang = i * 2.399,
-                  r = Math.sqrt((i + 1) / 30) * 100;
-                return (
-                  <g key={i}>
-                    <circle
-                      cx={Math.cos(ang) * r}
-                      cy={Math.sin(ang) * r}
-                      r={3 + (i % 5)}
-                      fill="#828b88"
-                      opacity=".3"
-                      stroke="#f5f1df"
-                      strokeWidth="1"
-                    />
-                  </g>
-                );
-              })}
-            </g>
-          </g>
-          <text x="190" y="330" textAnchor="middle" className="svg-value">
-            {state.name} · 亮面 {f(state.fraction * 100, 1)}%
-          </text>
-        </svg>
-        <p>北半球常见朝向示意；实际亮面朝向随地点与观测时刻变化。</p>
-      </div>
-    </div>
-  );
-}
-
 export default function ExplorationLab({ lesson: metadata, open, goHome }) {
   const lesson = explorations.find((x) => x.id === metadata.id) ?? metadata;
   const [chapter, setChapter] = useState(0),
     [p, setP] = useState({ ...lesson.chapters[0].preset }),
+    [speed, setSpeed] = useState(1),
     [running, setRunning] = useState(false),
     [time, setTime] = useState(0),
     [count, setCount] = useState(0),
@@ -482,7 +361,7 @@ export default function ExplorationLab({ lesson: metadata, open, goHome }) {
         const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
         last = now;
         if (id === "moon")
-          setP((v) => ({ ...v, angle: (v.angle + dt * 12) % 360 }));
+          setP((v) => ({ ...v, angle: (v.angle + dt * 12 * speed) % 360 }));
         else setTime((t) => t + dt);
       }
       if (document.hidden) last = now;
@@ -490,7 +369,7 @@ export default function ExplorationLab({ lesson: metadata, open, goHome }) {
     }
     handle = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(handle);
-  }, [running, id]);
+  }, [running, id, speed]);
   const sample = useMemo(
     () => (id === "probability" ? sampleCoins(p.n, p.p, count, seed) : null),
     [id, p.n, p.p, count, seed],
@@ -582,7 +461,9 @@ export default function ExplorationLab({ lesson: metadata, open, goHome }) {
           </div>
           {id === "gas" && (
             <>
-              <GasScene p={p} time={time} />
+              <Desk id={id} p={p} time={time} chapter={chapter}>
+                <GasScene p={p} time={time} />
+              </Desk>
               <div className="exploration-readings">
                 <span>
                   绝对压强
@@ -604,22 +485,16 @@ export default function ExplorationLab({ lesson: metadata, open, goHome }) {
           )}
           {id === "moon" && (
             <>
-              <MoonScene angle={p.angle} />
+              <LunarStudio
+                angle={p.angle}
+                change={change}
+                speed={speed}
+                setSpeed={setSpeed}
+                running={running}
+                toggle={() => setRunning((v) => !v)}
+                reset={() => select(chapter)}
+              />
               <MoonCycle angle={p.angle} onChange={change} chapter={chapter} />
-              <div className="exploration-readings">
-                <span>
-                  近似月龄
-                  <strong>
-                    {f(moon.day, 1)} <small>天</small>
-                  </strong>
-                </span>
-                <span>
-                  周期角<strong>{f(p.angle, 0)}°</strong>
-                </span>
-                <span>
-                  可见亮面<strong>{f(moon.fraction * 100, 1)}%</strong>
-                </span>
-              </div>
             </>
           )}
           {id === "probability" && (
@@ -657,6 +532,57 @@ export default function ExplorationLab({ lesson: metadata, open, goHome }) {
                   理论单次概率<strong>{f(p.p, 2)}</strong>
                 </span>
               </div>
+              <div className="field-inspection">
+                <strong>单次正面频率与设定概率</strong>
+                <div
+                  style={{
+                    height: 18,
+                    background: "#dae4df",
+                    position: "relative",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: (sample.frequency ?? 0) * 100 + "%",
+                      height: "100%",
+                      background: "#19766a",
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: "clamp(0px, " + p.p * 100 + "%, 100% - 3px)",
+                      width: 3,
+                      height: 24,
+                      top: -3,
+                      background: "#a24c0b",
+                    }}
+                  />
+                </div>
+                <span>
+                  {count
+                    ? "绿色条与棕线相差 " +
+                      (100 * Math.abs(sample.frequency - p.p)).toFixed(2) +
+                      " 个百分点。增加样本后差距也可能暂时变大。"
+                    : "棕线标出设定概率。开始抽样后看绿色条落在哪里。"}
+                </span>
+                <div className="field-actions">
+                  {[10, 100, 1000].map((n) => (
+                    <button
+                      type="button"
+                      key={n}
+                      aria-pressed={count === n}
+                      onClick={() => {
+                        setAutoTarget(0);
+                        setCount(n);
+                        setStatus("同一随机序列的前 " + n + " 组。");
+                      }}
+                    >
+                      前 {n} 组
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="plot-caption">
                 各组正面次数 X 的分布 · 绿色为样本频率，金色为理论概率
               </div>
@@ -685,62 +611,86 @@ export default function ExplorationLab({ lesson: metadata, open, goHome }) {
               )}
             </>
           )}
-          <div className="exploration-actions">
-            {id === "probability" ? (
-              <>
-                <Button
-                  disabled={count >= 10000}
-                  aria-pressed={!!autoTarget}
-                  onClick={() =>
-                    setAutoTarget((t) => (t ? 0 : Math.min(10000, count + 100)))
-                  }
-                >
-                  {autoTarget ? "暂停逐组演示" : "逐组演示 100 组"}
-                </Button>
-                {[1, 10, 100, 1000].map((n) => (
+          <Compare
+            key={chapter}
+            result={
+              id === "gas"
+                ? [
+                    ["压强", f(gas.pressure) + " kPa"],
+                    ["体积", p.volume + " L"],
+                  ]
+                : id === "moon"
+                  ? [["可见亮面", f(moon.fraction * 100, 1) + "%"]]
+                  : [
+                      ["组数", count],
+                      [
+                        "正面频率",
+                        sample.frequency === null
+                          ? "—"
+                          : f(sample.frequency, 3),
+                      ],
+                    ]
+            }
+            lesson={{ ...lesson, active: item.keys[0] }}
+            p={p}
+            change={change}
+          />
+          {id !== "moon" && (
+            <div className="exploration-actions">
+              {id === "probability" ? (
+                <>
                   <Button
-                    key={n}
-                    primary={n === 10}
                     disabled={count >= 10000}
+                    aria-pressed={!!autoTarget}
+                    onClick={() =>
+                      setAutoTarget((t) =>
+                        t ? 0 : Math.min(10000, count + 100),
+                      )
+                    }
+                  >
+                    {autoTarget ? "暂停逐组演示" : "逐组演示 100 组"}
+                  </Button>
+                  {[1, 10, 100, 1000].map((n) => (
+                    <Button
+                      key={n}
+                      primary={n === 10}
+                      disabled={count >= 10000}
+                      onClick={() => {
+                        setAutoTarget(0);
+                        setCount((c) => Math.min(10000, c + n));
+                        setStatus(`已追加试验，最多记录 10000 组。`);
+                      }}
+                    >
+                      做 {n} 组
+                    </Button>
+                  ))}
+                  <Button
                     onClick={() => {
                       setAutoTarget(0);
-                      setCount((c) => Math.min(10000, c + n));
-                      setStatus(`已追加试验，最多记录 10000 组。`);
+                      setCount(0);
+                      setSeed((s) => s + 997);
+                      setStatus("已清空本次样本并换用新的随机序列。");
                     }}
                   >
-                    做 {n} 组
+                    新一轮试验
                   </Button>
-                ))}
-                <Button
-                  onClick={() => {
-                    setAutoTarget(0);
-                    setCount(0);
-                    setSeed((s) => s + 997);
-                    setStatus("已清空本次样本并换用新的随机序列。");
-                  }}
-                >
-                  新一轮试验
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  primary
-                  icon={running ? Pause : Play}
-                  onClick={() => setRunning((v) => !v)}
-                >
-                  {running
-                    ? "暂停"
-                    : id === "moon"
-                      ? "播放月相循环"
-                      : "播放粒子示意"}
-                </Button>
-                <Button icon={RotateCcw} onClick={() => select(chapter)}>
-                  重做本节
-                </Button>
-              </>
-            )}
-          </div>
+                </>
+              ) : (
+                <>
+                  <Button
+                    primary
+                    icon={running ? Pause : Play}
+                    onClick={() => setRunning((v) => !v)}
+                  >
+                    {running ? "暂停" : "播放粒子示意"}
+                  </Button>
+                  <Button icon={RotateCcw} onClick={() => select(chapter)}>
+                    重做本节
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
         </section>
         {id === "gas" && chapter < 4 && (
           <section className="exploration-chart">

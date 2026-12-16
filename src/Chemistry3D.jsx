@@ -1,3 +1,4 @@
+import DetailLens, { publishDetail } from "./DetailLens.jsx";
 import { bindOrbitKeys, moveOrbit } from "./OrbitStudy.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { addLaboratorySoftboxes } from "./LaboratorySoftboxes.js";
@@ -6,7 +7,11 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { useTheme } from "./Theme.jsx";
 import { buildChemistryApparatus } from "./ChemistryApparatus.js";
-import { chemistryOverview, chemistryCloseups } from "./chemistryViews.mjs";
+import {
+  chemistryOverview,
+  chemistryCloseups,
+  chemistryDetails,
+} from "./chemistryViews.mjs";
 export default function Chemistry3D({
   id,
   p,
@@ -19,6 +24,7 @@ export default function Chemistry3D({
     engine = useRef(),
     latest = useRef({ p, time, running, labels }),
     { theme } = useTheme();
+  const [focusNote, showNote] = useState("");
   const [error, setError] = useState(false),
     [annotations, setAnnotations] = useState([]);
   latest.current = { p, time, running, labels };
@@ -35,7 +41,15 @@ export default function Chemistry3D({
       setError(true);
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+    renderer.setPixelRatio(
+      Math.min(
+        Math.max(
+          window.devicePixelRatio || 1,
+          window.innerWidth < 550 ? 1.6 : 1,
+        ),
+        1.75,
+      ),
+    );
     renderer.setClearColor(
       theme === "dark" ? "#10191e" : id === "flame" ? "#263947" : "#b5c6cc",
     );
@@ -116,6 +130,7 @@ export default function Chemistry3D({
       }
       controls.update();
       renderer.render(scene, camera);
+      publishDetail(renderer.domElement);
       if (import.meta.env.DEV && window.parent !== window)
         window.dispatchEvent(new Event("paint-study"));
       renderer.domElement.dataset.renderFrames = String(
@@ -124,8 +139,11 @@ export default function Chemistry3D({
       const width = host.current.clientWidth,
         height = host.current.clientHeight;
       const occupied = [];
+      const leaders = host.current.querySelectorAll(".chem-leader");
       host.current.querySelectorAll(".chem-3d-label").forEach((el, i) => {
         const l = model.labels[i];
+        const leader = leaders[i];
+        if (leader) leader.style.display = "none";
         if (!l) return;
         pos.set(...l.pos).project(camera);
 
@@ -142,13 +160,25 @@ export default function Chemistry3D({
         const w = el.offsetWidth,
           h = el.offsetHeight;
         const scale = Math.min(1, width / 550);
-        const x = T.MathUtils.clamp(
-          (pos.x * 0.5 + 0.5) * width + (l.offset?.[0] || 0) * scale - w / 2,
-          4,
-          width - w - 4,
-        );
+        const ax = (pos.x * 0.5 + 0.5) * width,
+          ay = (0.5 - pos.y * 0.5) * height;
+        const right =
+          (l.offset?.[0] ?? 0) > 0 || (!l.offset?.[0] && pos.x >= 0);
+        const x =
+          width < 540
+            ? right
+              ? width - w - 6
+              : 6
+            : T.MathUtils.clamp(
+                ax +
+                  (right ? 1 : -1) *
+                    Math.max(55, Math.abs(l.offset?.[0] ?? 0)) -
+                  (right ? 0 : w),
+                5,
+                width - w - 5,
+              );
         const y = T.MathUtils.clamp(
-          (0.5 - pos.y * 0.5) * height + (l.offset?.[1] || 0) * scale - h / 2,
+          ay + (l.offset?.[1] ?? 0) * scale - h / 2,
           4,
           height - h - 4,
         );
@@ -170,6 +200,12 @@ export default function Chemistry3D({
           el.style.display = "none";
           return;
         }
+        if (leader) {
+          leader.style.display = "";
+          const dx = T.MathUtils.clamp(ax, x + 4, x + w - 4),
+            dy = top + h * 0.5;
+          leader.setAttribute("d", "M" + ax + " " + ay + "L" + dx + " " + dy);
+        }
         occupied.push({ x, top, right: x + w, bottom: top + h });
         el.style.transform = `translate(${x}px,${top}px)`;
       });
@@ -189,7 +225,7 @@ export default function Chemistry3D({
           2 *
             Math.atan(
               Math.tan(T.MathUtils.degToRad(19)) *
-                Math.max(1, 1.34 / camera.aspect),
+                Math.max(1, 1.23 / camera.aspect),
             ),
         );
         camera.updateProjectionMatrix();
@@ -212,6 +248,7 @@ export default function Chemistry3D({
     canvas.addEventListener("webglcontextlost", lost);
     engine.current = {
       invalidate,
+      camera,
       renderer,
       model,
       reset() {
@@ -270,12 +307,18 @@ export default function Chemistry3D({
   return (
     <div className="chem-study">
       <div className="chem-3d" ref={host}>
+        <svg className="chem-leaders" aria-hidden="true">
+          {annotations.map((_, i) => (
+            <path className="chem-leader" key={i} />
+          ))}
+        </svg>
         {annotations.map((l, i) => (
           <span key={i} className="chem-3d-label" aria-hidden={!labels}>
             {l.text}
           </span>
         ))}
       </div>
+      <DetailLens {...{ id, host, engine }} />
       <div className="chem-3d-tools">
         <button
           aria-label="放大器材"
@@ -305,13 +348,42 @@ export default function Chemistry3D({
             {icon}
           </button>
         ))}
-        <button onClick={() => engine.current?.reset()}>复位视角</button>
+        <button
+          onClick={() => {
+            showNote("");
+            engine.current?.reset();
+          }}
+        >
+          复位视角
+        </button>
         {chemistryCloseups[id] && (
-          <button onClick={() => engine.current?.focus(chemistryCloseups[id])}>
+          <button
+            onClick={() => {
+              showNote("");
+              engine.current?.focus(chemistryCloseups[id]);
+            }}
+          >
             {chemistryCloseups[id].label}
           </button>
         )}
+        {chemistryDetails[id]?.map(([title, position, target, detail]) => (
+          <button
+            type="button"
+            key={title}
+            onClick={() => {
+              engine.current?.focus({ position, target, minDistance: 0.74 });
+              showNote(detail);
+            }}
+          >
+            {title}
+          </button>
+        ))}
       </div>
+      {focusNote && (
+        <p className="chem-focus-note" role="status">
+          {focusNote}
+        </p>
+      )}
       <span className="chem-3d-hint">
         拖动或方向键旋转 · 滚轮/加减缩放 · Home 复位 · 器材结构示意
       </span>

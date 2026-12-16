@@ -245,9 +245,11 @@ export function displacementState(metal, mass, progress) {
     fraction: extent / 0.01,
   };
 }
+const heatToBoil = 200 * 4.18 * 80;
+export const boilingTime = (power) => heatToBoil / power;
 export function distillationState(power, time, cooling = true) {
   const energy = Math.max(0, power) * Math.max(0, time),
-    heat = 200 * 4.18 * 80;
+    heat = heatToBoil;
   const evaporated = Math.min(60, Math.max(0, energy - heat) / 2257);
   return {
     temperature: Math.min(100, 20 + energy / (200 * 4.18)),

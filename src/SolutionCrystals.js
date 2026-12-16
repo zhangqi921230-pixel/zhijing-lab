@@ -69,8 +69,8 @@ export function addSolutionCrystals(parent) {
   const crystals = new THREE.InstancedMesh(
     crystalGeometry(),
     new THREE.MeshPhysicalMaterial({
-      color: "#baccc9",
-      roughness: 0.22,
+      color: "#e6f5f5",
+      roughness: 0.15,
       metalness: 0,
       ior: 1.5,
       clearcoat: 0.18,

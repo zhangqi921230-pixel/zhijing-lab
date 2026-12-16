@@ -93,7 +93,21 @@ export default function EnergyFlowStudio({ p, chapter }) {
               style={{ width: `${step < 2 ? p.eff : (p.eff * p.eff) / 100}%` }}
             />
           </div>
-          <small>条形长度按比例绘制；动物图示大小不表示生物量或能量。</small>
+          <small>
+            {step === 2 ? "相对起点" : "相对本级"}保留{" "}
+            {step === 2 ? ((p.eff * p.eff) / 100).toFixed(2) : p.eff}%
+            。动物图示大小不表示能量。
+          </small>
+          {step === 2 && (
+            <div className="field-measure">
+              <span>放大末段</span>
+              <div>
+                <div style={{ width: p.eff + "%", background: "#26796c" }} />
+              </div>
+              <b>{p.eff}%</b>
+            </div>
+          )}
+          {step === 2 && <small>下条以初级消费者获得的能量为 100%。</small>}
         </div>
       ) : (
         <div className="energy-ledger">

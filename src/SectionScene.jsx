@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { sectionState } from "./sectionLessons.mjs";
 import "./ObservableScene.css";
 export default function SectionScene({
@@ -8,6 +8,7 @@ export default function SectionScene({
   chapter = 0,
   guides = true,
 }) {
+  const uid = useId();
   const q = sectionState(id, p, time),
     solid = id === "solid-volume";
   const r = p.radius * 38,
@@ -26,6 +27,15 @@ export default function SectionScene({
         solid ? "圆锥与同底等高圆柱的切片和体积" : "液体压强探头与坝面受力分布"
       }
     >
+      <defs>
+        <linearGradient id={uid}>
+          <stop stopColor="#337172" stopOpacity=".45" />
+          <stop offset=".23" stopColor="#8ed3cd" stopOpacity=".15" />
+          <stop offset=".34" stopColor="#fff" stopOpacity=".5" />
+          <stop offset=".72" stopColor="#8fc8be" stopOpacity=".3" />
+          <stop offset="1" stopColor="#225961" stopOpacity=".5" />
+        </linearGradient>
+      </defs>
       <text x="35" y="45" className="observable-title">
         {solid
           ? chapter === 1
@@ -42,10 +52,9 @@ export default function SectionScene({
         <>
           <path
             d={`M${235 - r} 440L235 ${top}L${235 + r} 440Z`}
-            fill="var(--ui-primary)"
-            fillOpacity=".10"
+            fill={`url(#${uid})`}
             stroke="var(--ui-primary)"
-            strokeWidth="2"
+            strokeWidth="3"
           />
           <ellipse
             cx="235"
@@ -58,10 +67,9 @@ export default function SectionScene({
           />
           <path
             d={`M${625 - r} ${top}V440A${r} ${r * 0.22} 0 0 0 ${625 + r} 440V${top}`}
-            fill="var(--ui-primary)"
-            fillOpacity=".05"
+            fill={`url(#${uid})`}
             stroke="var(--ui-primary)"
-            strokeWidth="2"
+            strokeWidth="3"
           />
           <ellipse
             cx="625"
@@ -76,7 +84,7 @@ export default function SectionScene({
               <path
                 d={`M${625 - r} ${440 - h * q.progress}V440A${r} ${r * 0.22} 0 0 0 ${625 + r} 440V${440 - h * q.progress}`}
                 fill="var(--ui-gold)"
-                fillOpacity=".28"
+                fillOpacity=".53"
               />
               <ellipse
                 cx="625"
@@ -84,7 +92,7 @@ export default function SectionScene({
                 rx={r}
                 ry={r * 0.22}
                 fill="var(--ui-gold)"
-                fillOpacity=".35"
+                fillOpacity=".62"
               />
               {[1, 2].map((n) => (
                 <g key={n}>
@@ -123,7 +131,7 @@ export default function SectionScene({
                 rx={r}
                 ry={r * 0.22}
                 fill="var(--ui-gold)"
-                fillOpacity=".35"
+                fillOpacity=".62"
                 stroke="var(--ui-gold)"
                 strokeWidth="3"
               />
@@ -182,14 +190,14 @@ export default function SectionScene({
           <path
             d={`M75 ${waterTop}H485M75 ${bottom}H565`}
             stroke="var(--ui-primary)"
-            strokeWidth="2"
+            strokeWidth="3"
           />
           <path
             d={`M485 ${waterTop - 15}H510L565 ${bottom}H485Z`}
             fill="var(--ui-muted)"
             fillOpacity=".3"
             stroke="var(--ui-muted)"
-            strokeWidth="2"
+            strokeWidth="3"
           />
           <text x="75" y="132">
             液面　p = 0
@@ -204,7 +212,7 @@ export default function SectionScene({
                   d={`M${485 - (q.bottom / 1000) * f * 2} ${waterTop + p.depth * 58 * f}H485l-8 -4m8 4l-8 4`}
                   fill="none"
                   stroke="var(--ui-gold)"
-                  strokeWidth="2"
+                  strokeWidth="3"
                 />
               )}
               {guides && (
@@ -219,7 +227,7 @@ export default function SectionScene({
             fill="var(--ui-gold)"
             fillOpacity=".2"
             stroke="var(--ui-gold)"
-            strokeWidth="2"
+            strokeWidth="3"
           />
           {chapter === 2 && (
             <>
@@ -227,7 +235,7 @@ export default function SectionScene({
                 d={`M620 ${waterTop}V${bottom}H${620 + p.depth * 9.8 * 2.4}Z`}
                 fill="none"
                 stroke="var(--ui-primary)"
-                strokeWidth="2"
+                strokeWidth="3"
                 strokeDasharray="7 5"
               />
               <text x="575" y="105">

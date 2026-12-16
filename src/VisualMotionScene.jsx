@@ -27,8 +27,16 @@ export default function VisualMotionScene({ id, p, time, guides, trace }) {
   const extent = polar
     ? null
     : {
-        x: Math.max(10, ...points.map((v) => v.x), ...other.map((v) => v.x)),
-        y: Math.max(10, ...points.map((v) => v.y), ...other.map((v) => v.y)),
+        x: Math.max(
+          10,
+          ...points.map((v) => v.x),
+          ...(guides ? other : []).map((v) => v.x),
+        ),
+        y: Math.max(
+          10,
+          ...points.map((v) => v.y),
+          ...(guides ? other : []).map((v) => v.y),
+        ),
       };
   const scale = polar
     ? p.shape === 1
@@ -100,8 +108,8 @@ export default function VisualMotionScene({ id, p, time, guides, trace }) {
       </text>
       {!polar && (
         <>
-          <text x="770" y="415">
-            {(700 / scale).toFixed(1)} m
+          <text x="825" y="415" textAnchor="end">
+            {(740 / scale).toFixed(1)} m
           </text>
           <text x="85" y="415">
             0
@@ -112,15 +120,17 @@ export default function VisualMotionScene({ id, p, time, guides, trace }) {
         <>
           <path
             d={path(points)}
-            stroke="var(--ui-line)"
+            stroke="var(--ui-muted)"
+            opacity=".65"
+            strokeDasharray="3 6"
             fill="none"
-            strokeWidth="2"
+            strokeWidth="3.5"
           />
           <path
-            d={path(visible)}
+            d={path([...visible, q])}
             stroke="var(--ui-primary)"
             fill="none"
-            strokeWidth="3"
+            strokeWidth="6"
           />
         </>
       )}
@@ -128,10 +138,10 @@ export default function VisualMotionScene({ id, p, time, guides, trace }) {
         <>
           <path
             d={path(other)}
-            stroke="var(--ui-muted)"
-            strokeDasharray="7 6"
+            stroke="#bc5a12"
+            strokeDasharray="12 8"
             fill="none"
-            strokeWidth="2"
+            strokeWidth="4"
           />
           {points
             .filter((_, i) => i % 20 === 0)
@@ -140,7 +150,7 @@ export default function VisualMotionScene({ id, p, time, guides, trace }) {
                 key={i}
                 cx={x(v.x)}
                 cy={y(v.y)}
-                r="3"
+                r="5"
                 fill="var(--ui-primary)"
               />
             ))}
@@ -158,6 +168,7 @@ export default function VisualMotionScene({ id, p, time, guides, trace }) {
               x2={450 + 175 * Math.cos(q.theta)}
               y2={240 - 175 * Math.sin(q.theta)}
               stroke="var(--ui-muted)"
+              strokeWidth="3"
               strokeDasharray="5 5"
             />
             <line
@@ -175,29 +186,37 @@ export default function VisualMotionScene({ id, p, time, guides, trace }) {
           </>
         ) : (
           <>
-            <path
-              d={`${q.vx ? `M${x(q.x)} ${y(q.y)}h${q.vx * 2}` : ""}${q.vy ? `M${x(q.x)} ${y(q.y)}v${-q.vy * 2}` : ""}`}
-              fill="none"
-              stroke="var(--ui-primary)"
-              strokeWidth="2"
-              markerEnd={`url(#${uid})`}
-            />
+            {[
+              ["h", q.vx],
+              ["v", -q.vy],
+            ].map(
+              ([axis, speed]) =>
+                speed !== 0 && (
+                  <path
+                    key={axis}
+                    d={"M" + x(q.x) + " " + y(q.y) + axis + speed * 1.6}
+                    fill="none"
+                    stroke="var(--ui-primary)"
+                    strokeWidth="4"
+                    markerEnd={"url(#" + uid + ")"}
+                  />
+                ),
+            )}
             <text x="30" y="455">
-              速度分量：vₓ={q.vx.toFixed(1)}，vᵧ={q.vy.toFixed(1)} m/s ·
-              箭头独立比例
+              vₓ={q.vx.toFixed(1)}，vᵧ={q.vy.toFixed(1)} m/s · 速度箭头另用比例
             </text>
           </>
         ))}
       <circle
         cx={x(q.x)}
         cy={y(q.y)}
-        r="8"
-        fill="var(--ui-primary)"
+        r="11"
+        fill="#d95524"
         stroke="var(--ui-paper)"
         strokeWidth="2"
       />
       {!polar && (
-        <text x="600" y="455">
+        <text x="861" textAnchor="end" y="455">
           实际 t={q.t.toFixed(2)} s
         </text>
       )}

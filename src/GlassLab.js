@@ -51,8 +51,8 @@ export function beaker(root, x) {
   );
   const waterMaterial = new THREE.MeshPhysicalMaterial({
     color: "#ffffff",
-    roughness: 0.025,
-    transmission: 1,
+    roughness: 0.055,
+    transmission: 0.87,
     thickness: 0.15,
     ior: 1.333,
     metalness: 0,
@@ -69,22 +69,35 @@ export function beaker(root, x) {
   bottom.rotation.x = Math.PI / 2;
   const surfaceMaterial = waterMaterial.clone();
   surfaceMaterial.roughness = 0.025;
-  surfaceMaterial.clearcoat = 0;
+  surfaceMaterial.clearcoat = 0.38;
   surfaceMaterial.clearcoatRoughness = 0.04;
   const meniscus = add(g, liquidSurfaceGeometry(), surfaceMaterial, [0, 1, 0]);
   meniscus.name = "beaker-liquid-surface";
   const rim = new THREE.Mesh(
-    new THREE.TorusGeometry(0.809, 0.007, 6, 96),
+    new THREE.TorusGeometry(0.809, 0.014, 8, 96),
     new THREE.MeshBasicMaterial({
-      color: "#bde7ef",
+      color: "#ecfdff",
       transparent: true,
-      opacity: 0.76,
+      opacity: 0.94,
       depthWrite: false,
     }),
   );
   rim.name = "liquid-contact-line";
   rim.rotation.x = Math.PI / 2;
-  g.add(rim);
+  rim.renderOrder = 5;
+  const edge = new THREE.Mesh(
+    rim.geometry,
+    new THREE.MeshBasicMaterial({
+      color: "#214151",
+      transparent: true,
+      opacity: 0.68,
+      depthWrite: false,
+    }),
+  );
+  edge.name = "meniscus-shadow";
+  edge.rotation.x = rim.rotation.x;
+  edge.renderOrder = 4;
+  g.add(rim, edge);
   // Relative level, not mL: no density assumption is made by this teaching model.
   if (typeof document !== "undefined") {
     const c = document.createElement("canvas");
@@ -93,14 +106,14 @@ export function beaker(root, x) {
     const ctx = c.getContext("2d");
     ctx.strokeStyle = "#ecf2eb";
     ctx.fillStyle = "#ecf2eb";
-    ctx.font = "27px sans-serif";
+    ctx.font = "bold 29px sans-serif";
     for (let i = 1; i <= 25; i++) {
       const level = BEAKER_SCALE_BOTTOM + (BEAKER_SCALE_SPAN * i) / 25;
       const y = 768 * (1 - (level - BEAKER_PRINT_BOTTOM) / BEAKER_PRINT_HEIGHT);
       ctx.beginPath();
       ctx.moveTo(30, y);
       ctx.lineTo(i % 5 === 0 ? 92 : 62, y);
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 5;
       ctx.stroke();
       if (i % 5 === 0) ctx.fillText(`${i * 4}%`, 112, y + 8);
     }
@@ -120,6 +133,7 @@ export function beaker(root, x) {
       [0, 0, 0],
     );
     marks.name = "beaker-printed-graduations";
+    marks.renderOrder = 6;
     marks.userData.ownedTexture = texture;
   }
   return {
@@ -132,6 +146,8 @@ export function beaker(root, x) {
       const radius = liquidWall.update(meniscus.position.y + MENISCUS_RISE);
       rim.position.y = meniscus.position.y + MENISCUS_RISE;
       rim.scale.setScalar(radius / 0.811);
+      edge.position.y = rim.position.y - 0.023;
+      edge.scale.copy(rim.scale);
       meniscus.scale.set(radius / 0.811, 1, radius / 0.811);
     },
   };
@@ -151,7 +167,7 @@ function plate(root, x, title, label = null, mass = null) {
       root,
       new THREE.CylinderGeometry(0.94, 0.91, 0.055, 64),
       new THREE.MeshStandardMaterial({
-        color: "#a9b4b2",
+        color: "#748784",
         metalness: 0.75,
         roughness: 0.42,
       }),

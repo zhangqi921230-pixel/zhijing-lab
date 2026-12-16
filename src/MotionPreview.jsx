@@ -193,29 +193,35 @@ export default function MotionPreview({ id, playing = true }) {
                                                                                     })
         }
         time={
-          ["vector-sum", "fence-area", "similar-area", "radian-arc"].includes(
-            id,
-          )
-            ? 3 - 3 * Math.cos((time * Math.PI) / 3)
-            : id === "ripple-interference"
-              ? time * 0.8
-              : id === "square-difference"
-                ? 3.5 - 2.5 * Math.cos((time * Math.PI) / 3)
-                : [
-                      "polygon-turn",
-                      "thermal-length",
-                      "buoyancy-lift",
-                      "cylinder-net",
-                      "additive-light",
-                      "solid-volume",
-                      "water-pressure",
-                      "circle-area",
-                      "area-cut",
-                      "hydraulic",
-                      "triangle-angles",
-                    ].includes(id)
-                  ? 3 - 3 * Math.cos((time * Math.PI) / 3)
-                  : time
+          id === "prism"
+            ? 5.5 + 0.5 * Math.cos((time * Math.PI) / 3)
+            : id === "additive-light"
+              ? 3 + 3 * Math.cos((time * Math.PI) / 3)
+              : [
+                    "vector-sum",
+                    "fence-area",
+                    "similar-area",
+                    "radian-arc",
+                  ].includes(id)
+                ? 3 - 3 * Math.cos((time * Math.PI) / 3)
+                : id === "ripple-interference"
+                  ? time * 0.8
+                  : id === "square-difference"
+                    ? 3.5 - 2.5 * Math.cos((time * Math.PI) / 3)
+                    : [
+                          "polygon-turn",
+                          "thermal-length",
+                          "buoyancy-lift",
+                          "cylinder-net",
+                          "solid-volume",
+                          "water-pressure",
+                          "circle-area",
+                          "area-cut",
+                          "hydraulic",
+                          "triangle-angles",
+                        ].includes(id)
+                      ? 3 - 3 * Math.cos((time * Math.PI) / 3)
+                      : time
         }
       />
     </div>

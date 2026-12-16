@@ -52,12 +52,14 @@ export default function IntuitiveScene({
                 fill="none"
                 stroke={muted}
                 strokeDasharray="6 5"
+                strokeWidth="2"
               />
               <rect
                 x={h}
                 width={b}
                 height={b}
-                fill="none"
+                fill="#b24128"
+                fillOpacity={time <= 1 ? 0.12 : 0.04}
                 stroke={muted}
                 strokeDasharray="6 5"
               />
@@ -73,7 +75,7 @@ export default function IntuitiveScene({
             width={a}
             height={h}
             fill={gold}
-            fillOpacity=".25"
+            fillOpacity=".36"
             stroke={gold}
             strokeWidth="2"
           />
@@ -90,7 +92,7 @@ export default function IntuitiveScene({
               width={h}
               height={b}
               fill={primary}
-              fillOpacity=".3"
+              fillOpacity=".46"
               stroke={primary}
               strokeWidth="2"
             />
@@ -209,8 +211,8 @@ export default function IntuitiveScene({
                   r={(i + phase) * p.wavelength * 9}
                   fill="none"
                   stroke={colors[j]}
-                  strokeWidth="1.5"
-                  opacity=".4"
+                  strokeWidth="2.7"
+                  opacity=".68"
                 />
               ))}
               <circle cx={x} cy="260" r="7" fill={colors[j]} />
@@ -269,9 +271,9 @@ export default function IntuitiveScene({
           d={d}
           fill="none"
           stroke={[primary, gold, ink][j]}
-          strokeWidth={j === 2 ? 3 : 1.6}
+          strokeWidth={j === 2 ? 5 : 3}
           strokeDasharray={j === 1 ? "6 4" : undefined}
-          opacity={j === 2 ? 1 : 0.65}
+          opacity={j === 2 ? 1 : 0.87}
         />
       ))}
       <line

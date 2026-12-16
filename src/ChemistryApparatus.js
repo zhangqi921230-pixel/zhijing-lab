@@ -1,3 +1,6 @@
+import { finish } from "./WorkshopFinish.js";
+import { teachingGlassMaterial } from "./TeachingGlass.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { distillationDrop } from "./distillationDrop.mjs";
 import { displacementGrain } from "./displacementGrains.mjs";
 import { vesselGraduations } from "./VesselGraduations.js";
@@ -25,13 +28,16 @@ export function buildChemistryApparatus(id) {
       materials.add(m);
       return m;
     };
-  const steel = mat("#9eafb6", 0.3, 0.35),
+  const steel = finish("brush", 0xbac7d0),
     rubber = mat("#24323a", 0.7),
-    copper = mat("#bb6a3b", 0.38, 0.25),
+    copper = finish("turned", 0xcf7846),
     ceramic = mat("#e4e8df", 0.8),
     blue = mat("#4687a2", 0.6),
     red = mat("#ac4e43", 0.6);
-  const glass = new T.MeshPhysicalMaterial({
+  materials.add(steel);
+  materials.add(copper);
+  const glass = teachingGlassMaterial();
+  const jacketMaterial = new T.MeshPhysicalMaterial({
     color: "#b0d9e6",
     transparent: true,
     opacity: 0.2,
@@ -43,15 +49,16 @@ export function buildChemistryApparatus(id) {
     depthWrite: false,
   });
   materials.add(glass);
+  materials.add(jacketMaterial);
   const markings = new T.LineBasicMaterial({ color: "#38535a" });
   materials.add(markings);
   const water = mat("#72c5d5", 0.25);
   water.transparent = true;
   water.opacity = 0.7;
   water.depthWrite = false;
-  const sphere = geo(new T.SphereGeometry(1, 20, 12)),
-    cylinder = geo(new T.CylinderGeometry(1, 1, 1, 28)),
-    box = geo(new T.BoxGeometry(1, 1, 1));
+  const sphere = geo(new T.SphereGeometry(1, 12, 8)),
+    cylinder = geo(new T.CylinderGeometry(1, 1, 1, 22)),
+    box = geo(new RoundedBoxGeometry(1, 1, 1, 1, 0.053));
   function mesh(g, m, pos = [0, 0, 0], scale = [1, 1, 1], parent = root) {
     const o = new T.Mesh(g, m);
     o.position.set(...pos);
@@ -79,6 +86,7 @@ export function buildChemistryApparatus(id) {
     return o;
   }
   function tube(points, r, m = glass) {
+    if (points.length === 2) return rod(points[0], points[1], r, m);
     return mesh(
       geo(
         new T.TubeGeometry(
@@ -94,7 +102,14 @@ export function buildChemistryApparatus(id) {
   }
   function ring(x, y, z, r, m = glass) {
     const o = mesh(
-      geo(new T.TorusGeometry(r, Math.min(0.018, r * 0.035), 5, 32)),
+      geo(
+        new T.TorusGeometry(
+          r,
+          Math.min(0.019, r * 0.07),
+          r < 0.25 ? 4 : 6,
+          r < 0.16 ? 18 : r < 0.37 ? 24 : 48,
+        ),
+      ),
       m,
       [x, y, z],
     );
@@ -116,9 +131,17 @@ export function buildChemistryApparatus(id) {
       [r - 0.045, 0.09],
       [0, 0.09],
     ].map(([a, b]) => new T.Vector2(a, b));
-    const o = mesh(geo(new T.LatheGeometry(profile, 32)), glass, [x, y, z]);
-    ring(x, y + h, z, r);
-    ring(x, y + 0.08, z, r - 0.025);
+    const o = mesh(
+      geo(new T.LatheGeometry(profile, r < 0.23 ? 22 : 48)),
+      glass,
+      [x, y, z],
+    );
+    ring(x, y + h, z, r, blue);
+    if (y === 0.12) {
+      cyl([x, 0.05, z], r + 0.032, 0.136, rubber);
+      ring(x, 0.084, z, r + 0.034, steel);
+    }
+    ring(x, y + 0.08, z, r - 0.025, blue);
     const ticks = new T.LineSegments(geo(vesselGraduations(r, h)), markings);
     ticks.name = "vessel-graduations";
     ticks.position.set(x, y, z);
@@ -155,14 +178,16 @@ export function buildChemistryApparatus(id) {
     rod([x, 0.13, z], [x, h, z], 0.035);
     return (y, target) => {
       rod([x, y, z], target, 0.032);
-      ball([x, y, z], 0.065, steel);
-      cyl([target[0], target[1], target[2]], 0.13, 0.08, rubber);
+      cyl([x, y, z], 0.095, 0.16, blue);
+      rod([x, y, z], [x + 0.154, y, z], 0.044, steel);
+      cyl([x + 0.154, y, z], 0.024, 0.149, rubber);
+      ring(...target, id === "electrolysis" ? 0.217 : 0.135, rubber);
     };
   }
   // Repeated small particles share one geometry and one instanced draw call.
   let bubbleGeometry, bubbleMaterial;
   function bubbles(x, z, y, height, count) {
-    bubbleGeometry ||= geo(new T.SphereGeometry(0.025, 8, 5));
+    bubbleGeometry ||= geo(new T.SphereGeometry(0.032, 10, 7));
     bubbleMaterial ||= mat("#c6eaf0", 0.18);
     const o = new T.InstancedMesh(bubbleGeometry, bubbleMaterial, count);
     o.frustumCulled = false;
@@ -185,7 +210,16 @@ export function buildChemistryApparatus(id) {
     });
     return o;
   }
-  const base = block([0, -0.11, 0], [6.4, 0.2, 4.1], mat("#c6d0c9", 0.9));
+  const worktop = finish("paper", 0x90a6aa);
+  materials.add(worktop);
+  const base = mesh(
+    geo(new RoundedBoxGeometry(6.4, 0.2, 4.1, 3, 0.069)),
+    worktop,
+    [0, -0.11, 0],
+  );
+  block([0, -0.209, 0], [6.34, 0.065, 4.03], rubber);
+  block([0, -0.149, 2.045], [6.12, 0.023, 0.012], steel);
+
   base.name = "chem-bench";
   // Brass screws and raised rubber feet make the bench tangible without shadow maps.
   for (const x of [-3, 3])
@@ -250,8 +284,9 @@ export function buildChemistryApparatus(id) {
           color = mix(color, vec3(.2, .65, 1.), core);
           color = mix(color, vec3(.8, .92, 1.), core * .35 * (1. - y));
           float rim = pow(1. - clamp(facing, 0., 1.), 1.4);
-          float alpha = (.27 + .3 * rim + .08 * stream) * smoothstep(0., .035, y) * (1. - smoothstep(.88, 1., y));
+          float alpha = (.46 + .32 * rim + .08 * stream) * smoothstep(0., .035, y) * (1. - smoothstep(.88, 1., y));
           gl_FragColor = vec4(color * (.9 + .1 * stream), alpha);
+          #include <colorspace_fragment>
         }`,
     });
     materials.add(flameMat);
@@ -262,7 +297,7 @@ export function buildChemistryApparatus(id) {
         y,
       );
     });
-    const envelope = geo(new T.LatheGeometry(profile, 20));
+    const envelope = geo(new T.LatheGeometry(profile, 40));
     const outer = mesh(envelope, flameMat, [0, 1.21, 0], [1, 1.85, 1]);
     outer.name = "flame-outer-envelope";
     const coreMat = flameMat.clone();
@@ -273,12 +308,19 @@ export function buildChemistryApparatus(id) {
     const loop = ring(0, 1.7, 0, 0.07, steel);
     loop.rotation.x = 0.6;
     rod([0.07, 1.7, 0], [1.45, 2.05, 0], 0.014);
-    rod([1.45, 2.05, 0], [2.05, 2.2, 0], 0.055, mat("#79573d"));
+    const handle = finish("wood", 0xaf7544);
+    materials.add(handle);
+    rod([1.45, 2.05, 0], [2.05, 2.2, 0], 0.055, handle);
+    stand(1.89, -0.47, 2.36)(2.16, [1.89, 2.16, 0]);
+    block([-1.65, 0.245, 0.86], [1.75, 0.26, 0.09], steel);
+    for (const x of [-2.493, -0.806])
+      block([x, 0.177, 0.63], [0.063, 0.36, 0.56], rubber);
     for (let i = 0; i < 4; i++) {
       const x = -2.25 + i * 0.4;
       vessel(x, 0.6, 0.14, 0.52);
       liquid(x, 0.6, 0.095, 0.23, 0.21, i === 3 ? water : glass);
-      cyl([x, 0.7, 0.6], 0.15, 0.07, rubber);
+      cyl([x, 0.68, 0.6], 0.15, 0.09, rubber);
+      ring(x, 0.687, 0.6, 0.148, steel);
     }
     updates.push((p, time) => {
       flameMat.uniforms.clock.value = time;
@@ -330,8 +372,8 @@ export function buildChemistryApparatus(id) {
     block([-0.025, 1.55, 0], [0.34, 0.045, 0.12], rubber);
     block([0, 2.77, 0], [0.42, 0.08, 0.16], steel);
     const grains = new T.InstancedMesh(
-      geo(new T.IcosahedronGeometry(0.04, 0)),
-      copper,
+      geo(new T.IcosahedronGeometry(0.04, 1)),
+      mat("#bc5123", 0.42, 0.56),
       100,
     );
     grains.geometry.computeBoundingBox();
@@ -354,11 +396,12 @@ export function buildChemistryApparatus(id) {
       strip.scale.z = 0.085 * appearance.metalFraction;
       strip.visible = appearance.metalFraction > 1e-8;
       strip.material = p.metal === "copper" ? copper : steel;
-      solution.color.setRGB(
-        0.12 + s.fraction * 0.28,
-        0.5 + s.fraction * 0.12,
-        0.86 - s.fraction * 0.45,
-      );
+      solution.color
+        .setRGB(0.065, 0.435, 0.89)
+        .lerp(
+          new T.Color(p.metal === "zinc" ? 0xeaf5f4 : 0x94c7ac),
+          s.fraction,
+        );
       solution.opacity = p.metal === "zinc" ? 0.4 - s.fraction * 0.3 : 0.35;
       for (let i = 0; i < 100; i++) {
         const grain = displacementGrain(
@@ -375,7 +418,7 @@ export function buildChemistryApparatus(id) {
       grains.instanceMatrix.needsUpdate = true;
     });
     const clamp = stand(-1.6, -0.2, 3);
-    clamp(2.7, [0, 2.7, 0]);
+    clamp(2.77, [-0.17, 2.77, 0]);
     vessel(1.8, 0.6, 0.33, 0.9);
     label("溶液", [0.65, 1.35, 0.35], [65, -20]);
     label("原金属片位置", [0.1, 1.2, 0], [-85, -5]);
@@ -394,8 +437,12 @@ export function buildChemistryApparatus(id) {
         [0, 2.2],
       ].map((a) => new T.Vector2(...a));
       mesh(geo(new T.LatheGeometry(profile, 24)), glass, [x, 0.65, 0]);
-      ring(x, 0.65, 0, 0.2);
-      const w = cyl([x, 1.7, 0], 0.175, 2, water);
+      ring(x, 0.65, 0, 0.2, blue);
+      ring(x, 2.746, 0, 0.196, blue);
+      const electrolyte = water.clone();
+      electrolyte.color.set("#299bc1");
+      materials.add(electrolyte);
+      const w = cyl([x, 1.7, 0], 0.175, 2, electrolyte);
       w.name = i ? "oxygen-column-liquid" : "hydrogen-column-liquid";
       gases.push(w);
       const surface = ring(x, 2.84, 0, 0.175, blue);
@@ -408,7 +455,7 @@ export function buildChemistryApparatus(id) {
             [x - 0.08, 0.8 + n * 0.21, 0.185],
             [x + 0.08, 0.8 + n * 0.21, 0.185],
           ],
-          0.005,
+          0.011,
           steel,
         );
       const cable = tube(
@@ -442,6 +489,7 @@ export function buildChemistryApparatus(id) {
       stream.name = i ? "oxygen-bubbles" : "hydrogen-bubbles";
     }
     block([-0.9, 0.37, 1.55], [1, 0.65, 0.65], rubber);
+    for (const tx of [-1.24, -0.56]) cyl([tx, 0.02, 1.63], 0.068, 0.074, steel);
     block([-0.9, 0.52, 1.89], [0.66, 0.24, 0.012], mat("#91baa6"));
     for (let i = 0; i < 2; i++) {
       const tx = -1.15 + i * 0.5;
@@ -457,8 +505,8 @@ export function buildChemistryApparatus(id) {
       rod([tx - 0.04, 0.38, 1.9], [tx + 0.04, 0.38, 1.9], 0.009, ceramic);
       if (i) rod([tx, 0.34, 1.9], [tx, 0.42, 1.9], 0.009, ceramic);
     }
-    const s1 = stand(-1.1, -0.5, 3.2),
-      s2 = stand(1.1, -0.5, 3.2);
+    const s1 = stand(-1.78, -0.84, 3.2),
+      s2 = stand(1.78, -0.84, 3.2);
     s1(2.45, [-0.68, 2.45, 0]);
     s2(2.45, [0.68, 2.45, 0]);
     updates.push((p, time) => {
@@ -478,7 +526,9 @@ export function buildChemistryApparatus(id) {
       z = 0;
     block([x, 0.2, z], [1.1, 0.38, 1.05], rubber);
     cyl([x, 0.43, z], 0.51, 0.12, steel);
-    ball([x, 1.18, z], 0.63, glass);
+    for (const dy of [0.51, 0.554, 0.6])
+      ring(x, dy, z, 0.32 - (0.6 - dy) * 0.44, ceramic);
+    mesh(geo(new T.SphereGeometry(0.63, 40, 26)), glass, [x, 1.18, z]);
     const flaskLiquid = buildFlaskLiquid(water, geo);
     flaskLiquid.group.position.set(x, 1.18, z);
     root.add(flaskLiquid.group);
@@ -541,9 +591,15 @@ export function buildChemistryApparatus(id) {
       innerUp = new T.Vector3(0, 1, 0);
     const steamColor = new T.Color("#d5a14c"),
       condensateColor = new T.Color("#5dc9dc");
-    const jacketGlass = glass.clone();
+    const jacketGlass = jacketMaterial;
     materials.add(jacketGlass);
     const jacket = rod(a, b, 0.16, jacketGlass);
+    for (const t of [0.064, 0.945]) {
+      const point = new T.Vector3(...a).lerp(new T.Vector3(...b), t);
+      const band = ring(...point.toArray(), 0.161, steel);
+      band.quaternion.copy(jacket.quaternion);
+      band.rotateX(Math.PI / 2);
+    }
     rod([-0.9, 2.39, 0], [-0.86, 2.7, 0], 0.045, glass);
     rod([1.4, 1.46, 0], [1.4, 1.16, 0], 0.045, glass);
     const inlet = tube(
@@ -569,7 +625,7 @@ export function buildChemistryApparatus(id) {
     const s1 = stand(-2.6, -0.4, 2.8);
     s1(2.3, [x, 2.3, 0]);
     const s2 = stand(0.65, -0.5, 2.5);
-    s2(1.87, [0.55, 1.87, 0]);
+    s2(1.814, [0.55, 1.814, 0]);
     vessel(1.88, 0, 0.43, 0.87);
     const collected = liquid(1.88, 0, 0.38, 0);
     collected.name = "distillation-collected-liquid";
@@ -680,7 +736,7 @@ export function buildChemistryApparatus(id) {
       for (const fn of updates) fn(p, time, running);
     },
     setTheme(dark) {
-      base.material.color.set(dark ? "#23383e" : "#d4dcd4");
+      base.material.color.set(dark ? "#23383e" : "#8fa4a8");
       markings.color.set(dark ? "#d5e1df" : "#38535a");
     },
     dispose() {

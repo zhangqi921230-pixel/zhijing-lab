@@ -151,9 +151,9 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
         <path
           d={path}
           fill="none"
-          stroke="#91a691"
-          strokeDasharray="5 6"
-          strokeWidth="2"
+          stroke="#397962"
+          strokeDasharray="9 6"
+          strokeWidth="4"
         />
         {ghosts &&
           layout.samples.map((r, i) => {
@@ -278,7 +278,13 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
             )}
           </g>
         )}
-        <circle cx={x} cy={y} r="9" fill="url(#flight-ball)" stroke="#947238" />
+        <circle
+          cx={x}
+          cy={y}
+          r="12"
+          fill="url(#flight-ball)"
+          stroke="#947238"
+        />
         <text
           x="360"
           y="510"

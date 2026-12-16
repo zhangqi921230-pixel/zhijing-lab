@@ -179,6 +179,22 @@ export function cellLabelLayout(
         (item) =>
           item.z >= -1 && item.z <= 1 && Number.isFinite(item.x + item.y),
       );
+    // Route overview captions outside the central viewing area on phones.
+    if (
+      viewportHeight > 0 &&
+      camera.aspect * viewportHeight < 510 &&
+      items.length >= 4 &&
+      items.every((i) =>
+        ["cell-overview-labels", "cell-boundary-labels"].includes(
+          active[i.index].sprite.parent.name,
+        ),
+      )
+    ) {
+      for (const item of items) {
+        item.x = (item.x < 0 ? -1 : 1) * (0.95 - item.width / 2);
+        item.y = THREE.MathUtils.clamp(item.y * 1.45, -0.85, 0.85);
+      }
+    }
     const placed = separateCellLabels(items);
     placed.forEach((item) => {
       const { sprite, line } = active[item.index];

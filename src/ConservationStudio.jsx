@@ -3,6 +3,10 @@ import Button from "./LabButton.jsx";
 import { atomLayout, conservationFrame } from "./conservationLayout.mjs";
 import "./ConservationStudio.css";
 export default function ConservationStudio({ p, onChange }) {
+  const [track, setTrack] = useState("");
+  const [panelView, setPanelView] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth < 600 ? "now" : "both",
+  );
   const [labels, setLabels] = useState(true),
     uid = useId().replace(/:/g, "");
   const initial = atomLayout(p.h2, p.o2, 0),
@@ -33,6 +37,9 @@ export default function ConservationStudio({ p, onChange }) {
         ))}
       {(moving ? f.atoms : Object.values(layout.atoms)).map((a) => (
         <g key={a.id} transform={`translate(${a.x} ${a.y})`}>
+          {a.id === track && (
+            <circle r="21" fill="none" stroke="#e2901b" strokeWidth="4" />
+          )}
           <circle
             r={a.element === "H" ? 14 : 17}
             fill={`url(#${uid}-${a.element})`}
@@ -44,7 +51,7 @@ export default function ConservationStudio({ p, onChange }) {
             y="4"
             style={{
               fill: a.element === "H" ? "#20343d" : "#fff",
-              fontSize: 12,
+              fontSize: 14,
               fontWeight: 700,
             }}
           >
@@ -91,6 +98,39 @@ export default function ConservationStudio({ p, onChange }) {
           反应到计量终点
         </Button>
       </div>
+      <div className="field-actions" aria-label="追踪同一原子">
+        {["H1", "O1"]
+          .filter((k) => initial.atoms[k])
+          .map((k) => (
+            <button
+              type="button"
+              key={k}
+              aria-pressed={track === k}
+              onClick={() => {
+                setLabels(true);
+                setTrack(track === k ? "" : k);
+              }}
+            >
+              追踪 {k}
+            </button>
+          ))}
+      </div>
+      <div className="desk-tabs">
+        {[
+          ["both", "并排"],
+          ["before", "放大投料"],
+          ["now", "放大当前"],
+        ].map(([v, n]) => (
+          <button
+            type="button"
+            key={v}
+            aria-pressed={panelView === v}
+            onClick={() => setPanelView(v)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
       <div
         className="conservation-canvas"
         role="region"
@@ -98,7 +138,13 @@ export default function ConservationStudio({ p, onChange }) {
         aria-label="反应前后原子追踪，可横向滚动"
       >
         <svg
-          viewBox="0 0 900 415"
+          viewBox={
+            panelView === "both"
+              ? "0 0 900 415"
+              : panelView === "before"
+                ? "0 0 440 415"
+                : "460 0 440 415"
+          }
           role="img"
           aria-label="每个氢氧原子在反应前后保留相同编号"
         >
@@ -113,8 +159,8 @@ export default function ConservationStudio({ p, onChange }) {
               </radialGradient>
             ))}
           </defs>
-          {panel(initial, 0)}
-          {panel(f.from, 460, true)}
+          {panelView !== "now" && panel(initial, 0)}
+          {panelView !== "before" && panel(f.from, 460, true)}
         </svg>
       </div>
       {p.progress > f.limit && (

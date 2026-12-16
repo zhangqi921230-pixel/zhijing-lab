@@ -25,7 +25,13 @@ export default function CircleCordBoard({ p }) {
         fill="#f9f7ea"
         stroke="#d8d1b7"
       />
-      <text x="240" y="22" textAnchor="middle" fill="var(--ui-muted)" fontSize="15">
+      <text
+        x="240"
+        y="22"
+        textAnchor="middle"
+        fill="var(--ui-muted)"
+        fontSize="15"
+      >
         圆周绳 · 只改变弯曲程度
       </text>
       {Array.from({ length: p.parts }, (_, i) => {
@@ -38,23 +44,29 @@ export default function CircleCordBoard({ p }) {
             d={points.map(([x, y], j) => `${j ? "L" : "M"}${x} ${y}`).join(" ")}
             fill="none"
             stroke={i % 2 ? "#c8b986" : "#337862"}
-            strokeWidth="5"
+            strokeWidth="8"
           />
         );
       })}
       {[start, end].map(([x, y], i) => (
         <circle key={i} cx={x} cy={y} r="3" fill="#b47e2b" />
       ))}
-      <text x="240" y="256" textAnchor="middle" fill="var(--ui-muted)" fontSize="15">
+      <text x="240" y="256" textAnchor="middle" fill="#334d41" fontSize="18">
         绳长 C ≈ {format(2 * Math.PI * p.r)} cm · 始终不变
       </text>
-      <text x="240" y="296" textAnchor="middle" fill="var(--ui-muted)" fontSize="14">
+      <text
+        x="240"
+        y="296"
+        textAnchor="middle"
+        fill="var(--ui-muted)"
+        fontSize="14"
+      >
         {progress === 1
           ? "拉直后可与下方厘米尺和直径尺对照"
           : "正在弯曲展开，端点间距不等于绳长"}
       </text>
       <text x="240" y="326" textAnchor="middle" fill="#62735f" fontSize="15">
-        {Math.round(progress * 100)}% · 与左侧圆盘使用同一尺度
+        {Math.round(progress * 100)}% · 绳图按固定比例绘制，圆盘已放大
       </text>
     </svg>
   );

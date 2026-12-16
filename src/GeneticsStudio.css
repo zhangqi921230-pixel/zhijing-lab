@@ -378,3 +378,30 @@
   max-width: 850px;
   margin: auto;
 }
+
+.genetics-studio [data-detail="false"] svg {
+  min-width: 0;
+}
+.genetics-zoom {
+  display: none;
+}
+@media (max-width: 760px) {
+  .genetics-studio .genetics-zoom {
+    display: inline-block;
+    min-height: 44px;
+    background: var(--ui-surface);
+    color: var(--ui-primary);
+    border: 1px solid var(--ui-line);
+    border-radius: 7px;
+    padding: 8px 12px;
+  }
+  .genetics-frequency-scroll[data-detail="false"] text {
+    font-size: 24px;
+  }
+  .gamete-journey-scroll[data-detail="false"] text {
+    font-size: 27px;
+  }
+  .genetics-studio .gamete-journey {
+    padding: 8px;
+  }
+}

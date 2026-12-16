@@ -96,6 +96,7 @@ export function buildInclineBench(root, p) {
   const wood = box(block, [0.35, 0.48, 0.7], "#b77b42", [0, -0.06, 0]);
   wood.material.dispose();
   wood.material = microscopeBenchMaterial("light");
+  wood.material.color.set("#cf8950");
   // A physical index beside the block reads its centre position on the ruler.
   const indexArm = box(
     block,
@@ -216,11 +217,11 @@ export function buildInclineBench(root, p) {
       ][i];
       const material = new T.MeshBasicMaterial({ color, depthTest: false });
       const shaft = new T.Mesh(
-        new T.CylinderGeometry(0.014, 0.014, 0.8, 12),
+        new T.CylinderGeometry(0.024, 0.024, 0.8, 12),
         material,
       );
       shaft.position.y = 0.4;
-      const head = new T.Mesh(new T.ConeGeometry(0.07, 0.2, 16), material);
+      const head = new T.Mesh(new T.ConeGeometry(0.093, 0.2, 16), material);
       head.position.y = 0.9;
       shaft.renderOrder = head.renderOrder = 20;
       a.add(shaft, head);

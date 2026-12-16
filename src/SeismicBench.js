@@ -36,8 +36,8 @@ export function buildSeismicBench(root, p) {
     root.add(object);
     return object;
   }
-  const focus = dot("seismic-focus", 0.055, "#ffbc66"),
-    epicenter = dot("seismic-epicenter", 0.035, "#f4dd9a");
+  const focus = dot("seismic-focus", 0.076, "#ffbc66"),
+    epicenter = dot("seismic-epicenter", 0.058, "#f4dd9a");
   const captions = [];
   function caption(parent, text, position) {
     captions.push(seismicLabel(parent, text, position));
@@ -46,8 +46,8 @@ export function buildSeismicBench(root, p) {
     for (const label of captions)
       label.userData.pixelScale = view === "station" ? 0.85 : 1;
   };
-  caption(focus, "震源", [0.05, -0.32, 0.04]);
-  caption(epicenter, "震中", [0, 0.22, 0.04]);
+  caption(focus, "震源", [0.6, -0.24, 0.09]);
+  caption(epicenter, "震中", [0, 0.43, 0.04]);
   const station = new THREE.Group();
   station.name = "seismic-station";
   root.add(station);

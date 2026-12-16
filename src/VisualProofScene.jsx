@@ -239,7 +239,7 @@ export default function VisualProofScene({
                 d={`M0 0H${a}L0 ${-b}Z`}
                 fill="var(--ui-surface)"
                 stroke={ink}
-                strokeWidth="2.5"
+                strokeWidth="4.5"
               />
               <path d="M0 -14H14V0" fill="none" stroke={ink} />
               <text x={a / 2} y="-10" textAnchor="middle">
@@ -342,7 +342,7 @@ export default function VisualProofScene({
                       .join(" ")}
                     fill="none"
                     stroke={i ? teal : gold}
-                    strokeWidth="2.5"
+                    strokeWidth="4.5"
                   />
                 );
               })}
@@ -363,7 +363,7 @@ export default function VisualProofScene({
                 d={`M${O.join(" ")}L${RR.join(" ")}L${RE.join(" ")}`}
                 fill="none"
                 stroke={teal}
-                strokeWidth="2.5"
+                strokeWidth="4.5"
               />
               {trace && (
                 <path
@@ -385,8 +385,18 @@ export default function VisualProofScene({
             d={`M${O.join(" ")}L${R.join(" ")}L${E.join(" ")}`}
             fill="none"
             stroke={gold}
-            strokeWidth="3"
+            strokeWidth="4"
+            strokeOpacity=".6"
             markerEnd={`url(#${prefix}-arrow)`}
+          />
+          <path
+            data-testid="mirror-travel"
+            d={`M${O.join(" ")}L${R.join(" ")}L${E.join(" ")}`}
+            pathLength="1"
+            strokeDasharray={progress + " 1"}
+            stroke="#c56c0c"
+            strokeWidth="6"
+            fill="none"
           />
           {[
             { v: O, name: "物点", color: gold },
@@ -413,7 +423,7 @@ export default function VisualProofScene({
           <circle
             cx={start[0] + (end[0] - start[0]) * fraction}
             cy={start[1] + (end[1] - start[1]) * fraction}
-            r="5"
+            r="10"
             fill="var(--ui-surface)"
             stroke={gold}
             strokeWidth="3"

@@ -505,3 +505,26 @@
     font-size: 13px;
   }
 }
+
+.chem-focus-note {
+  padding: 8px 14px;
+  margin: 0;
+  background: var(--ui-selected);
+  color: var(--ui-ink);
+  font-size: 14px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.chem-study .chem-3d .chem-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  fill: none;
+  stroke: var(--ui-primary);
+  stroke-width: 1.3;
+  filter: drop-shadow(0 0 1px white);
+}

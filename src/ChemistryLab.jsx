@@ -1,3 +1,4 @@
+import ChemEvidence from "./ChemEvidence.jsx";
 import { gradeFor } from "./curriculumLevels.mjs";
 import SodiumSpectrum from "./SodiumSpectrum.jsx";
 import DisplacementComparison from "./DisplacementComparison.jsx";
@@ -591,7 +592,14 @@ export default function ChemistryLab({ lesson: catalogLesson, open, goHome }) {
         ? [
             ["析出铜", `${fixed(metal.copper, 3)} g`],
             ["剩余 Cu²⁺", `${fixed(metal.remaining * 1000)} mmol`],
-            ["现象", p.metal === "copper" ? "无净反应" : "铜沉积 / 蓝色减弱"],
+            [
+              "现象",
+              p.metal === "copper"
+                ? "无净反应"
+                : metal.extent > 0
+                  ? "铜沉积 / 蓝色减弱"
+                  : "尚无铜析出",
+            ],
           ]
         : lesson.id === "electrolysis"
           ? [
@@ -716,6 +724,14 @@ export default function ChemistryLab({ lesson: catalogLesson, open, goHome }) {
                   labels={labels}
                 />
               )}
+              <ChemEvidence
+                id={lesson.id}
+                {...{ p, gas, metal, water, duration, change }}
+                seek={(v) => {
+                  setRunning(false);
+                  setTime(v);
+                }}
+              />
               <div className="chem-playbar">
                 <button
                   className="chem-primary"

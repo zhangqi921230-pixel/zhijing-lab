@@ -1,6 +1,7 @@
+import LunarDisc from "./LunarDisc.jsx";
 import MoonPhasePair from "./MoonPhasePair.jsx";
 import React from "react";
-import { moonState, moonLitPath } from "./explorationModels.mjs";
+import { moonState } from "./explorationModels.mjs";
 import "./MoonCycle.css";
 const phases = Array.from({ length: 8 }, (_, i) => ({
   angle: i * 45,
@@ -36,12 +37,7 @@ export default function MoonCycle({ angle, onChange, chapter = 0 }) {
             aria-pressed={Math.abs(q.angle - p.angle) < 0.1}
             onClick={() => onChange("angle", p.angle)}
           >
-            <svg viewBox="0 0 64 64" aria-hidden="true">
-              <g transform="translate(32 32)">
-                <circle r="25" fill="#17232d" stroke="#71848c" />
-                <path d={moonLitPath(p.angle, 24)} fill="#e7deca" />
-              </g>
-            </svg>
+            <LunarDisc angle={p.angle} size={96} />
             <b>{p.name}</b>
             <small>{p.angle}°</small>
           </button>

@@ -17,11 +17,11 @@ export default function GeometricScene({ id, p, time, guides = true }) {
         <path
           d={`M${x} ${y}L${ex} ${ey}`}
           fill="none"
-          strokeWidth="3"
+          strokeWidth={color === ink ? 2 : 6}
           strokeDasharray={dashed ? "7 5" : undefined}
         />
         <path
-          d={`M${ex} ${ey}L${ex - 12 * Math.cos(a - 0.4)} ${ey - 12 * Math.sin(a - 0.4)}L${ex - 12 * Math.cos(a + 0.4)} ${ey - 12 * Math.sin(a + 0.4)}Z`}
+          d={`M${ex} ${ey}L${ex - 18 * Math.cos(a - 0.4)} ${ey - 18 * Math.sin(a - 0.4)}L${ex - 18 * Math.cos(a + 0.4)} ${ey - 18 * Math.sin(a + 0.4)}Z`}
         />
       </g>
     );
@@ -29,9 +29,9 @@ export default function GeometricScene({ id, p, time, guides = true }) {
   if (id === "vector-sum") {
     const q = vectorState(p),
       u = Math.max(0, Math.min(1, time / 6)),
-      ox = 240,
+      ox = 305,
       oy = 400,
-      s = 62,
+      s = 60,
       ax = ox + s * p.a,
       ex = ox + s * q.x,
       ey = oy - s * q.y;
@@ -48,10 +48,15 @@ export default function GeometricScene({ id, p, time, guides = true }) {
         <text x="35" y="80">
           绿色 a · 蓝色 b · 金色 a+b · 同一单位尺度
         </text>
+        {q.y === 0 && (
+          <text x="50" y="296" style={{ fill: "#3883cd" }}>
+            b = {p.b}
+          </text>
+        )}
         {guides && (
           <g stroke={line} fill="none">
-            {Array.from({ length: 13 }, (_, i) => (
-              <path key={i} d={`M${ox + (i - 3) * s} 130V435`} />
+            {Array.from({ length: 14 }, (_, i) => (
+              <path key={i} d={`M${ox + (i - 4) * s} 130V435`} />
             ))}
             {[0, 1, 2, 3, 4].map((i) => (
               <path key={i} d={`M40 ${oy - i * s}H850`} />
@@ -63,7 +68,7 @@ export default function GeometricScene({ id, p, time, guides = true }) {
         <text x="850" y="430">
           x
         </text>
-        <text x="255" y="139">
+        <text x={ox + 13} y="127">
           y
         </text>
         {guides && (
@@ -81,29 +86,52 @@ export default function GeometricScene({ id, p, time, guides = true }) {
               stroke={gold}
               strokeDasharray="5 5"
             />
-            {arrow(ox, oy, ox + s * q.bx, ey, "var(--ui-muted)", true)}
+            {q.y !== 0 &&
+              arrow(ox, oy, ox + s * q.bx, ey, "var(--ui-muted)", true)}
           </>
         )}
-        {arrow(ox, oy, ax, oy, green)}
+        {q.y === 0 && (
+          <g stroke={line} strokeDasharray="5 5">
+            <path d={"M" + ax + " 250V400M" + ex + " 320V400"} />
+          </g>
+        )}
+        {arrow(ox, q.y === 0 ? 250 : oy, ax, q.y === 0 ? 250 : oy, green)}
         {arrow(
           ox + s * p.a * u,
-          oy,
+          q.y === 0 ? 320 : oy,
           ox + s * p.a * u + s * q.bx,
-          ey,
+          q.y === 0 ? 320 : ey,
           "#438ad0",
         )}
-        {arrow(ox, oy, ex, ey, gold)}
+        {q.length === 0 ? (
+          <circle
+            cx={ox}
+            cy={oy}
+            r="15"
+            stroke={gold}
+            strokeWidth="5"
+            fill="none"
+          />
+        ) : (
+          arrow(ox, oy, ex, ey, gold)
+        )}
         <circle cx={ox} cy={oy} r="4" fill={ink} />
-        <text x="210" y="435">
+        <text x={ox - 30} y="435">
           O
         </text>
-        <text x={(ox + ax) / 2} y="465" fill={green}>
+        <text
+          x={(ox + ax) / 2}
+          y={q.y === 0 ? 222 : 465}
+          style={{ fill: green }}
+        >
           a = {p.a}
         </text>
         <text x="35" y="505">
-          {u < 1
-            ? "正在平移 b：方向与长度保持不变"
-            : "首尾相接完成：金色箭头连接起点与终点"}
+          {q.y === 0
+            ? "共线向量分行对齐，金色表示合向量。"
+            : u < 1
+              ? "正在平移 b：方向与长度保持不变"
+              : "首尾相接完成：金色箭头连接起点与终点"}
         </text>
         <text x="35" y="546">
           Rₓ = {q.x.toFixed(2)}　Rᵧ = {q.y.toFixed(2)}　|R| ={" "}
@@ -118,7 +146,7 @@ export default function GeometricScene({ id, p, time, guides = true }) {
     );
   }
   const q = fenceState(p, time),
-    s = 30,
+    s = Math.min(30, 720 / p.perimeter),
     w = q.x * s,
     h = q.y * s,
     cx = 265,
@@ -165,7 +193,7 @@ export default function GeometricScene({ id, p, time, guides = true }) {
         width={w}
         height={h}
         fill={green}
-        fillOpacity=".10"
+        fillOpacity=".22"
       />
       <rect
         x={cx - w / 2}
@@ -174,7 +202,7 @@ export default function GeometricScene({ id, p, time, guides = true }) {
         height={h}
         fill={`url(#${uid}grass)`}
         stroke={gold}
-        strokeWidth="5"
+        strokeWidth="7"
       />
       {[
         [cx - w / 2, cy - h / 2],

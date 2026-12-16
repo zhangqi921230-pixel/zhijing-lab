@@ -16,7 +16,7 @@ export default function NetworkScene({ p, time, guides = true }) {
         height="34"
         fill="var(--ui-paper)"
         stroke={color}
-        strokeWidth="2"
+        strokeWidth="4"
       />
       <text x={x} y={y + 6} textAnchor="middle">
         {label} · {value} Ω
@@ -48,29 +48,29 @@ export default function NetworkScene({ p, time, guides = true }) {
         d={`M140 243V${top}H220 M260 ${top}H${parallel ? 320 : 750}${parallel ? "V340" : "V440"} M140 317V440H750${parallel ? "V190" : ""}`}
         fill="none"
         stroke={ink}
-        strokeWidth="2"
+        strokeWidth="4"
       />
       {parallel ? (
         <>
           <path
             d="M320 190H750M320 340H355M395 340H750"
             stroke={ink}
-            strokeWidth="2"
+            strokeWidth="4"
           />
           <path
             data-testid="branch-switch"
             d={`M355 340L395 ${q.branch2Connected ? 340 : 312}`}
             stroke={ink}
-            strokeWidth="3"
+            strokeWidth="6"
           />
-          <circle cx="355" cy="340" r="4" fill={ink} />
-          <circle cx="395" cy="340" r="4" fill={ink} />
+          <circle cx="355" cy="340" r="6" fill={ink} />
+          <circle cx="395" cy="340" r="6" fill={ink} />
           <text x="338" y="383">
             S₂ {q.branch2Connected ? "闭合" : "断开"}
           </text>
           {[320, 750].map((x) =>
             [190, 340].map((y) => (
-              <circle key={`${x}-${y}`} cx={x} cy={y} r="4" fill={ink} />
+              <circle key={`${x}-${y}`} cx={x} cy={y} r="6" fill={ink} />
             )),
           )}
           {resistor(530, 190, "R₁", p.r1, gold)}
@@ -88,7 +88,7 @@ export default function NetworkScene({ p, time, guides = true }) {
         r="37"
         fill="none"
         stroke={ink}
-        strokeWidth="2"
+        strokeWidth="4"
       />
       <text x="140" y="273" textAnchor="middle">
         ＋
@@ -102,10 +102,10 @@ export default function NetworkScene({ p, time, guides = true }) {
       <path
         d={`M220 ${top}L260 ${p.closed ? top : top - 27}`}
         stroke={ink}
-        strokeWidth="3"
+        strokeWidth="6"
       />
-      <circle cx="220" cy={top} r="4" fill={ink} />
-      <circle cx="260" cy={top} r="4" fill={ink} />
+      <circle cx="220" cy={top} r="6" fill={ink} />
+      <circle cx="260" cy={top} r="6" fill={ink} />
       <text x="204" y={top - 40}>
         {p.closed ? "闭合" : "断开"}
       </text>
@@ -117,29 +117,36 @@ export default function NetworkScene({ p, time, guides = true }) {
               visibility={j === 1 && !q.branch2Connected ? "hidden" : "visible"}
             >
               <path
-                d={`M${parallel ? 430 : 315} ${y - 5}l9 5-9 5Z`}
+                d={`M${parallel ? 430 : 315} ${y - 10}l18 10-18 10Z`}
                 fill={j ? green : gold}
               />
               {Array.from({ length: 4 }, (_, i) => {
                 const x =
                   (parallel ? 330 : 290) +
-                  ((time / 3 + i / 4) % 1) * (parallel ? 400 : 430);
+                  (((time / 3) *
+                    (parallel ? (j ? q.i2 : q.i1) / q.current : 1) +
+                    i / 4) %
+                    1) *
+                    (parallel ? 400 : 430);
                 const inResistor = parallel
                   ? x > 471 && x < 589
                   : (x > 346 && x < 464) || (x > 576 && x < 694);
                 return inResistor ? null : (
-                  <circle key={i} cx={x} cy={y} r="3" fill={j ? green : gold} />
+                  <circle key={i} cx={x} cy={y} r="6" fill={j ? green : gold} />
                 );
               })}
             </g>
           ))}
-          <path d="M460 435l-9 5 9 5Z" fill={gold} />
-          <circle
-            cx={740 - ((time / 3) % 1) * 570}
-            cy="440"
-            r="3"
-            fill={gold}
-          />
+          <path d="M460 430l-18 10 18 10Z" fill={gold} />
+          {[0, 1, 2, 3].map((i) => (
+            <circle
+              key={i}
+              cx={740 - ((time / 3 + i / 4) % 1) * 570}
+              cy="440"
+              r="6"
+              fill={gold}
+            />
+          ))}
         </>
       )}
       {guides && (
@@ -174,7 +181,7 @@ export default function NetworkScene({ p, time, guides = true }) {
           : "总开关断开 · 两只电阻均无电流，负载电压为零"}
       </text>
       <text x="32" y="580" fontSize="16">
-        亮点仅示意约定电流方向；数值来自理想直流电路模型。
+        亮点示意约定电流方向。并联时，同样时间里通过的点数反映分流比例。
       </text>
     </svg>
   );

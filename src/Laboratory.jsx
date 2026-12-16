@@ -1,3 +1,6 @@
+import { Phenomenon } from "./Phenomenon.jsx";
+import { Compare } from "./ObservationDesk.jsx";
+import { spatialNotes } from "./spatialLessons.mjs";
 import StudyStops from "./StudyStops.jsx";
 import { gradeFor, compareLevels } from "./curriculumLevels.mjs";
 import CellEnergyCompare from "./CellEnergyCompare.jsx";
@@ -1378,6 +1381,39 @@ export default function Laboratory({ lesson: metadata, open, goHome }) {
                   onChange={change}
                 />
               )}
+              {use3d && (
+                <Phenomenon
+                  screenControl={
+                    lesson.id === "lens"
+                      ? lesson.params.find((x) => x.key === "screen")
+                      : undefined
+                  }
+                  id={lesson.id}
+                  p={renderP}
+                  t={t}
+                  view={view}
+                  setView={setView}
+                  seek={(n) => {
+                    setPlaying(false);
+                    setT(n);
+                  }}
+                />
+              )}
+              {use3d && spatialNotes[lesson.id] && (
+                <p className="bench-note">{spatialNotes[lesson.id]}</p>
+              )}
+              <Compare
+                key={lesson.id}
+                result={renderValues.map((v) => [
+                  v.label,
+                  typeof v.value === "number"
+                    ? format(v.value, v.digits) + (v.unit ?? "")
+                    : v.value,
+                ])}
+                lesson={lesson}
+                p={renderP}
+                change={change}
+              />
               <AdvancedOverlay
                 microChapter={microChapter}
                 view={view}

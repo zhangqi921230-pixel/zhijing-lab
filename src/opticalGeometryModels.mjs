@@ -4,6 +4,21 @@ export function pinholeState(p) {
     imageHeight: (p.height * p.screen) / p.object,
   };
 }
+export function pinholeLayout(p) {
+  const { imageHeight } = pinholeState(p);
+  const scale = Math.min(
+    5.86 / (p.object + p.screen),
+    1.77 / Math.max(imageHeight, p.height),
+  );
+  const screen = ((p.object + p.screen) * scale) / 2;
+  return {
+    screen,
+    axis: 0.91,
+    hole: p.object * scale - screen,
+    height: p.height * scale,
+    image: imageHeight * scale,
+  };
+}
 export function circleAngleState(p, time = 0) {
   const rad = Math.PI / 180;
   const point = (a) => [Math.cos(a * rad), -Math.sin(a * rad)];

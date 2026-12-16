@@ -13,6 +13,7 @@ export function seismicLabel(parent, text, position) {
   label.name = `seismic-label-${text}`;
   label.position.set(...position);
   label.userData.pixelScale = 1;
+  label.renderOrder = 6;
   let ctx, texture;
   if (typeof document !== "undefined") {
     const canvas = document.createElement("canvas");
@@ -46,6 +47,12 @@ export function seismicLabel(parent, text, position) {
     renderer.getSize(viewport);
     const unit =
       2 / (Math.max(1, viewport.y) * camera.projectionMatrix.elements[5]);
+    if (label.name === "seismic-label-震源") {
+      label.position.z = viewport.x < 460 ? 0.32 : 0.09;
+      label.position.x = viewport.x < 460 ? 0.78 : 0.6;
+      label.position.y = -0.24;
+    }
+
     const scale = label.userData.pixelScale * (viewport.x < 460 ? 0.78 : 1);
     const height = 24 * scale;
     label.scale.set((text.length * 15 + 16) * unit * scale, height * unit, 1);

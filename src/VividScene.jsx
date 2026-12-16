@@ -1,5 +1,5 @@
 import PolygonAngleGuide from "./PolygonAngleGuide.jsx";
-import React from "react";
+import React, { useId } from "react";
 import { polygonTurn, thermalLengths } from "./vividLessons.mjs";
 import "./ObservableScene.css";
 const ink = "var(--ui-ink)",
@@ -14,6 +14,7 @@ export default function VividScene({
   guides = true,
   trace = true,
 }) {
+  const uid = useId().replace(/:/g, "");
   if (id === "polygon-turn") {
     const q = polygonTurn(p, time),
       n = p.sides,
@@ -95,7 +96,7 @@ export default function VividScene({
               strokeWidth="2"
               strokeDasharray="7 6"
             />
-            <path d={`M${b} L${next}`} stroke={gold} strokeWidth="4" />
+            <path d={`M${b} L${next}`} stroke={gold} strokeWidth="6" />
             <text
               x="310"
               y="310"
@@ -127,7 +128,7 @@ export default function VividScene({
           r="90"
           fill="none"
           stroke={line}
-          strokeWidth="18"
+          strokeWidth="21"
         />
         <circle
           cx="700"
@@ -188,6 +189,20 @@ export default function VividScene({
       role="img"
       aria-label="三种金属热膨胀及接缝对照"
     >
+      <defs>
+        {[
+          ["#809ba9", "#f5fcff", "#536f81"],
+          ["#985132", "#ffd299", "#863e23"],
+          ["#3a4954", "#b7c4ce", "#3b454b"],
+        ].map(([a, b, c], i) => (
+          <linearGradient key={i} id={uid + i} x2="0" y2="1">
+            <stop stopColor={a} />
+            <stop offset=".26" stopColor={b} />
+            <stop offset=".74" stopColor={c} />
+            <stop offset="1" stopColor={a} />
+          </linearGradient>
+        ))}
+      </defs>
       <text x="35" y="44" className="observable-title">
         同温差、同杆长，材料决定伸长
       </text>
@@ -198,7 +213,7 @@ export default function VividScene({
         杆端位移 ×200
       </text>
       <text x="600" y="122">
-        接缝局部 · 10 px/mm
+        接缝局部 · 放大示意
       </text>
       {rows.map((m, i) => {
         const y = 182 + i * 128,
@@ -216,8 +231,7 @@ export default function VividScene({
               width={end - 95}
               height="32"
               rx="3"
-              fill={[gold, primary, muted][i]}
-              fillOpacity=".7"
+              fill={"url(#" + uid + i + ")"}
               stroke={ink}
             />
             <path
@@ -242,12 +256,28 @@ export default function VividScene({
             <rect
               x="600"
               y={y - 18}
-              width={190 - gap}
+              width={Math.max(0, 190 - gap)}
               height="36"
-              fill={primary}
-              fillOpacity=".35"
-              stroke={primary}
+              fill={"url(#" + uid + i + ")"}
+              stroke={m.remaining <= 0 ? "#c84630" : ink}
             />
+            {gap > 0 && (
+              <rect
+                x={790 - gap}
+                y={y - 18}
+                width={gap}
+                height="36"
+                fill="#d4ad4f"
+                fillOpacity=".34"
+              />
+            )}
+            {m.remaining <= 0 && (
+              <path
+                d={"M790 " + (y - 24) + "v48"}
+                stroke="#d64929"
+                strokeWidth="6"
+              />
+            )}
             <rect x="790" y={y - 28} width="34" height="56" fill={muted} />
             <line
               x1={790 - p.gap * 10}
@@ -255,6 +285,7 @@ export default function VividScene({
               y1={y - 30}
               y2={y + 25}
               stroke={gold}
+              strokeWidth="3"
               strokeDasharray="4 4"
             />
             <text x="596" y={y + 54}>

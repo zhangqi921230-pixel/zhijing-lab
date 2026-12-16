@@ -1,3 +1,4 @@
+import Seedling from "./Seedling.jsx";
 import NatureExtensionScene from "./NatureExtensionScene.jsx";
 import { isExtension } from "./natureExtension.mjs";
 import React, { useId } from "react";
@@ -20,19 +21,42 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
   const arrow = (x, y, ex, ey, color = green) => {
     const a = Math.atan2(ey - y, ex - x);
     return (
-      <g stroke={color} strokeWidth="3" fill={color}>
+      <g
+        stroke={color}
+        strokeLinecap="round"
+        strokeWidth={id === "sea-breeze" ? 6 : 4}
+        fill={color}
+      >
         <path fill="none" d={`M${x} ${y}L${ex} ${ey}`} />
         <path
-          d={`M${ex} ${ey}l${-10 * Math.cos(a - 0.5)} ${-10 * Math.sin(a - 0.5)}M${ex} ${ey}l${-10 * Math.cos(a + 0.5)} ${-10 * Math.sin(a + 0.5)}`}
+          d={`M${ex} ${ey}l${-16 * Math.cos(a - 0.5)} ${-16 * Math.sin(a - 0.5)}M${ex} ${ey}l${-16 * Math.cos(a + 0.5)} ${-16 * Math.sin(a + 0.5)}`}
         />
       </g>
     );
   };
   const txt = (x, y, s, size = 18) => (
-    <text x={x} y={y} fontSize={size} fill={ink}>
+    <text
+      x={x}
+      y={y}
+      fontSize={
+        ["sea-breeze", "river-deposition"].includes(id)
+          ? Math.max(22, size)
+          : size
+      }
+      fill={ink}
+    >
       {s}
     </text>
   );
+  const bedY = (u) => 360 - (55 + 13 * p.slope) * (1 - u) ** 1.64;
+  const riverPath =
+    id === "river-deposition"
+      ? Array.from(
+          { length: 81 },
+          (_, i) =>
+            (i ? "L" : "M") + (40 + (820 * i) / 80) + " " + bedY(i / 80),
+        ).join("")
+      : "";
   const title = {
     combustion: "三个条件，决定火焰能否维持",
     filtration: "留下泥沙，盐仍随水通过",
@@ -62,6 +86,26 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
           <stop stopColor="#94ac65" />
           <stop offset="1" stopColor="#516b4c" />
         </linearGradient>
+        <radialGradient id={uid + "lung"} cx=".32" cy=".3" r=".76">
+          <stop stopColor="#fdd2bf" />
+          <stop offset=".62" stopColor="#df8e87" />
+          <stop offset="1" stopColor="#a94452" />
+        </radialGradient>
+        <radialGradient id={uid + "seed"} cx=".34" cy=".25" r=".8">
+          <stop stopColor="#ffe2ab" />
+          <stop offset=".6" stopColor="#c68d49" />
+          <stop offset="1" stopColor="#804026" />
+        </radialGradient>
+        <linearGradient id={uid + "sprout"} x2=".4" y2="1">
+          <stop stopColor="#b6d365" />
+          <stop offset="1" stopColor="#317042" />
+        </linearGradient>
+        <linearGradient id={uid + "wax"}>
+          <stop stopColor="#b79b77" />
+          <stop offset=".25" stopColor="#ffefd1" />
+          <stop offset=".72" stopColor="#e5d6ba" />
+          <stop offset="1" stopColor="#ac855d" />
+        </linearGradient>
       </defs>
       <text x="32" y="38" fill={ink} fontSize="24" fontWeight="600">
         {title}
@@ -86,7 +130,7 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
                 width="66"
                 height="117"
                 rx="7"
-                fill="#dfcbaa"
+                fill={`url(#${uid}wax)`}
               />
               <ellipse cx="310" cy="307" rx="33" ry="10" fill="#f1e7ce" />
               <path d="M310 306V280" stroke="#393d3b" strokeWidth="5" />
@@ -108,6 +152,10 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
               <path
                 d="M0 0C-65-30-34-83 0-150C-8-85 61-52 26-13Q12 4 0 0"
                 fill={`url(#${uid}flame)`}
+              />
+              <path
+                d="M-26 -17Q-36 -51 0 -103Q-4 -70 25 -28Q17 -7 0 -4Z"
+                fill="#ffad31"
               />
               <path d="M0-4Q-23-20 1-67Q35-22 0-4" fill="#fff0b4" />
             </g>
@@ -166,14 +214,14 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
           />
           <path
             d={`M125 ${295 - 110 * (1 - q.passed)}H275V292Q200 310 125 292Z`}
-            fill="#89ac9c"
-            opacity=".5"
+            opacity={q.passed === 1 ? 0 : 0.52}
+            fill={p.sand ? "#89ac9c" : "#72b9ce"}
           />
           {Array.from({ length: p.salt }, (_, i) => (
             <circle
               key={`salt-${i}`}
               cx={143 + ((i * 27) % 120)}
-              cy={280 - ((i * 17) % 75)}
+              cy={292 - (10 + ((i * 17) % 85)) * (1 - q.passed)}
               r="3"
               fill={gold}
               opacity={1 - q.passed}
@@ -183,7 +231,7 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
             <circle
               key={i}
               cx={137 + ((i * 31) % 120)}
-              cy={270 - ((i * 13) % 65)}
+              cy={292 - (10 + ((i * 13) % 85)) * (1 - q.passed)}
               r="4"
               fill="#9c764e"
               opacity={1 - q.passed}
@@ -204,8 +252,8 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
           {Array.from({ length: p.sand }, (_, i) => (
             <circle
               key={i}
-              cx={440 + ((i * 13) % 60)}
-              cy={248 - (i % 4) * 7}
+              cx={454 + ((i * 13) % 32)}
+              cy={249 - Math.floor(i / 5) * 8}
               r="4"
               fill="#97744a"
               opacity={q.passed}
@@ -220,7 +268,7 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
           <path
             d={`M390 ${478 - 85 * q.passed}H550V475Q470 493 390 475Z`}
             fill="#72b9ce"
-            opacity=".45"
+            opacity={q.passed > 0 ? 0.45 : 0}
           />
           {q.passed > 0 &&
             q.passed < 1 &&
@@ -247,6 +295,13 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
           {guides && (
             <>
               {arrow(285, 205, 375, 175)}
+              {txt(
+                115,
+                346,
+                "待过滤 " + Math.round(100 * (1 - q.passed)) + "%",
+              )}
+              {txt(115, 386, "泥沙 " + q.sandIn.toFixed(1) + " 份")}
+              {txt(115, 419, "盐 " + q.saltIn.toFixed(1) + " 份")}
               {txt(110, 123, "混合液")}
               {txt(610, 193, "滤纸截留泥沙")}
               {txt(610, 230, `滤渣：${q.sandHeld.toFixed(1)} 份`)}
@@ -279,55 +334,137 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
             transform={`translate(355 290) scale(${0.84 + (0.16 * q.cycle * p.depth) / 100}) translate(-355 -290)`}
           >
             <path
-              d="M337 180Q250 140 234 240Q209 320 245 378Q282 416 337 367Z"
-              fill="#d5948f"
+              d="M331 183C310 144 253 177 232 245Q210 320 237 380Q255 404 334 366Q348 267 331 183Z"
+              fill={`url(#${uid}lung)`}
               opacity=".8"
               stroke="#b46d70"
               strokeWidth="2"
             />
             <path
-              d="M373 180Q460 140 476 240Q501 320 465 378Q428 416 373 367Z"
-              fill="#d5948f"
+              d="M378 183C405 146 457 187 476 251Q502 322 473 381Q450 403 389 370Q430 333 379 295Q364 225 378 183Z"
+              fill={`url(#${uid}lung)`}
               opacity=".8"
               stroke="#b46d70"
               strokeWidth="2"
             />
-            {[0, 1, 2].map((i) => (
-              <g key={i} stroke="#f0cac1" strokeWidth={6 - i} fill="none">
+            {[-1, 1].map((sign) => (
+              <g
+                key={sign}
+                transform={"translate(355 216) scale(" + sign + " 1)"}
+                fill="none"
+                strokeLinecap="round"
+              >
                 <path
-                  d={`M355 215L${300 - i * 15} ${265 + i * 38}l-28 28M355 215L${410 + i * 15} ${265 + i * 38}l28 28`}
+                  d="M0 0Q28 26 56 42T86 144M51 40Q67 4 73 -11"
+                  stroke="#9c5553"
+                  strokeWidth="13"
+                  opacity=".45"
+                />
+                <path
+                  d="M0 0Q28 26 56 42T86 144M51 40Q67 4 73 -11"
+                  stroke="#ffdac2"
+                  strokeWidth="9"
+                />
+                <path
+                  d="M66 9L52 -15M58 25L93 6M57 42L108 34M76 73L113 71M80 98L112 115M83 108L68 141"
+                  stroke="#fbe5ca"
+                  strokeWidth="5"
+                />
+                <path
+                  d="M54 -12L42 -10M58 -6L64 -24M76 15L99 20M89 36L96 23M96 35L102 49M95 73L111 58M93 73L107 85M99 109L114 104M105 112L104 131M84 125L95 149M74 127L63 123"
+                  stroke="#fff0d8"
+                  strokeWidth="2.6"
                 />
               </g>
             ))}
           </g>
           <path
-            d="M355 95V220M355 210L300 270M355 210L410 270"
-            stroke="#71999e"
-            strokeWidth="17"
-            fill="none"
+            d={
+              "M355 95V" +
+              (290 - 74 * (0.84 + (0.16 * q.cycle * p.depth) / 100))
+            }
+            stroke="#4a777b"
+            strokeWidth="23"
+            strokeLinecap="round"
+          />
+          <path
+            d={
+              "M355 95V" +
+              (290 - 74 * (0.84 + (0.16 * q.cycle * p.depth) / 100))
+            }
+            stroke="#aececa"
+            strokeWidth="15"
           />
           {[110, 125, 140, 155, 170, 185].map((y) => (
             <path key={y} d={`M346 ${y}h18`} stroke="#b6caca" strokeWidth="3" />
           ))}
           <path
-            d={`M210 420Q355 ${345 + (100 * q.cycle * p.depth) / 100} 500 420`}
+            d={`M210 420Q355 ${345 + (68 * q.cycle * p.depth) / 100} 500 420`}
             stroke="#c09562"
             strokeWidth="11"
             fill="none"
           />
-          {q.inhale
-            ? arrow(355, 112, 355, 190, gold)
-            : arrow(355, 190, 355, 112, gold)}
-          {txt(580, 180, q.inhale ? "吸气" : "呼气", 32)}
-          {txt(580, 225, q.inhale ? "膈肌收缩 · 下降" : "膈肌舒张 · 上升")}
+          {q.cycle > 0.001 &&
+            q.cycle < 0.999 &&
+            (q.inhale
+              ? arrow(355, 112, 355, 190, gold)
+              : arrow(355, 190, 355, 112, gold))}
+          {guides && (
+            <path
+              d="M210 420Q355 345 500 420"
+              stroke="#8e6d4a"
+              strokeWidth="3"
+              strokeDasharray="8 6"
+              fill="none"
+            />
+          )}
+          {[0, 1, 2].map((i) => (
+            <circle
+              key={i}
+              cx="355"
+              cy={107 + ((q.cycle * 90 + i * 30) % 90)}
+              r="5"
+              fill="#fffbce"
+              stroke="#77451f"
+            />
+          ))}
+          {txt(
+            580,
+            180,
+            q.cycle === 1
+              ? "吸气末"
+              : q.cycle === 0
+                ? "呼气末"
+                : q.inhale
+                  ? "吸气"
+                  : "呼气",
+            32,
+          )}
+          {txt(
+            580,
+            225,
+            q.cycle === 1
+              ? "膈肌处于最低位"
+              : q.cycle === 0
+                ? "膈肌处于最高位"
+                : q.inhale
+                  ? "膈肌收缩 · 下降"
+                  : "膈肌舒张 · 上升",
+          )}
           {txt(
             580,
             265,
-            q.inhale ? "胸廓扩大 · 空气进入" : "胸廓回缩 · 空气排出",
+            q.cycle === 1
+              ? "容积最大 · 气流换向"
+              : q.cycle === 0
+                ? "容积最小 · 即将吸气"
+                : q.inhale
+                  ? "胸廓扩大 · 空气进入"
+                  : "胸廓回缩 · 空气排出",
           )}
           {guides && (
             <>
-              {txt(580, 365, "气流只经气管进出肺")}
+              {txt(580, 365, "气流经过气管和支气管")}
               {txt(580, 400, "肺随胸廓被动扩张与回缩", 16)}
             </>
           )}
@@ -336,66 +473,10 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
       {id === "germination" &&
         [q.growth, q.experiment].map((growth, i) => {
           const x = 235 + i * 420;
+          const shoot = Math.max(0, (growth - 0.25) / 0.75);
           return (
             <g key={i}>
-              <ellipse
-                cx={x}
-                cy="409"
-                rx="160"
-                ry="55"
-                fill={`url(#${uid}glass)`}
-                stroke="#83a6a3"
-                strokeWidth="2"
-              />
-              <ellipse
-                cx={x}
-                cy="398"
-                rx="148"
-                ry="44"
-                fill="#c9bca0"
-                opacity=".45"
-              />
-              <path
-                d={`M${x} 395q${30 * growth} ${35 * growth} ${-35 * growth} ${68 * growth}`}
-                fill="none"
-                stroke="#ede0ba"
-                strokeWidth="7"
-              />
-              {[0.3, 0.6, 0.9].map((v) => (
-                <path
-                  key={v}
-                  d={`M${x - 25 * growth * v} ${400 + 60 * growth * v}l${-18 * growth} ${8 * growth}`}
-                  stroke="#d2bf9c"
-                  strokeWidth="2"
-                />
-              ))}
-              <path
-                d={`M${x} 390Q${x - 30 * growth} ${360 - 80 * growth} ${x} ${370 - 160 * growth}`}
-                fill="none"
-                stroke="#52895b"
-                strokeWidth="8"
-              />
-              {growth > 0.15 && (
-                <g
-                  transform={`translate(${x} ${370 - 140 * growth}) scale(${growth})`}
-                >
-                  <path
-                    d="M0 0Q-80-85-95-30Q-50 12 0 0M0 0Q80-85 95-30Q50 12 0 0"
-                    fill="#77a66a"
-                  />
-                  <path d="M-85-30L0 0L85-30" fill="none" stroke="#dae4ae" />
-                </g>
-              )}
-              <ellipse
-                cx={x}
-                cy="390"
-                rx="28"
-                ry="18"
-                transform={`rotate(-20 ${x} 390)`}
-                fill="#b78c57"
-                stroke="#8c6945"
-                strokeWidth="2"
-              />
+              <Seedling {...{ x, growth }} wet={!i || p.water === 1} />
               {txt(x - 100, 125, i ? "实验组" : "对照组", 25)}
               {txt(
                 x - 145,
@@ -407,8 +488,12 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
               )}
               {txt(
                 x - 95,
-                490,
-                growth > 0 ? "幼根先出，幼芽生长" : "尚未出现萌发现象",
+                505,
+                shoot > 0.1
+                  ? "幼根先出，幼芽生长"
+                  : growth > 0
+                    ? "胚根先突破种皮"
+                    : "尚未出现萌发现象",
                 17,
               )}
             </g>
@@ -416,6 +501,26 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
         })}
       {id === "sea-breeze" && (
         <>
+          <rect
+            x="30"
+            y="76"
+            width="838"
+            height="304"
+            fill={q.day ? "#94cce5" : "#34507d"}
+            opacity=".17"
+          />
+          {p.contrast > 0 &&
+            [220, 670].map((x, i) => (
+              <ellipse
+                key={x}
+                cx={x}
+                cy="351"
+                rx="165"
+                ry="25"
+                fill={Boolean(i) === q.day ? "#ec9646" : "#529bd9"}
+                opacity={0.024 * p.contrast}
+              />
+            ))}
           <path d="M30 375H450V478H30Z" fill="#619dad" opacity=".45" />
           {[0, 1, 2, 3].map((i) => (
             <path
@@ -445,8 +550,18 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
             r="29"
             fill={q.day ? "#e8bc65" : "#bac9d4"}
           />
-          {txt(105, 462, "海洋", 22)}
-          {txt(710, 462, "陆地", 22)}
+          {txt(
+            100,
+            525,
+            p.contrast ? "海洋 · " + (q.day ? "较凉" : "较暖") : "海洋",
+            20,
+          )}
+          {txt(
+            635,
+            525,
+            p.contrast ? "陆地 · " + (q.day ? "较暖" : "较凉") : "陆地",
+            20,
+          )}
           <path
             d="M220 330L670 330L670 190L220 190Z"
             stroke={line}
@@ -489,7 +604,17 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
                       : a < 1040
                         ? 190
                         : 190 + (a - 1040);
-                return <circle key={i} cx={x} cy={y} r="5" fill={gold} />;
+                return (
+                  <circle
+                    key={i}
+                    cx={x}
+                    cy={y}
+                    r="7"
+                    fill={gold}
+                    stroke="white"
+                    strokeWidth="2"
+                  />
+                );
               })}
             </>
           )}
@@ -508,7 +633,11 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
               {txt(
                 265,
                 150,
-                q.day ? "高空回流：陆 → 海" : "高空回流：海 → 陆",
+                p.contrast === 0
+                  ? "无热力环流"
+                  : q.day
+                    ? "高空回流：陆 → 海"
+                    : "高空回流：海 → 陆",
                 18,
               )}
             </>
@@ -517,62 +646,107 @@ function OriginalNatureScene({ id, p, time, guides = true }) {
       )}
       {id === "river-deposition" && (
         <>
-          <path
-            d="M40 220L180 155L320 210L450 285L640 330L860 340V470H40Z"
-            fill={`url(#${uid}land)`}
-          />
-          <path
-            d="M55 235Q190 200 325 270T600 350T855 370"
-            stroke="#619fb6"
-            strokeWidth="58"
-            fill="none"
-          />
-          <path
-            d="M55 235Q190 200 325 270T600 350T855 370"
-            stroke="#b5d8d7"
-            strokeWidth="2"
-            strokeDasharray="15 10"
-            strokeDashoffset={-time * p.flow}
-            fill="none"
-          />
-          {[0, 1, 2].map((i) => (
+          <path d={riverPath + "V470H40Z"} fill={`url(#${uid}land)`} />
+          {[37, 52, 76, 90].map((y, i) => (
             <path
               key={i}
-              d={`M40 ${425 + i * 14}H860`}
-              stroke="#b1a17e"
-              strokeWidth="5"
-              opacity=".35"
+              d={riverPath}
+              fill="none"
+              transform={"translate(0 " + y + ")"}
+              stroke={i % 2 ? "#d5bf8a" : "#735039"}
+              opacity=".45"
+              strokeWidth={i % 2 ? 10 : 19}
             />
           ))}
-          {Array.from({ length: 16 }, (_, i) => {
-            const u = q.transport
-              ? (q.phase + i / 16) % 1
-              : Math.min(0.62, time / 6 + i / 40);
-            const x = 80 + 750 * u;
+          <path
+            d={riverPath}
+            fill="none"
+            stroke="#397995"
+            strokeWidth={26 + p.flow * 0.37}
+          />
+          {[-1, 0, 1].map((i) => (
+            <path
+              key={i}
+              d={riverPath}
+              transform={"translate(0 " + i * 9 + ")"}
+              fill="none"
+              stroke="#c2ebeb"
+              strokeDasharray="27 18 9 5"
+              strokeDashoffset={-time * p.flow + i * 6}
+              opacity=".62"
+              strokeWidth="2"
+            />
+          ))}
+          {Array.from({ length: 16 }, (_, index) => {
+            const i = 15 - index;
+            const u =
+              i === 0
+                ? Math.min(q.transport ? 1 : 0.36, time / 6)
+                : q.transport
+                  ? (time / 6 + i / 16) % 1
+                  : Math.min(0.36 + 0.015 * i, time / 6 + i / 57);
             const y =
-              225 +
-              145 * Math.sin((u * Math.PI) / 2) +
-              (q.transport ? 0 : 15 * Math.min(1, time / 3));
+              bedY(u) +
+              (q.transport
+                ? Math.sin(9 * i) * 6
+                : Math.min(1, time / 1.72) *
+                  (9 + p.flow * 0.185 - (i % 2) * 5));
             return (
-              <circle
-                key={i}
-                cx={x}
-                cy={y}
-                r={2 + p.grain}
-                fill="#cfb382"
-                stroke="#8a7452"
-                strokeWidth="1"
-              />
+              <g key={i}>
+                {i === 0 && (
+                  <>
+                    <circle
+                      cx={40 + 820 * u}
+                      cy={y}
+                      r={14 + p.grain}
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="6"
+                    />
+                    <circle
+                      cx={40 + 820 * u}
+                      cy={y}
+                      r={14 + p.grain}
+                      fill="none"
+                      stroke="#422a1b"
+                      strokeWidth="3"
+                    />
+                    <path
+                      d={`M${40 + 820 * u} ${y + 14 + p.grain}V428H${Math.max(125, Math.min(775, 40 + 820 * u))}`}
+                      stroke="#412613"
+                      strokeWidth="3"
+                      fill="none"
+                    />
+                    <text
+                      x={Math.max(125, Math.min(775, 40 + 820 * u))}
+                      y="458"
+                      textAnchor="middle"
+                      style={{ fill: "#18352f", fontSize: 25, fontWeight: 700 }}
+                      stroke="#fffdf1"
+                      strokeWidth="8"
+                      paintOrder="stroke"
+                    >
+                      {time === 0
+                        ? "追踪橙色颗粒"
+                        : !q.transport && u >= 0.36
+                          ? "停积"
+                          : "随水搬运"}
+                    </text>
+                  </>
+                )}
+                <circle
+                  cx={40 + 820 * u}
+                  cy={y}
+                  r={(i ? 2 : 6) + p.grain}
+                  fill={i ? "#e3c38f" : "#ff7532"}
+                  stroke="#714e33"
+                  strokeWidth="1.4"
+                />
+              </g>
             );
           })}
-          {[110, 230, 350, 705, 795].map((x) => (
-            <g key={x}>
-              <path d={`M${x} 205v-40`} stroke="#6f674c" strokeWidth="4" />
-              <path d={`M${x - 15} 183l15-45 15 45Z`} fill="#6d8758" />
-            </g>
-          ))}
-          {txt(70, 125, "上游 · 较陡", 22)}
-          {txt(620, 280, "下游 · 较缓", 22)}
+          {txt(70, 137, "上游 · 较陡", 22)}
+          {txt(620, 253, "下游 · 较缓", 22)}
           {guides && (
             <>
               {txt(

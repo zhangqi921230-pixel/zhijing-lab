@@ -115,7 +115,7 @@ export default function ConstructionScene({ id, p, time, guides = true }) {
             <path
               d={`M${px([-4.6 * Math.cos((p.axis * Math.PI) / 180), -4.6 * Math.sin((p.axis * Math.PI) / 180)]).join(" ")}L${px([4.6 * Math.cos((p.axis * Math.PI) / 180), 4.6 * Math.sin((p.axis * Math.PI) / 180)]).join(" ")}`}
               stroke={accent}
-              strokeWidth="2"
+              strokeWidth="4"
               strokeDasharray="8 5"
             />
           )}
@@ -124,14 +124,14 @@ export default function ConstructionScene({ id, p, time, guides = true }) {
             fill="var(--ui-selected)"
             stroke={line}
             strokeDasharray="6 4"
-            strokeWidth="2"
+            strokeWidth="3"
           />
           <polygon
             points={pts(
               trianglePoints.map((v) => transformedPoint(v, p, time)),
             )}
             fill={accent}
-            fillOpacity=".2"
+            fillOpacity=".34"
             stroke={accent}
             strokeWidth="3"
           />
@@ -146,6 +146,7 @@ export default function ConstructionScene({ id, p, time, guides = true }) {
                       d={`M${a.join(" ")}L${b.join(" ")}`}
                       stroke={line}
                       strokeDasharray="4 5"
+                      strokeWidth="2.5"
                     />
                   ) : (
                     <circle
@@ -155,13 +156,14 @@ export default function ConstructionScene({ id, p, time, guides = true }) {
                       stroke={line}
                       fill="none"
                       strokeDasharray="4 7"
+                      strokeWidth="2"
                     />
                   ))}
                 <circle cx={a[0]} cy={a[1]} r="5" fill={line} />
                 <text x={a[0] + 10} y={a[1] + 22}>
                   {["A", "B", "C"][i]}
                 </text>
-                <circle cx={b[0]} cy={b[1]} r="5" fill={accent} />
+                <circle cx={b[0]} cy={b[1]} r="7" fill={accent} />
                 <text x={b[0] + 10} y={b[1] + (i === 1 ? 34 : -12)}>
                   {["A′", "B′", "C′"][i]}
                 </text>
@@ -190,8 +192,8 @@ export default function ConstructionScene({ id, p, time, guides = true }) {
                 ? `M345 65V${cy}A55 55 0 0 0 455 ${cy}V130A55 55 0 0 1 565 130V${end}`
                 : `M455 ${cy}V130A55 55 0 0 1 565 130V${end}`
             }
-            stroke="#bd873a"
-            strokeWidth="5"
+            stroke="#ac7021"
+            strokeWidth="7"
             fill="none"
           />
           <path
@@ -216,7 +218,7 @@ export default function ConstructionScene({ id, p, time, guides = true }) {
           >
             {p.mass} kg
           </text>
-          <circle cx="565" cy={end} r="7" fill={accent} />
+          <circle cx="565" cy={end} r="10" fill={accent} />
           {guides && (
             <>
               {arrow(610, end - 45, 60, accent, "F")}

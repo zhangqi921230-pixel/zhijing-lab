@@ -369,36 +369,6 @@
   font-size: 13px;
   margin-bottom: 10px;
 }
-.moon-views {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  background: #0e1c28;
-  color: #e5e8e4;
-  align-items: center;
-  padding: 16px 10px;
-}
-.moon-views svg {
-  width: 100%;
-  display: block;
-}
-.moon-views text {
-  fill: #e5e8e4;
-  font:
-    15px "Microsoft YaHei",
-    sans-serif;
-}
-.moon-views .svg-value {
-  font-size: 21px;
-}
-.moon-observer {
-  border-left: 1px solid #66879b40;
-}
-.moon-observer p {
-  color: #b9c9d0;
-  font-size: 13px;
-  padding: 0 24px;
-  line-height: 1.7;
-}
 .phase-presets {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -467,13 +437,6 @@
   .exploration-notes {
     margin: 0 12px 24px;
     padding: 24px;
-  }
-  .moon-views {
-    grid-template-columns: 1fr;
-  }
-  .moon-observer {
-    border-left: 0;
-    border-top: 1px solid #66879b40;
   }
   .exploration-readings {
     padding: 16px 4px;

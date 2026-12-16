@@ -1,6 +1,7 @@
+import LunarDisc from "./LunarDisc.jsx";
 import React from "react";
 import Button from "./LabButton.jsx";
-import { moonState, moonLitPath } from "./explorationModels.mjs";
+import { moonState } from "./explorationModels.mjs";
 import "./MoonPhasePair.css";
 export function moonPhasePair(angle) {
   const current = moonState(angle),
@@ -23,16 +24,7 @@ export default function MoonPhasePair({ angle, onChange }) {
             <h4>
               {q.name} · {q.angle.toFixed(1)}°
             </h4>
-            <svg
-              viewBox="0 0 180 180"
-              role="img"
-              aria-label={`${i === 0 ? "当前" : "对照"}${q.name}，可见亮面${(q.fraction * 100).toFixed(1)}%`}
-            >
-              <g transform="translate(90 90)">
-                <circle r="72" fill="#17232d" stroke="#71848c" />
-                <path d={moonLitPath(q.angle, 71)} fill="#e7deca" />
-              </g>
-            </svg>
+            <LunarDisc angle={q.angle} size={256} />
             <strong>亮面 {(q.fraction * 100).toFixed(1)}%</strong>
             <p>
               各自再前进15° →<br />

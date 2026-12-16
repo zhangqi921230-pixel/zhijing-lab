@@ -221,21 +221,28 @@ export function buildWaterBench(root, p) {
       a,
       length,
       color,
-      0.13,
-      0.085,
+      Math.min(0.21, length * 0.4),
+      0.18,
     );
+    const shaftLength = object.line.scale.y;
+    const stem = new T.Mesh(
+      new T.CylinderGeometry(0.02, 0.02, shaftLength, 10),
+      new T.MeshBasicMaterial({ color }),
+    );
+    stem.position.y = shaftLength / 2;
+    object.add(stem);
     pathways.add(object);
     (arrows[key] ??= []).push(object);
   };
   for (const x of [-1.9, 0, 1.9]) {
     const y = watershedHeight(x, -0.6);
-    arrow("rain", [x, 2.65, -0.6], [x, y + 0.06, -0.6], "#83cbe1");
+    arrow("rain", [x, 2.65, -0.6], [x, y + 0.06, -0.6], "#197cbb");
   }
   for (const x of [-1.35, 1.35]) {
     const y = watershedHeight(x, 1.15);
     arrow("infil", [x, y + 0.08, 1.15], [x, -0.5, 1.15], "#d9b95e");
     const y2 = watershedHeight(x, -1.5);
-    arrow("evap", [x, y2 + 0.15, -1.5], [x, 2.55, -1.5], "#e3d6b0");
+    arrow("evap", [x, y2 + 0.15, -1.5], [x, 2.55, -1.5], "#cd7324");
   }
   for (const z of [-1.4, -0.35, 0.7])
     arrow(
@@ -279,7 +286,7 @@ export function buildWaterBench(root, p) {
         a.line.material.transparent = true;
         a.line.material.opacity = 0.3 + 0.7 * Math.min(1, amounts[key] / 100);
         a.cone.scale.x = a.cone.scale.z =
-          0.035 + 0.09 * Math.min(1, amounts[key] / 100);
+          0.105 + 0.15 * Math.min(1, amounts[key] / 100);
       }
     root.userData.amounts = amounts;
   };

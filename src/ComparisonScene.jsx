@@ -23,10 +23,26 @@ export default function ComparisonScene({ id, p, time, guides = true }) {
                 : `M${x} 400h${w}v${-h}h${-w}Z`
             }
             fill={color}
-            fillOpacity=".14"
+            fillOpacity=".21"
             stroke={color}
-            strokeWidth="3"
+            strokeWidth="4"
           />
+          {guides && (
+            <g fill="none" stroke={color} strokeWidth="1.8" opacity=".8">
+              {Array.from({ length: Math.ceil(h / 40) - 1 }, (_, i) => (
+                <path
+                  key={"h" + i}
+                  d={`M${x} ${400 - 40 * (i + 1)}h${p.shape ? w * (1 - (40 * (i + 1)) / h) : w}`}
+                />
+              ))}
+              {Array.from({ length: Math.ceil(w / 40) - 1 }, (_, i) => (
+                <path
+                  key={"v" + i}
+                  d={`M${x + 40 * (i + 1)} 400v${-h * (p.shape ? 1 - (40 * (i + 1)) / w : 1)}`}
+                />
+              ))}
+            </g>
+          )}
           <text x={x + w / 2} y="434" textAnchor="middle">
             {(3 * k).toFixed(2)} cm
           </text>

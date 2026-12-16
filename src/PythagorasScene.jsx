@@ -109,10 +109,10 @@ function Board({ a, b, progress, name, suffix, selected, select, focus }) {
           >
             <path
               d={`M0 0H${a}L0 ${b}Z`}
-              fill={`url(#tile-${suffix})`}
-              opacity={focus === 2 ? 0.24 : 1}
+              fill={selected === i ? "#995317" : `url(#tile-${suffix})`}
+              opacity={focus === 2 ? 0.24 : selected === i ? 1 : 0.8}
               stroke={selected === i ? "#d28d29" : "#f1f0df"}
-              strokeWidth={(selected === i ? 3 : 1.4) / s}
+              strokeWidth={(selected === i ? 5 : 1.8) / s}
               role="button"
               tabIndex="0"
               aria-label={`观察三角板 ${i + 1}`}
@@ -138,7 +138,7 @@ function Board({ a, b, progress, name, suffix, selected, select, focus }) {
               dominantBaseline="central"
               fill="#fff8e8"
               style={{ fill: focus === 2 ? "#23473d" : "#fff8e8" }}
-              fontSize={15 / s}
+              fontSize={19 / s}
               pointerEvents="none"
             >
               {i + 1}

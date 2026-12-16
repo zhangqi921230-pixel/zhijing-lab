@@ -142,7 +142,7 @@ export default function FractionsScene({ p, onChange }) {
                       d={sectorPath(cx, cy, q.radius, piece, p.d)}
                       fill={`url(#fraction-${i < p.n ? "teal" : "ivory"})`}
                       stroke="#baad91"
-                      strokeWidth="1.2"
+                      strokeWidth="2"
                     />
                   );
                 })}
@@ -322,13 +322,32 @@ export default function FractionsScene({ p, onChange }) {
           <circle
             cx={compact ? 55 + (p.n / q.ticks) * 420 : q.marker}
             cy="492"
-            r="8"
-            fill="#d99b3d"
+            r="11"
+            fill="#bd7017"
             stroke="#fffaf0"
             strokeWidth="2"
           />
         </g>
       </svg>
+      <div className="field-actions" aria-label="按一份调整">
+        <button
+          disabled={!p.n}
+          type="button"
+          onClick={() => onChange("n", p.n - 1)}
+        >
+          少取一份
+        </button>
+        <button type="button" onClick={() => onChange("n", p.d)}>
+          一个整体
+        </button>
+        <button
+          disabled={p.n === 12}
+          type="button"
+          onClick={() => onChange("n", p.n + 1)}
+        >
+          多取一份
+        </button>
+      </div>
     </div>
   );
 }

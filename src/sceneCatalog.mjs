@@ -1,4 +1,28 @@
+export const additionalSpatialIds = [
+  "prism",
+  "pinhole",
+  "polarization",
+  "additive-light",
+  "cycloid",
+  "filtration",
+  "standing",
+  "ripple-interference",
+  "gear-drive",
+  "buoyancy-lift",
+  "water-pressure",
+  "circular-motion",
+  "hydraulic",
+  "communicating",
+  "pulley",
+  "cylinder-net",
+  "solid-volume",
+  "gas",
+  "moon",
+];
 export const threeIds = [
+  "lever",
+  "waves",
+  "buoyancy",
   "photosynthesis",
   "water",
   "conics",
@@ -25,6 +49,9 @@ export const threeIds = [
 ];
 // Only topics with an implemented, usable SVG equivalent may offer this fallback.
 export const diagramIds = [
+  "lever",
+  "waves",
+  "buoyancy",
   "ohm",
   "dilution",
   "solubility",

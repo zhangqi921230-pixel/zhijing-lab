@@ -117,12 +117,7 @@ export default function SeismicArrival({ p, time, onSeek }) {
           />
         ))}
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-          <text
-            key={f}
-            x={x(f * end)}
-            y="228"
-            textAnchor={f === 0 ? "start" : "middle"}
-          >
+          <text key={f} x={x(f * end)} y="228" textAnchor={f === 0 ? "start" : "middle"}>
             {(f * end).toFixed(1)}
           </text>
         ))}

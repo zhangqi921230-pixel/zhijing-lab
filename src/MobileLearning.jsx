@@ -24,7 +24,7 @@ const destinations = {
   scene:
     ".geo-stage, .motion-stage, .chem-apparatus, .exploration-stage, .stage",
   controls:
-    ".stage-tools, .motion-transport, .chem-playbar, .exploration-stage > .exploration-actions, .geo-scan",
+    ".stage-tools, .motion-stage .desk-scrub, .motion-transport, .chem-playbar, .lunar-transport, .exploration-stage > .exploration-actions, .geo-scan",
   settings:
     ".control-panel, .motion-notes, .chem-notes, .exploration-notes, .geo-panel",
   chapters:
@@ -38,7 +38,10 @@ export default function MobileLearningNav({ goHome }) {
       );
     const target = visible(destinations[key]) || visible(destinations.settings);
     if (!target) return;
-    target.scrollIntoView({ block: "start", behavior: "instant" });
+    target.scrollIntoView({
+      block: target.matches(".desk-scrub") ? "end" : "start",
+      behavior: "instant",
+    });
     const control = target.querySelector(
       "button:not(:disabled), select, input:not(:disabled)",
     );

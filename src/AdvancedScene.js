@@ -951,12 +951,12 @@ function ecology(root, p) {
   const soilSurface = mesh(
     root,
     soil,
-    mat("#b8aa79", {
+    mat("#cdb988", {
       vertexColors: true,
       roughness: 1,
       map: soilTexture,
       bumpMap: soilTexture,
-      bumpScale: 0.012,
+      bumpScale: 0.023,
     }),
   );
   soilSurface.userData.ownedTexture = soilTexture;

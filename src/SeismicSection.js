@@ -32,11 +32,37 @@ export function addSectionWave(root, color) {
   );
   line.frustumCulled = false;
   root.add(line);
+  // Soft inner band ends at the calculated first arrival. Clip it to the exposed rock.
+  const band = new THREE.Mesh(
+    new THREE.PlaneGeometry(7, 1.6),
+    new THREE.ShaderMaterial({
+      uniforms: {
+        centerY: { value: 0 },
+        radius: { value: 0 },
+        tint: { value: new THREE.Color(color) },
+      },
+      transparent: true,
+      depthWrite: false,
+      vertexShader:
+        "varying vec2 section; void main(){section=position.xy+vec2(1.7,-.8); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader: `uniform float centerY,radius;uniform vec3 tint;varying vec2 section;
+ void main(){float lag=radius-length(section-vec2(0.,centerY));if(lag<0.||lag>.115)discard;
+ gl_FragColor=vec4(tint,.87*(1.-smoothstep(.02,.115,lag)));
+ #include <colorspace_fragment>
+ }`,
+    }),
+  );
+  band.position.set(0, -0.8, SECTION_Z - 0.003);
+  band.name = "seismic-wave-band";
+  root.add(band);
   let lastRadius, lastDepth;
   return (radius, depth) => {
     if (radius === lastRadius && depth === lastDepth) return;
     lastRadius = radius;
     lastDepth = depth;
+    band.material.uniforms.centerY.value = -depth * SEISMIC_SCALE;
+    band.material.uniforms.radius.value = radius;
+    band.visible = radius > 0;
     let count = 0;
     if (radius > 0)
       for (let i = 0; i < 512; i++) {

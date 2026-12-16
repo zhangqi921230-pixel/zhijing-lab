@@ -12,7 +12,7 @@ import "./NatureScene.css";
 import React, { useState, useRef, useEffect, lazy, Suspense } from "react";
 import { ArrowUpRight, Search, X, Compass } from "lucide-react";
 import { subjects, lessons } from "./topicMetadata.mjs";
-import { threeIds } from "./sceneCatalog.mjs";
+import { threeIds, additionalSpatialIds } from "./sceneCatalog.mjs";
 import HeroTerrain from "./HeroTerrain.jsx";
 import MobileLearningNav from "./MobileLearning.jsx";
 import Button from "./LabButton.jsx";
@@ -221,7 +221,10 @@ function Library({ open, subject, setSubject }) {
                       {subjects.find((s) => s.id === l.subject).name} / {l.tag}
                     </span>
                     <span>
-                      {threeIds.includes(l.id) ? "3D 探索" : "互动实验"}
+                      {threeIds.includes(l.id) ||
+                      additionalSpatialIds.includes(l.id)
+                        ? "3D 探索"
+                        : "互动实验"}
                     </span>
                   </div>
                   <h3>

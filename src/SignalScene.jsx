@@ -21,14 +21,16 @@ export default function SignalScene({ id, p, time, guides = true }) {
   );
   if (id === "radian-arc") {
     const q = radianState(p),
-      R = p.radius * 24,
+      R = p.radius * 30,
       u = Math.min(1, Math.max(0, time / 6)),
-      theta = q.theta;
+      theta = q.theta,
+      origin = 450 - (R * theta) / 2;
     // Curvature decreases to zero while arc length stays R*theta.
+    const k = (1 - u) / R;
+    const offset = (s) => (k > 1e-8 ? Math.sin(k * s) / k : s);
     const path = Array.from({ length: 181 }, (_, i) => {
-      const s = (R * theta * i) / 180,
-        k = (1 - u) / R;
-      return `${i ? "L" : "M"}${100 + (k > 1e-8 ? Math.sin(k * s) / k : s)},${470 - (k > 1e-8 ? (1 - Math.cos(k * s)) / k : 0)}`;
+      const s = R * theta * (i / 180 - 0.5);
+      return `${i ? "L" : "M"}${450 + offset(s)},${470 - (k > 1e-8 ? (Math.cos(k * s) - Math.cos((k * R * theta) / 2)) / k : 0)}`;
     }).join(" ");
     const arc = Array.from(
       { length: 181 },
@@ -64,27 +66,32 @@ export default function SignalScene({ id, p, time, guides = true }) {
           strokeWidth="2"
         />
         <circle cx="235" cy="200" r="4" fill={ink} />
-        <text x="340" y="175">
+        <text x="370" y="175">
           r = {p.radius} cm
         </text>
-        <text x="340" y="214">
+        <text x="370" y="214">
           s = {q.length.toFixed(3)} cm
         </text>
-        <text x="340" y="253">
+        <text x="370" y="253">
           s ÷ r = {q.theta.toFixed(3)}
         </text>
         <text x="35" y="320">
           等长展开　{Math.round(u * 100)}%
         </text>
         <path d={path} stroke={gold} strokeWidth="7" fill="none" />
-        <circle cx="100" cy="470" r="5" fill={ink} />
+        <circle cx={450 - offset((R * theta) / 2)} cy="470" r="5" fill={ink} />
         {guides && (
           <g stroke={line}>
-            <path d="M100 490H600" />
-            {Array.from({ length: 7 }, (_, i) => (
+            <path d={`M${origin} 490h${theta * R}`} />
+            {Array.from({ length: Math.floor(theta) + 1 }, (_, i) => (
               <g key={i}>
-                <path d={`M${100 + i * R} 483v14`} />
-                <text stroke="none" x={100 + i * R} y="526" textAnchor="middle">
+                <path d={`M${origin + i * R} 483v14`} />
+                <text
+                  stroke="none"
+                  x={origin + i * R}
+                  y="526"
+                  textAnchor="middle"
+                >
                   {i}r
                 </text>
               </g>
@@ -94,7 +101,7 @@ export default function SignalScene({ id, p, time, guides = true }) {
         <text x="100" y="555">
           展开长度 = r × θ = {q.length.toFixed(3)} cm
         </text>
-        <text x="35" y="580">
+        <text x="35" y="595">
           上方圆与下方展开线采用相同长度比例；金色部分始终等长。
         </text>
       </svg>
@@ -134,7 +141,7 @@ export default function SignalScene({ id, p, time, guides = true }) {
           d={d}
           fill="none"
           stroke={[green, gold, ink][i]}
-          strokeWidth={i === 2 ? 2.8 : 1.8}
+          strokeWidth={i === 2 ? 3.8 : 3}
         />
       ))}
       {guides &&

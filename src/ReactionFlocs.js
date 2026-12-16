@@ -131,7 +131,7 @@ export function addReactionFlocs(root, bottom = -0.82) {
   appearances.forEach((item, i) => {
     color.setHSL(
       0.555 + item.shade * 0.012,
-      0.62,
+      0.8,
       0.42 + item.shade * 0.12,
       THREE.SRGBColorSpace,
     );

@@ -57,9 +57,36 @@ export function natureReadouts(id, p, t) {
     ];
   if (id === "breathing")
     return [
-      ["呼吸阶段", q.inhale ? "吸气" : "呼气"],
-      ["胸廓容积", q.inhale ? "增大" : "减小"],
-      ["膈肌", q.inhale ? "收缩下降" : "舒张上升"],
+      [
+        "呼吸阶段",
+        q.cycle === 1
+          ? "吸气末"
+          : q.cycle === 0
+            ? "呼气末"
+            : q.inhale
+              ? "吸气"
+              : "呼气",
+      ],
+      [
+        "胸廓容积",
+        q.cycle === 1
+          ? "最大"
+          : q.cycle === 0
+            ? "最小"
+            : q.inhale
+              ? "增大"
+              : "减小",
+      ],
+      [
+        "膈肌",
+        q.cycle === 1
+          ? "最低位"
+          : q.cycle === 0
+            ? "最高位"
+            : q.inhale
+              ? "收缩下降"
+              : "舒张上升",
+      ],
     ];
   if (id === "germination")
     return [

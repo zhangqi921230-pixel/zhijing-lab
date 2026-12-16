@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import "./OrbitStudy.css";
 export default function OrbitStudyBar({
+  sideLight,
+  toggleLight,
   run,
   inspect,
   onInspect,
@@ -52,6 +54,16 @@ export default function OrbitStudyBar({
           <RotateCcw size={16} />
           复位视角
         </button>
+        {!sky && toggleLight && (
+          <button
+            type="button"
+            aria-pressed={sideLight}
+            onClick={toggleLight}
+            title="从另一侧低角度照明，观察表面起伏。只改变展示光照"
+          >
+            侧光观察
+          </button>
+        )}
         {sky && (
           <button type="button" aria-pressed={grid} onClick={onGrid}>
             经纬网

@@ -22,6 +22,7 @@ export function addSeismicDepthGuide(root) {
     // The measured bracket remains on the actual section plane below.
     SECTION_Z + 0.3,
   ]);
+  label.name = "seismic-depth-value";
   label.userData.pixelScale = 0.85;
   let lastDepth;
   return (depth) => {

@@ -16,7 +16,7 @@ export default memo(function RippleAmplitudeField({
       fill="var(--ui-primary)"
     >
       {bands.map((b, i) => (
-        <path key={i} d={b.d} fillOpacity={b.opacity} />
+        <path key={i} d={b.d} fillOpacity={Math.min(0.72, b.opacity * 1.65)} />
       ))}
     </g>
   );

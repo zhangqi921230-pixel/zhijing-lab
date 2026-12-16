@@ -1,0 +1,131 @@
+.bench-evidence {
+  padding: 14px 18px;
+  font-size: 14px;
+  line-height: 1.65;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  font-variant-numeric: tabular-nums;
+}
+.prism-evidence {
+  color: #f3f9ff;
+  background: #0b1a2a;
+  border-top: 1px solid #26384d;
+}
+.prism-reading,
+.prism-scale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+.prism-scale {
+  margin: 6px 0;
+  font-size: 13px;
+  color: #c7d9e9;
+}
+.prism-scale > div {
+  height: 10px;
+  flex: 1;
+  min-width: 40px;
+  border-radius: 3px;
+}
+.prism-pair {
+  background: linear-gradient(
+    to right,
+    #ff4145 0% 5%,
+    #233141 5% 95%,
+    #b356ff 95%
+  );
+}
+.motion-main .prism-evidence p,
+.prism-evidence p {
+  color: #bad0e3;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.lesson-desk .prism-evidence + .motion-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 8px;
+  gap: 6px;
+}
+.lesson-desk .prism-evidence + .motion-shortcuts button {
+  min-height: 44px;
+  padding: 5px 10px;
+  min-width: 44px;
+}
+.bench-evidence .desk-tabs {
+  margin: 9px -6px 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.polar-sample {
+  display: inline-block;
+  min-width: 52px;
+  height: 24px;
+  border: 1px solid #7892a7;
+  border-radius: 5px;
+}
+.pinhole-compare {
+  display: flex;
+  background: linear-gradient(
+    to bottom,
+    transparent 49%,
+    var(--ui-line) 49% 51%,
+    transparent 51%
+  );
+}
+.pinhole-compare div {
+  flex: 1;
+  display: grid;
+  height: 106px;
+  grid-template-rows: 1fr 1fr;
+  justify-items: center;
+}
+.pinhole-compare i {
+  position: relative;
+  align-self: end;
+  width: 5px;
+  background: currentColor;
+  color: #198f87;
+}
+.pinhole-compare div + div i {
+  color: #e35925;
+  transform: rotate(180deg);
+  grid-row: 2;
+  align-self: start;
+}
+.pinhole-compare i:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  border: 7.5px solid transparent;
+  border-top: 0;
+  border-bottom: 8px solid currentColor;
+}
+@media (max-width: 500px) {
+  .bench-evidence {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .prism-scale {
+    gap: 6px;
+  }
+  .lesson-desk .prism-evidence + .motion-shortcuts button {
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 760px) {
+  .lesson-desk .bench-note {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+}

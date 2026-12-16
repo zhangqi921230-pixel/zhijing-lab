@@ -166,9 +166,7 @@ body:has(.subject-geography) .header-note {
 }
 .terrain-profile svg text {
   fill: var(--ui-ink);
-  font:
-    18px "Microsoft YaHei",
-    sans-serif;
+  font: 18px "Microsoft YaHei", sans-serif;
 }
 .terrain-profile svg .profile-level {
   fill: var(--ui-primary);

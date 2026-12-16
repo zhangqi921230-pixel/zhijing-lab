@@ -3,36 +3,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { addLaboratorySoftboxes } from "./LaboratorySoftboxes.js";
 import { laboratorySurface } from "./LaboratorySurface.js";
 
-// All textures are generated locally. Surface detail never changes model geometry.
 const textures = new Map();
-const earthListeners = new Set();
-export function forgetEarthListener(fn) {
-  earthListeners.delete(fn);
-}
-export function earthTexture(onLoad) {
-  if (typeof document === "undefined") return null;
-  if (onLoad && !textures.get("earth")?.image?.complete)
-    earthListeners.add(onLoad);
-  if (!textures.has("earth")) {
-    const texture = new THREE.TextureLoader().load(
-      "./textures/earth_atmos_2048.jpg",
-      () => {
-        earthListeners.forEach((callback) => callback());
-        earthListeners.clear();
-      },
-      undefined,
-      () => {
-        earthListeners.clear();
-        textures.delete("earth");
-      },
-    );
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.wrapS = THREE.RepeatWrapping;
-    // Keep east to the right when looking at Greenwich with north up.
-    textures.set("earth", texture);
-  }
-  return textures.get("earth");
-}
 export function surfaceTexture(kind, label = "") {
   if (typeof document === "undefined") return null;
   const key = kind + label;
@@ -53,6 +24,41 @@ export function surfaceTexture(kind, label = "") {
       1 + random() * 3,
       1 + random() * 2,
     );
+  }
+  if (kind === "rock") {
+    // Multiscale mineral flecks and sparse veins, wrapped at tile boundaries.
+    for (let i = 0; i < 2400; i++) {
+      const x = random() * 512,
+        y = random() * 512,
+        r = 0.4 + random() ** 3 * 4;
+      ctx.fillStyle =
+        random() > 0.55 ? "rgba(237,226,204,.22)" : "rgba(45,35,25,.18)";
+      ctx.beginPath();
+      ctx.moveTo(x - r, y);
+      ctx.lineTo(x, y - r * 0.86);
+      ctx.lineTo(x + r, y - r * 0.36);
+      ctx.lineTo(x + r * 0.2, y + r * 0.7);
+      ctx.closePath();
+      ctx.fill();
+    }
+    for (let i = 0; i < 21; i++) {
+      const y = (i * 512) / 21,
+        phase = random() * Math.PI * 2;
+      ctx.beginPath();
+      for (let x = 0; x <= 512; x += 2) {
+        const t = (x * Math.PI) / 256;
+        ctx.lineTo(
+          x,
+          y +
+            Math.sin(t * 2 + phase) * 3 +
+            Math.cos(t * 9 + phase) * 1.5 +
+            random() * 0.75,
+        );
+      }
+      ctx.strokeStyle = i % 3 ? "rgba(234,227,204,.14)" : "rgba(49,36,27,.21)";
+      ctx.lineWidth = 0.6 + random() * 2;
+      ctx.stroke();
+    }
   }
   if (kind === "paper") {
     ctx.strokeStyle = "#45555255";
@@ -76,7 +82,7 @@ export function surfaceTexture(kind, label = "") {
 }
 
 export function addStudio(scene, renderer, id) {
-  const cosmic = ["seasons", "daynight"].includes(id);
+  const cosmic = ["seasons", "daynight", "moon"].includes(id);
   const glassLab = ["dilution", "solubility", "acid", "precipitation"].includes(
     id,
   );
@@ -99,7 +105,9 @@ export function addStudio(scene, renderer, id) {
         : glassLab
           ? "#24343b"
           : dark
-            ? "#0b1723"
+            ? cosmic
+              ? "#071422"
+              : "#0b1723"
             : "#e9eee8",
   );
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -124,7 +132,31 @@ export function addStudio(scene, renderer, id) {
     const room = new RoomEnvironment();
     if (
       glassLab ||
-      ["microscope", "lens", "ohm", "incline", "capacitor"].includes(id)
+      [
+        "microscope",
+        "lens",
+        "ohm",
+        "incline",
+        "capacitor",
+        "gear-drive",
+        "filtration",
+        "prism",
+        "pinhole",
+        "additive-light",
+        "polarization",
+        "cycloid",
+        "pulley",
+        "lever",
+        "hydraulic",
+        "gas",
+        "communicating",
+        "buoyancy-lift",
+        "buoyancy",
+        "solid-volume",
+        "ripple-interference",
+        "standing",
+        "waves",
+      ].includes(id)
     )
       addLaboratorySoftboxes(room);
     target = generator.fromScene(room, glassLab ? 0.02 : 0.04);
@@ -190,7 +222,7 @@ export function addStudio(scene, renderer, id) {
     grid.position.y = floor.position.y + 0.003;
     grid.name = "studio-grid";
     grid.material.transparent = true;
-    grid.material.opacity = id === "conics" ? 0.16 : 0.4;
+    grid.material.opacity = id === "conics" ? 0.16 : 0.22;
     if (
       !glassLab &&
       ![
@@ -214,13 +246,39 @@ export function addStudio(scene, renderer, id) {
       id === "contour" ? 0.35 : id === "biodiversity" ? 0.45 : 1,
     );
     rim.position.set(-6, 5, -7);
+    if (
+      [
+        "lever",
+        "buoyancy",
+        "buoyancy-lift",
+        "hydraulic",
+        "pulley",
+        "solids",
+        "solid-volume",
+        "communicating",
+        "gas",
+        "gear-drive",
+        "incline",
+        "ripple-interference",
+        "molecule",
+      ].includes(id)
+    ) {
+      rim.intensity = 1.72;
+      rim.position.set(-4, 3, -5);
+      scene.environmentIntensity = 0.36;
+    }
     scene.add(rim);
   } else {
-    const positions = [];
-    for (let i = 0; i < 1200; i++) {
-      const a = i * 2.399963,
-        y = 1 - (i / 1199) * 2,
+    const positions = [],
+      colors = [];
+    let seed = 53;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 4400; i++) {
+      const a = rand() * Math.PI * 2,
+        y = 1 - rand() * 2,
         s = Math.sqrt(1 - y * y);
+      const light = 0.05 + rand() ** 4;
+      colors.push(light * 0.74, light * 0.84, light);
       positions.push(42 * Math.cos(a) * s, 42 * y, 42 * Math.sin(a) * s);
     }
     const geo = new THREE.BufferGeometry();
@@ -228,12 +286,14 @@ export function addStudio(scene, renderer, id) {
       "position",
       new THREE.Float32BufferAttribute(positions, 3),
     );
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     scene.add(
       new THREE.Points(
         geo,
         new THREE.PointsMaterial({
-          color: "#b0c5e0",
-          size: 0.045,
+          vertexColors: true,
+          toneMapped: false,
+          size: 0.104,
           transparent: true,
           opacity: 0.7,
         }),
@@ -259,4 +319,5 @@ export function atmosphere(parent, r) {
     }),
   );
   parent.add(shell);
+  return shell;
 }

@@ -144,7 +144,7 @@ export default function RefractionScene({ p, onChange, chapter = 0 }) {
         <path
           d={`M${q.incident}L320 300`}
           stroke="#b58426"
-          strokeWidth="3"
+          strokeWidth="5"
           markerEnd="url(#optics-head)"
         />
         {reflected && p.n1 !== p.n2 && (
@@ -158,7 +158,7 @@ export default function RefractionScene({ p, onChange, chapter = 0 }) {
             <path
               d={`M320 300L${q.reflected}`}
               stroke="#b5664e"
-              strokeWidth="2.5"
+              strokeWidth="4"
               markerEnd="url(#optics-head)"
             />
           </>
@@ -174,7 +174,7 @@ export default function RefractionScene({ p, onChange, chapter = 0 }) {
             <path
               d={`M320 300L${q.transmitted}`}
               stroke="#297f86"
-              strokeWidth="3"
+              strokeWidth="5"
               markerEnd="url(#optics-head)"
             />
           </>
