@@ -41,7 +41,7 @@ export default function MobileLearningNav({ goHome }) {
     const subject =
       key === "scene" &&
       visible(
-        ".stage .three-host, .stage .linear-workspace, .stage .proof-boards, .stage .energy-chain, .stage .gamete-journey-scroll, .stage .genetics-grid, .stage .condition-grid, .photon-stage, .stage .conservation-canvas, .stage .projectile-workspace, .lunar-orbit .three-host, .geo-stage .three-host",
+        ".stage .three-host, .stage .linear-workspace, .stage .proof-boards, .radius-scale-canvas, .stage .energy-chain, .stage .gamete-journey-scroll, .stage .genetics-grid, .stage .condition-grid, .photon-stage, .stage .conservation-canvas, .stage .projectile-workspace, .lunar-orbit .three-host, .geo-stage .three-host",
       );
     const target =
       subject || visible(destinations[key]) || visible(destinations.settings);

@@ -18,7 +18,7 @@
   flex-wrap: wrap;
 }
 .radius-scale-canvas {
-  overflow-x: auto;
+  padding-block: 12px;
   margin: 24px 0;
   border: 1px solid var(--ui-line);
   border-radius: 8px;
@@ -27,18 +27,29 @@
 .radius-scale-canvas svg {
   display: block;
   width: 100%;
-  min-width: 650px;
+  height: auto;
 }
-.radius-scale-canvas text {
-  fill: var(--ui-ink);
-  font:
-    17px "Microsoft YaHei",
-    sans-serif;
+.radius-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  font-size: clamp(12px, 3.6vw, 17px);
+  font-variant-numeric: tabular-nums;
+}
+.radius-pair strong {
+  display: block;
+  color: var(--ui-primary);
+}
+.radius-grid-key {
+  margin-top: 10px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--ui-muted);
 }
 .radius-scale-results {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  gap: 8px;
 }
 .radius-scale-results span {
   display: block;
@@ -78,6 +89,6 @@
     font-size: 22px;
   }
   .radius-scale-results strong {
-    font-size: 20px;
+    font-size: clamp(15px, 4.7vw, 20px);
   }
 }

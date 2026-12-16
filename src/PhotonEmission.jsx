@@ -1,3 +1,4 @@
+import { spectrumTint } from "./prismDisplay.mjs";
 import React, { useEffect, useState } from "react";
 import Button from "./LabButton.jsx";
 import { photonEnergy } from "./photonEnergy.mjs";
@@ -64,10 +65,10 @@ export default function PhotonEmission() {
         className="photon-stage"
         tabIndex="0"
         role="region"
-        aria-label="能级示意图，可横向滚动"
+        aria-label="能级与光子对照"
       >
         <svg
-          viewBox="0 0 760 350"
+          viewBox="0 0 390 314"
           role="img"
           aria-label={`当前步骤：${steps[step]}；能级差 ${q.electronVolts.toFixed(3)} 电子伏特`}
         >
@@ -119,10 +120,10 @@ export default function PhotonEmission() {
               strokeWidth="3"
             />
           )}
-          <text x="390" y="70">
-            ΔE = {q.electronVolts.toFixed(3)} eV
-          </text>
-          <text x="390" y="105">
+        </svg>
+        <div className="photon-result" aria-live="polite">
+          <strong>ΔE = {q.electronVolts.toFixed(3)} eV</strong>
+          <span>
             {step === 0
               ? "体系处于较低能量状态"
               : step === 1
@@ -130,24 +131,26 @@ export default function PhotonEmission() {
                 : step === 2
                   ? "激发态：用离散能级表示能量状态"
                   : "回到低能级：发射一个光子"}
-          </text>
+          </span>
           {step === 3 && (
-            <g>
-              <path
-                d={wave}
-                fill="none"
-                stroke="var(--ui-gold)"
-                strokeWidth="3"
-              />
-              <text x="450" y="241">
-                λ = {wavelength} nm　 E = hc/λ
-              </text>
-            </g>
+            <>
+              <svg
+                viewBox="408 152 320 86"
+                role="img"
+                aria-label="发射光子的波形示意"
+              >
+                <path
+                  d={wave}
+                  fill="none"
+                  stroke={spectrumTint(wavelength)}
+                  strokeWidth="4"
+                />
+              </svg>
+              <span>λ = {wavelength} nm　 E = hc/λ</span>
+              <small>颜色为屏幕近似，波形不按实际空间尺度绘制。</small>
+            </>
           )}
-          <text x="390" y="310">
-            波形不按实际空间尺度绘制。
-          </text>
-        </svg>
+        </div>
       </div>
       <div className="photon-controls">
         <Button

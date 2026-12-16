@@ -60,10 +60,18 @@ export default function RadiusScaleStudy({
         className="radius-scale-canvas"
         tabIndex="0"
         role="region"
-        aria-label="同尺度双圆，可横向滚动"
+        aria-label="同尺度双圆对照"
       >
+        <div className="radius-pair">
+          {["参照圆 A", "当前圆 B"].map((label, i) => (
+            <div key={label}>
+              <strong>{label}</strong>
+              <span>r = {fmt(i ? p.r : reference)} cm</span>
+            </div>
+          ))}
+        </div>
         <svg
-          viewBox="0 0 800 400"
+          viewBox="0 0 784 350"
           role="img"
           aria-label={`参照半径${fmt(reference)}厘米，当前半径${fmt(p.r)}厘米，两图尺度相同`}
         >
@@ -79,24 +87,22 @@ export default function RadiusScaleStudy({
           </defs>
           {[
             {
-              cx: 195,
+              cx: 196,
               r: reference,
               title: "参照圆 A",
               color: "var(--ui-muted)",
             },
-            { cx: 595, r: p.r, title: "当前圆 B", color: "var(--ui-primary)" },
+            { cx: 588, r: p.r, title: "当前圆 B", color: "var(--ui-primary)" },
           ].map(({ cx, r, title, color }) => (
-            <g key={title}>
+            <g key={title} transform="translate(0,-35)">
               <rect
                 x={cx - 168}
-                y="49"
+                y="56"
                 width="336"
                 height="308"
                 fill={`url(#${uid})`}
               />
-              <text x={cx} y="29" textAnchor="middle">
-                {title}
-              </text>
+
               <circle
                 cx={cx}
                 cy="210"
@@ -112,18 +118,15 @@ export default function RadiusScaleStudy({
                 strokeWidth="3"
               />
               <circle cx={cx} cy="210" r="3" fill="var(--ui-ink)" />
-              <text x={cx} y="378" textAnchor="middle">
-                r = {fmt(r)} cm · S ≈ {(Math.PI * r * r).toFixed(2)} cm²
-              </text>
             </g>
           ))}
-          <text x="400" y="72" textAnchor="middle">
-            1 格 = 1 cm
-          </text>
-          <text x="400" y="101" textAnchor="middle">
-            同一缩放比例
-          </text>
         </svg>
+        <div className="radius-pair">
+          {[reference, p.r].map((r, i) => (
+            <span key={i}>S ≈ {(Math.PI * r * r).toFixed(2)} cm²</span>
+          ))}
+        </div>
+        <div className="radius-grid-key">1 格 = 1 cm · 同一缩放比例</div>
       </div>
       <div className="radius-scale-results">
         <div>

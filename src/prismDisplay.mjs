@@ -11,9 +11,10 @@ const stops = [
   { wavelength: 445, color: "#6249ff" },
   prismColors[4],
 ];
-function tint(wavelength) {
+export function spectrumTint(wavelength) {
   const j = stops.findIndex((stop) => stop.wavelength <= wavelength);
   if (!j) return stops[0].color;
+  if (j < 0) return stops.at(-1).color;
   const a = stops[j - 1],
     b = stops[j],
     t = (wavelength - a.wavelength) / (b.wavelength - a.wavelength);
@@ -31,7 +32,7 @@ function tint(wavelength) {
 }
 const samples = Array.from({ length: 47 }, (_, i) => ({
   wavelength: 650 - i * 5,
-  color: tint(650 - i * 5),
+  color: spectrumTint(650 - i * 5),
 }));
 export const spectrumSize = samples.length;
 export function prismDisplay(p) {

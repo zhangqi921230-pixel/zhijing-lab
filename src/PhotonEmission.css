@@ -26,7 +26,9 @@
   margin: 16px 0;
 }
 .photon-stage {
-  overflow-x: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  align-items: center;
   background: var(--ui-paper);
   border: 1px solid var(--ui-line);
   border-radius: 8px;
@@ -34,11 +36,28 @@
 .photon-stage svg {
   display: block;
   width: 100%;
-  min-width: 620px;
+  height: auto;
   fill: var(--ui-ink);
   font:
     16px "Microsoft YaHei",
     sans-serif;
+}
+.photon-result {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  background: var(--ui-surface);
+  margin: 8px;
+  border-radius: 6px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.photon-result strong {
+  color: var(--ui-primary);
+  font-size: 19px;
+}
+.photon-result small {
+  color: var(--ui-muted);
 }
 .photon-wavelength {
   display: grid;
@@ -69,4 +88,9 @@
   .photon-emission {
     padding: 14px;
   }
+}
+
+.photon-result svg {
+  background: #0b1a2a;
+  border-radius: 6px;
 }

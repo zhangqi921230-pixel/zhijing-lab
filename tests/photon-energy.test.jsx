@@ -3,6 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { it, expect, vi } from "vitest";
 import { photonEnergy } from "../src/photonEnergy.mjs";
+import { spectrumTint } from "../src/prismDisplay.mjs";
 import PhotonEmission from "../src/PhotonEmission.jsx";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 it("photon energy and frequency scale inversely with wavelength", () => {
@@ -57,4 +58,10 @@ it("sequence uses discrete states, pauses on manual steps and cleans up its time
     expect(vi.getTimerCount()).toBe(0);
     vi.useRealTimers();
   }
+});
+
+it("uses bounded display colors across the full photon slider", () => {
+  for (let nm = 400; nm <= 700; nm++)
+    expect(spectrumTint(nm)).toMatch(/^#[0-9a-f]{6}$/i);
+  expect(spectrumTint(450)).not.toBe(spectrumTint(670));
 });
