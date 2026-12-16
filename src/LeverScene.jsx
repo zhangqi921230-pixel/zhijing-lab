@@ -113,8 +113,8 @@ export default function LeverScene({ p, t, onChange, chapter = 0 }) {
           cx="360"
           cy="270"
           r="66"
-          fill="#d5dcce"
-          stroke="#829684"
+          fill="var(--ui-selected)"
+          stroke="var(--ui-muted)"
           strokeWidth="2"
         />
         <path
@@ -132,7 +132,7 @@ export default function LeverScene({ p, t, onChange, chapter = 0 }) {
               sign * (55 * Math.sin(Math.PI / 9) + 18 * Math.cos(Math.PI / 9))
             }
             r="6"
-            fill="#354f43"
+            fill="var(--ui-ink)"
           />
         ))}
         <path d="M60 270H660" stroke="#bbc6b5" strokeDasharray="5 6" />
@@ -158,10 +158,14 @@ export default function LeverScene({ p, t, onChange, chapter = 0 }) {
               {i % 5 === 0 && (
                 <text
                   x={80 + i * 14}
-                  y="249"
+                  y="231"
                   textAnchor="middle"
-                  fontSize="13"
-                  fill="var(--ui-muted)"
+                  fontSize="14"
+                  fill="var(--ui-ink)"
+                  stroke="var(--ui-paper)"
+                  strokeWidth="4"
+                  paintOrder="stroke"
+                  pointerEvents="none"
                 >
                   {Math.abs(i - 20) / 10}
                 </text>
