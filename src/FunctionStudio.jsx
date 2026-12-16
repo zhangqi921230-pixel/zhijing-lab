@@ -548,7 +548,7 @@ export default function FunctionStudio({
               <g aria-label="纵向变换参照线">
                 <path
                   d={`M${left} ${graphPoint(0, p.b, extent)[1]}H${right}`}
-                  stroke="#287c73"
+                  stroke="var(--ui-primary)"
                   strokeWidth="1.5"
                   strokeDasharray="9 5"
                 />
@@ -556,7 +556,7 @@ export default function FunctionStudio({
                   <text
                     x={left + 8}
                     y={Math.max(78, graphPoint(0, p.b, extent)[1] - 10)}
-                    fill="#287c73"
+                    fill="var(--ui-primary)"
                     fontSize="17"
                   >
                     翻折参照 y = {format(p.b)}
@@ -566,7 +566,7 @@ export default function FunctionStudio({
                   <path
                     aria-label="探针相对参照线的竖直距离"
                     d={`M${xy[0]} ${graphPoint(0, p.b, extent)[1]}V${xy[1]}`}
-                    stroke="#287c73"
+                    stroke="var(--ui-primary)"
                     strokeWidth="3"
                   />
                 )}
