@@ -28,7 +28,7 @@ export default function DandelinReadout({ spheres, foci, point }) {
         <div
           className="dandelin-readout-pair"
           key={i}
-          style={{ color: i ? "#8d5524" : "#285f52" }}
+          style={{ color: i ? "var(--ui-gold)" : "var(--ui-primary)" }}
         >
           {[
             [`P${focus}`, proof.toFocus],

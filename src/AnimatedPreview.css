@@ -33,8 +33,9 @@
   bottom: 10px;
   padding: 4px 9px;
   border-radius: 5px;
-  background: #142b29e8;
-  color: #f1f6ec;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-line);
   font-size: 12px;
   line-height: 1.5;
   pointer-events: none;

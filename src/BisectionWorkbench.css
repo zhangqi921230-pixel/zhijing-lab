@@ -1,10 +1,10 @@
 .bisection-workbench {
   margin: 12px 16px;
   padding: 18px;
-  border: 1px solid #d9d7d1;
+  border: 1px solid var(--ui-line);
   border-left: 3px solid #2878b5;
-  background: #faf9f5;
-  color: #263e3c;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
 }
 .bisection-heading {
   display: flex;
@@ -15,13 +15,8 @@
 }
 .bisection-heading span,
 .bisection-workbench small {
-  color: #566865;
+  color: var(--ui-muted);
   font-size: 12px;
-}
-@media (max-width: 700px) {
-  .bisection-readouts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .bisection-controls {
   display: flex;
@@ -37,18 +32,18 @@
 .bisection-controls input {
   width: 100px;
   min-height: 40px;
-  border: 1px solid #bac6c0;
+  border: 1px solid var(--ui-line);
   border-radius: 5px;
   padding: 6px 9px;
-  background: white;
+  background: var(--ui-surface);
   color: inherit;
 }
 .bisection-controls button {
   min-height: 40px;
   padding: 8px 13px;
-  border: 1px solid #bac6c0;
+  border: 1px solid var(--ui-line);
   border-radius: 5px;
-  background: white;
+  background: var(--ui-surface);
   color: inherit;
   cursor: pointer;
 }
@@ -67,7 +62,7 @@
   margin: 12px 0;
 }
 .bisection-readouts dt {
-  color: #566865;
+  color: var(--ui-muted);
   font-size: 12px;
 }
 .bisection-readouts dd {
@@ -94,12 +89,12 @@
 .bisection-history td {
   padding: 8px;
   text-align: left;
-  border-bottom: 1px solid #d9d7d1;
+  border-bottom: 1px solid var(--ui-line);
   white-space: nowrap;
 }
 .bisection-history caption {
   text-align: left;
-  color: #566865;
+  color: var(--ui-muted);
   padding: 8px;
 }
 .bisection-workbench small {
@@ -110,8 +105,8 @@
 .bisection-interval {
   margin: 14px 0 8px;
   padding: 12px 14px 8px;
-  border: 1px solid #e0ded6;
-  background: #f3f2ec;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
 }
 .bisection-interval figcaption,
 .bisection-legend {
@@ -120,14 +115,14 @@
   gap: 8px;
   flex-wrap: wrap;
   font-size: 12px;
-  color: #566865;
+  color: var(--ui-muted);
 }
 .bisection-interval svg {
   display: block;
   width: 100%;
   height: 90px;
   overflow: visible;
-  fill: #334c48;
+  fill: var(--ui-ink);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }

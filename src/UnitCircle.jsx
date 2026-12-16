@@ -94,7 +94,7 @@ export default function UnitCircle({ p, onChange, onObserve }) {
             markerHeight="5"
             orient="auto"
           >
-            <path d="M0 0L8 4L0 8Z" fill="#a46a12" />
+            <path d="M0 0L8 4L0 8Z" fill="var(--ui-gold)" />
           </marker>
         </defs>
         <path d="M20 120H220M120 20V220" stroke="#acb3a9" />
@@ -130,7 +130,7 @@ export default function UnitCircle({ p, onChange, onObserve }) {
             aria-label="输入角方向弧"
             d={angle.path}
             fill="none"
-            stroke="#a46a12"
+            stroke="var(--ui-gold)"
             strokeWidth="1.8"
             markerEnd={`url(#${arrowId})`}
           />
@@ -145,7 +145,7 @@ export default function UnitCircle({ p, onChange, onObserve }) {
           cx={px}
           cy="120"
           r="3"
-          fill="#fffdf7"
+          fill="var(--ui-paper)"
           stroke="#398272"
           strokeWidth="1.5"
         />
@@ -153,12 +153,12 @@ export default function UnitCircle({ p, onChange, onObserve }) {
           cx="120"
           cy={py}
           r="3"
-          fill="#fffdf7"
+          fill="var(--ui-paper)"
           stroke="#287bb1"
           strokeWidth="1.5"
         />
-        <circle cx={px} cy={py} r="6" fill="#b97913" />
-        <g fill="#657468" fontSize="12">
+        <circle cx={px} cy={py} r="6" fill="var(--ui-gold)" />
+        <g fill="var(--ui-muted)" fontSize="12">
           <path
             d="M40 117V123M200 117V123M117 40H123M117 200H123"
             stroke="#8a988e"

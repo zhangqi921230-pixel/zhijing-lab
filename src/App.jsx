@@ -16,7 +16,10 @@ import { threeIds } from "./sceneCatalog.mjs";
 import HeroTerrain from "./HeroTerrain.jsx";
 import MobileLearningNav from "./MobileLearning.jsx";
 import Button from "./LabButton.jsx";
-import Laboratory, { LaboratoryBoundary } from "./LaboratoryLoader.jsx";
+import Laboratory, {
+  LaboratoryBoundary,
+  LaboratoryLoading,
+} from "./LaboratoryLoader.jsx";
 import { workbenches, allExperiments, groupFor } from "./courseCatalog.mjs";
 import { explorations } from "./topicMetadata.mjs";
 import { ThemeProvider, ThemeSwitch } from "./Theme.jsx";
@@ -283,6 +286,31 @@ export default function App() {
     </ThemeProvider>
   );
 }
+function CoursePage({ lesson, open }) {
+  const goHome = () => open("");
+  const { id } = lesson;
+  const Workbench =
+    id === "contour"
+      ? GeographyLab
+      : motionTopics.some((x) => x.id === id)
+        ? MotionLab
+        : chemistryTopics.some((x) => x.id === id)
+          ? ChemistryLab
+          : explorations.some((x) => x.id === id)
+            ? ExplorationLab
+            : Laboratory;
+  return (
+    <LaboratoryBoundary key={id} goHome={goHome}>
+      <Suspense
+        fallback={<LaboratoryLoading lesson={lesson} goHome={goHome} />}
+      >
+        <Workbench lesson={lesson} open={open} goHome={goHome} />
+      </Suspense>
+      <TopicCommunity topic={id} open={open} />
+      <MobileLearningNav goHome={goHome} />
+    </LaboratoryBoundary>
+  );
+}
 function AppContent() {
   const [id, setId] = useState(initialId),
     [subject, setSubject] = useState("all");
@@ -316,16 +344,7 @@ function AppContent() {
     location.hash = next;
     setId(next);
   }
-  if (id === "contour")
-    return (
-      <Suspense
-        fallback={<div className="scene-loading">正在准备地形工作台…</div>}
-      >
-        <GeographyLab goHome={() => open("")} open={open} />
-        <TopicCommunity topic={id} open={open} />
-        <MobileLearningNav />
-      </Suspense>
-    );
+  if (id === "contour") return <CoursePage lesson={lesson} open={open} />;
   return (
     <>
       <header className="topbar">
@@ -395,48 +414,8 @@ function AppContent() {
           topic={communityTopic}
           open={open}
         />
-      ) : motionTopics.some((x) => x.id === id) ? (
-        <Suspense
-          fallback={
-            <div className="scene-loading">正在准备动态探究工作台…</div>
-          }
-        >
-          <MotionLab
-            key={id}
-            lesson={lesson}
-            open={open}
-            goHome={() => open("")}
-          />
-        </Suspense>
-      ) : chemistryTopics.some((x) => x.id === id) ? (
-        <Suspense
-          fallback={<div className="scene-loading">正在准备化学工作台…</div>}
-        >
-          <ChemistryLab
-            key={id}
-            lesson={lesson}
-            open={open}
-            goHome={() => open("")}
-          />
-        </Suspense>
-      ) : explorations.some((x) => x.id === id) ? (
-        <Suspense
-          fallback={<div className="scene-loading">正在准备实验工作台…</div>}
-        >
-          <ExplorationLab
-            key={id}
-            lesson={lesson}
-            open={open}
-            goHome={() => open("")}
-          />
-        </Suspense>
       ) : lesson ? (
-        <Laboratory
-          key={lesson.id}
-          lesson={lesson}
-          open={open}
-          goHome={() => open("")}
-        />
+        <CoursePage lesson={lesson} open={open} />
       ) : id ? (
         <main className="empty">
           <h1>这个实验暂未收录</h1>
@@ -444,12 +423,6 @@ function AppContent() {
         </main>
       ) : (
         <Library open={open} subject={subject} setSubject={setSubject} />
-      )}
-      {lesson && (
-        <>
-          <TopicCommunity topic={id} open={open} />
-          <MobileLearningNav />
-        </>
       )}
     </>
   );

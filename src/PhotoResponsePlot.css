@@ -11,7 +11,7 @@
   font-size: 14px;
 }
 .photo-response header span {
-  opacity: 0.65;
+  color: var(--ui-muted);
 }
 .photo-response svg {
   width: 100%;

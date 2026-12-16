@@ -113,10 +113,10 @@ export default function SolidVolumeCurve({ fraction, onSelect }) {
         <path
           d={`M48,174 L468,36`}
           fill="none"
-          stroke="#328477"
+          stroke="var(--ui-primary)"
           strokeWidth="2.5"
         />
-        <path d={conePath} fill="none" stroke="#b78b39" strokeWidth="2.5" />
+        <path d={conePath} fill="none" stroke="var(--ui-gold)" strokeWidth="2.5" />
         <line
           x1={X(f)}
           x2={X(f)}
@@ -131,7 +131,7 @@ export default function SolidVolumeCurve({ fraction, onSelect }) {
           cx={X(f)}
           cy={Y(f)}
           r="4"
-          fill="#328477"
+          fill="var(--ui-primary)"
           stroke="var(--surface)"
           strokeWidth="1.5"
         />
@@ -140,14 +140,14 @@ export default function SolidVolumeCurve({ fraction, onSelect }) {
           cx={X(f)}
           cy={Y(coneVolume(f))}
           r="4"
-          fill="#b78b39"
+          fill="var(--ui-gold)"
           stroke="var(--surface)"
           strokeWidth="1.5"
         />
-        <text x="410" y="31" fill="#328477" fontSize="12">
+        <text x="410" y="31" fill="var(--ui-primary)" fontSize="12">
           圆柱
         </text>
-        <text x="430" y="121" fill="#a27624" fontSize="12">
+        <text x="430" y="121" fill="var(--ui-gold)" fontSize="12">
           圆锥
         </text>
       </svg>

@@ -1,6 +1,6 @@
 .microscope-chapters em {
   display: block;
-  font: 9px monospace;
+  font: 11px monospace;
   letter-spacing: 1px;
   color: var(--muted);
   margin-top: 6px;
@@ -82,9 +82,6 @@
   justify-content: center;
 }
 
-.microscope-chapters .selected em {
-  color: #d8e6dc;
-}
 .micro-prepare + .micro-prepare {
   margin-top: 8px;
 }

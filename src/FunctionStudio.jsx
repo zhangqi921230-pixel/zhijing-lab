@@ -468,7 +468,7 @@ export default function FunctionStudio({
                       x={x}
                       y="310"
                       textAnchor="middle"
-                      fill="#78836e"
+                      fill="var(--ui-muted)"
                       fontSize="18"
                     >
                       {label}
@@ -488,7 +488,7 @@ export default function FunctionStudio({
                     x="297"
                     y={y + 4}
                     textAnchor="end"
-                    fill="#78836e"
+                    fill="var(--ui-muted)"
                     fontSize="18"
                   >
                     {label}
@@ -513,7 +513,7 @@ export default function FunctionStudio({
           <text x="327" y="53" fill="#43604a" fontSize="17">
             y
           </text>
-          <text x="296" y="310" fill="#78836e" fontSize="18">
+          <text x="296" y="310" fill="var(--ui-muted)" fontSize="18">
             0
           </text>
           <g clipPath="url(#function-clip)">
@@ -920,7 +920,7 @@ export default function FunctionStudio({
                 x={left}
                 y="577"
                 textAnchor="start"
-                fill="#74806b"
+                fill="var(--ui-muted)"
                 fontSize="18"
               >
                 −5
@@ -929,7 +929,7 @@ export default function FunctionStudio({
                 x={right}
                 y="577"
                 textAnchor="end"
-                fill="#74806b"
+                fill="var(--ui-muted)"
                 fontSize="18"
               >
                 5
@@ -938,7 +938,7 @@ export default function FunctionStudio({
                 x="310"
                 y="577"
                 textAnchor="middle"
-                fill="#74806b"
+                fill="var(--ui-muted)"
                 fontSize="18"
               >
                 参数滑轨 · x = {format(p.probe, 3)}

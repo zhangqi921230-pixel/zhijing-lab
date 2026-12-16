@@ -109,7 +109,13 @@ function Board({
         fill="#f9f7ea"
         stroke="#d8d1b7"
       />
-      <text x="240" y="22" textAnchor="middle" fill="#6d7d68" fontSize="15">
+      <text
+        x="240"
+        y="22"
+        textAnchor="middle"
+        fill="var(--ui-muted)"
+        fontSize="15"
+      >
         {rearranged ? "交错拼合 · 面积始终不变" : `${n} 份等面积扇形`}
       </text>
       <g filter={`url(#${id}-shadow)`}>
@@ -272,7 +278,7 @@ function Board({
             x="240"
             y="295"
             textAnchor="middle"
-            fill="#6d7d68"
+            fill="var(--ui-muted)"
             fontSize="14"
           >
             弧边仍有起伏，端部仍然倾斜
@@ -368,7 +374,7 @@ export default function CircleScene({ p, onChange, chapter = 1 }) {
                   y="98"
                   textAnchor="middle"
                   fontSize="14"
-                  fill="#6d7d68"
+                  fill="var(--ui-muted)"
                 >
                   {i}
                 </text>
@@ -376,7 +382,13 @@ export default function CircleScene({ p, onChange, chapter = 1 }) {
             </g>
           );
         })}
-        <text x="480" y="123" textAnchor="middle" fill="#6d7d68" fontSize="14">
+        <text
+          x="480"
+          y="123"
+          textAnchor="middle"
+          fill="var(--ui-muted)"
+          fontSize="14"
+        >
           1 格 = 1 cm · C ≈ {format(2 * Math.PI * p.r)} cm
         </text>
         <g className="circle-diameter-ruler">

@@ -91,7 +91,7 @@ export default function FractionsScene({ p, onChange }) {
         <text
           x="55"
           y="35"
-          fill="#6c7969"
+          fill="var(--ui-muted)"
           fontSize={compact ? 18 : 12}
           letterSpacing="2"
         >
@@ -263,7 +263,7 @@ export default function FractionsScene({ p, onChange }) {
         <text
           x={compact ? 55 : 90}
           y={compact ? 548 : 453}
-          fill="#6d796c"
+          fill="var(--ui-muted)"
           fontSize={compact ? 16 : 12}
         >
           点击一份选取到该份 · 再点末份减少一份

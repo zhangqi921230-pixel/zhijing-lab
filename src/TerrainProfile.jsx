@@ -31,40 +31,44 @@ export default function TerrainProfile({ p }) {
         </span>
       </div>
       <svg
-        viewBox="0 0 350 180"
+        viewBox="-20 -10 374 209"
         role="img"
         aria-label={`${direction}地形剖面，最高点 ${high.toFixed(0)} 米，切面 ${p.level} 米`}
       >
         {[0, 800, 1600, 2400].map((h) => (
           <g key={h}>
-            <path d={`M34 ${135 - h * 0.045}H322`} stroke="#314553" />
+            <path d={`M34 ${135 - h * 0.045}H322`} stroke="var(--ui-line)" />
             <text x="28" y={139 - h * 0.045} textAnchor="end">
               {h}
             </text>
           </g>
         ))}
-        <path d={`${path}L322 135H34Z`} fill="#617d6b" fillOpacity=".32" />
-        <path d={path} fill="none" stroke="#e8d4a0" strokeWidth="2" />
+        <path
+          d={`${path}L322 135H34Z`}
+          fill="var(--ui-primary)"
+          fillOpacity=".12"
+        />
+        <path d={path} fill="none" stroke="var(--ui-gold)" strokeWidth="3" />
         <path
           d={`M34 ${135 - p.level * 0.045}H322`}
-          stroke="#83c9e0"
+          stroke="var(--ui-primary)"
           strokeDasharray="6 5"
         />
-        <text x="320" textAnchor="end" y={130 - p.level * 0.045} fill="#a8def0">
-          {p.level} m
+        <text x="322" y="10" textAnchor="end" className="profile-level">
+          ┄ 高亮等高线 {p.level} m
         </text>
         {[0, 25, 50, 75, 100].map((v) => (
           <g key={v}>
-            <path d={`M${34 + v * 2.88} 135v5`} stroke="#95adb9" />
-            <text x={34 + v * 2.88} y="153" textAnchor="middle">
+            <path d={`M${34 + v * 2.88} 135v5`} stroke="var(--ui-muted)" />
+            <text x={34 + v * 2.88} y="161" textAnchor="middle">
               {v}%
             </text>
           </g>
         ))}
-        <text x="34" y="174">
+        <text x="34" y="185">
           A
         </text>
-        <text x="322" y="174" textAnchor="end">
+        <text x="322" y="185" textAnchor="end">
           B
         </text>
         <text x="34" y="11">

@@ -157,7 +157,14 @@ export default function GeographyLab({ goHome, open }) {
   }
   useEffect(() => {
     const key = (e) => {
-      if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
+      )
+        return;
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         select(chapter + (e.key === "ArrowRight" ? 1 : -1));
@@ -193,7 +200,7 @@ export default function GeographyLab({ goHome, open }) {
         aria-label="等高线学习章节"
       >
         <button className="geo-home" onClick={goHome}>
-          ← 知境 · 探索馆
+          ← 返回探索馆
         </button>
         {open && (
           <TopicPicker

@@ -23,7 +23,7 @@ export default function BisectionInterval({ result, left, right }) {
         role="img"
         aria-label={`上一轮区间 ${lo} 至 ${hi}，保留 ${result.left} 至 ${result.right}，中点 ${result.estimate}`}
       >
-        <path d="M40 35H560" stroke="#d9d7d1" strokeWidth="12" />
+        <path d="M40 35H560" stroke="var(--ui-line)" strokeWidth="12" />
         <path
           aria-label="保留段"
           d={`M${start} 35H${end}`}
@@ -31,13 +31,13 @@ export default function BisectionInterval({ result, left, right }) {
           strokeWidth="12"
         />
         {[40, 300, 560].map((x) => (
-          <path key={x} d={`M${x} 22V48`} stroke="#566865" />
+          <path key={x} d={`M${x} 22V48`} stroke="var(--ui-ink)" />
         ))}
         <circle
           cx={midpoint}
           cy="35"
           r="6"
-          fill="#fffdf5"
+          fill="var(--ui-surface)"
           stroke="#2878b5"
           strokeWidth="2"
         />

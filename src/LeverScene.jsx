@@ -215,7 +215,7 @@ export default function LeverScene({ p, t, onChange, chapter = 0 }) {
               q.theta,
             ),
             force = side ? p.f2 : p.f1,
-            color = side ? "#9d782f" : "#287c7c";
+            color = side ? "var(--ui-gold)" : "var(--ui-primary)";
           return (
             <g key={side}>
               <path
@@ -242,10 +242,10 @@ export default function LeverScene({ p, t, onChange, chapter = 0 }) {
             </g>
           );
         })}
-        <text x="360" y="45" textAnchor="middle" fill="#5d7765" fontSize="16">
+        <text x="360" y="45" textAnchor="middle" fill="var(--ui-muted)" fontSize="16">
           可调固定载荷 · 水平参考线 · ±20° 机械限位
         </text>
-        <text x="360" y="523" textAnchor="middle" fill="#5d7765" fontSize="16">
+        <text x="360" y="523" textAnchor="middle" fill="var(--ui-muted)" fontSize="16">
           拖动载荷调整距离；播放观察释放后的运动
         </text>
       </svg>

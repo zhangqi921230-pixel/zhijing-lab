@@ -30,7 +30,7 @@ const destinations = {
   chapters:
     ".geo-chapters, .lesson-nav, .motion-nav, .chem-nav, .exploration-nav",
 };
-export default function MobileLearningNav() {
+export default function MobileLearningNav({ goHome }) {
   function jump(key) {
     const visible = (selector) =>
       [...document.querySelectorAll(selector)].find(
@@ -46,6 +46,9 @@ export default function MobileLearningNav() {
   }
   return (
     <nav className="mobile-learning-nav" aria-label="课堂快捷导航">
+      <button aria-label="返回首页" onClick={goHome}>
+        首页
+      </button>
       <button onClick={() => jump("chapters")}>选章节</button>
       <button onClick={() => jump("scene")}>看实验</button>
       <button className="mobile-play-entry" onClick={() => jump("controls")}>

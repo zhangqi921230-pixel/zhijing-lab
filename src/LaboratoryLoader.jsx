@@ -56,20 +56,23 @@ export default function LaboratoryLoader(props) {
     };
   }, []);
   if (failed) return <Recovery goHome={props.goHome} />;
-  if (!Component)
-    return (
-      <main className="scene-loading" role="status">
-        <span className="scene-loading-ring" aria-hidden="true" />
-        <strong>正在准备{props.lesson.title}</strong>
-        <p>正在加载实验工作台与操作说明。</p>
-        <button className="btn" onClick={props.goHome}>
-          返回探索馆
-        </button>
-      </main>
-    );
+  if (!Component) return <LaboratoryLoading {...props} />;
   return (
     <LaboratoryBoundary key={props.lesson.id} goHome={props.goHome}>
       <Component {...props} />
     </LaboratoryBoundary>
+  );
+}
+
+export function LaboratoryLoading({ lesson, goHome }) {
+  return (
+    <main className="scene-loading" role="status">
+      <span className="scene-loading-ring" aria-hidden="true" />
+      <strong>正在准备{lesson.title}</strong>
+      <p>正在加载实验工作台与操作说明。</p>
+      <button className="btn" onClick={goHome}>
+        返回探索馆
+      </button>
+    </main>
   );
 }

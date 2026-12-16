@@ -307,6 +307,8 @@ export function buildTerrainEcology(root) {
   root.userData.waterTime = waterTime;
   root.userData.forestCount = sites.length;
   if (typeof document !== "undefined") {
+    const labels = [];
+    const paintLabels = [];
     for (const [name, side] of [
       ["主峰", -1],
       ["东峰", 1],
@@ -330,22 +332,34 @@ export function buildTerrainEcology(root) {
       canvas.height = 80;
       const ctx = canvas.getContext("2d");
       ctx.font = '500 29px "Microsoft YaHei", sans-serif';
-      ctx.fillStyle = "#edf3f6";
-      ctx.shadowColor = "#081422";
-      ctx.shadowBlur = 6;
-      ctx.fillText(`${name}  ${Math.round(peak[1])} m`, 12, 49);
+      // The label can cross both sky and shaded terrain as the view rotates.
+      const label = `${name}  ${Math.round(peak[1])} m`;
       const texture = new T.CanvasTexture(canvas);
       texture.colorSpace = T.SRGBColorSpace;
+      paintLabels.push((surface, ink, border) => {
+        const width = Math.ceil(ctx.measureText(label).width) + 26;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = surface;
+        ctx.fillRect(1, 9, width, 56);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = border;
+        ctx.strokeRect(1, 9, width, 56);
+        ctx.fillStyle = ink;
+        ctx.fillText(label, 14, 48);
+        texture.needsUpdate = true;
+      });
       const sprite = new T.Sprite(
         new T.SpriteMaterial({
           map: texture,
+          toneMapped: false,
+          fog: false,
           depthTest: false,
           sizeAttenuation: false,
           transparent: true,
         }),
       );
       sprite.position.set(peak[0], peak[1] / TERRAIN_SCALE + 0.28, peak[2]);
-      sprite.scale.set(0.14, 0.022, 1);
+      labels.push(sprite);
       sprite.center.set(0, 0.5);
       sprite.renderOrder = 9;
       sprite.userData.ownedTexture = texture;
@@ -365,5 +379,21 @@ export function buildTerrainEcology(root) {
       leader.name = "terrain-label";
       root.add(leader);
     }
+    root.userData.updateTerrainLabels = () => {
+      const style = getComputedStyle(document.documentElement);
+      const palette = ["--ui-surface", "--ui-ink", "--ui-line"].map((key) =>
+        style.getPropertyValue(key).trim()
+      );
+      paintLabels.forEach((paint) => paint(...palette));
+    };
+    root.userData.updateTerrainLabels();
+    // A non-attenuated sprite still scales with field of view and canvas height.
+    root.userData.beforeRender = (camera, height) => {
+      if (!height) return;
+      const pixels = height * camera.aspect < 600 ? 31 : 39;
+      const scale =
+        (2 * pixels) / (height * camera.projectionMatrix.elements[5]);
+      for (const label of labels) label.scale.set(scale * (512 / 80), scale, 1);
+    };
   }
 }

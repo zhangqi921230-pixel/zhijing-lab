@@ -25,7 +25,7 @@ export default function CircleCordBoard({ p }) {
         fill="#f9f7ea"
         stroke="#d8d1b7"
       />
-      <text x="240" y="22" textAnchor="middle" fill="#6d7d68" fontSize="15">
+      <text x="240" y="22" textAnchor="middle" fill="var(--ui-muted)" fontSize="15">
         圆周绳 · 只改变弯曲程度
       </text>
       {Array.from({ length: p.parts }, (_, i) => {
@@ -45,10 +45,10 @@ export default function CircleCordBoard({ p }) {
       {[start, end].map(([x, y], i) => (
         <circle key={i} cx={x} cy={y} r="3" fill="#b47e2b" />
       ))}
-      <text x="240" y="256" textAnchor="middle" fill="#6d7d68" fontSize="15">
+      <text x="240" y="256" textAnchor="middle" fill="var(--ui-muted)" fontSize="15">
         绳长 C ≈ {format(2 * Math.PI * p.r)} cm · 始终不变
       </text>
-      <text x="240" y="296" textAnchor="middle" fill="#6d7d68" fontSize="14">
+      <text x="240" y="296" textAnchor="middle" fill="var(--ui-muted)" fontSize="14">
         {progress === 1
           ? "拉直后可与下方厘米尺和直径尺对照"
           : "正在弯曲展开，端点间距不等于绳长"}

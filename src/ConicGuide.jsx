@@ -415,7 +415,7 @@ export default function ConicGuide({ p, onChange, plotHost }) {
               const focusName = foci.length === 1 ? "F" : `F${focusIndex + 1}`;
               return (
                 proof && (
-                  <p key={i} style={{ color: i ? "#8d5524" : "#285f52" }}>
+                  <p key={i} style={{ color: i ? "var(--ui-gold)" : "var(--ui-primary)" }}>
                     球 {i + 1}：P{focusName} = {proof.toFocus.toFixed(4)}，PT
                     {i + 1} = {proof.toCone.toFixed(4)}
                   </p>

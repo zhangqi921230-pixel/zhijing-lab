@@ -5,19 +5,20 @@ export default function HeroTerrain() {
   const host = useRef(null);
   const [visible, setVisible] = useState(false);
   const [enabled, setEnabled] = useState(
-    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
   );
   const [hidden, setHidden] = useState(document.hidden);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
-    observer.observe(host.current);
+    const observer = window.IntersectionObserver
+      ? new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+      : null;
+    if (observer) observer.observe(host.current);
+    else setVisible(true);
     const visibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", visibility);
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);

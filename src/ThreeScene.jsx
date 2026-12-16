@@ -2119,6 +2119,7 @@ export default function ThreeScene({
     const e = engine.current;
     if (e) {
       if (!sky) applySceneTheme(e.scene, theme, id);
+      e.root.userData.updateTerrainLabels?.();
       e.invalidate();
     }
   }, [theme, id, revision]);
@@ -2193,25 +2194,25 @@ export default function ThreeScene({
                 cx="32"
                 cy="32"
                 r="29"
-                fill="#0c151bcc"
-                stroke="#465150"
+                fill="var(--ui-surface)"
+                stroke="var(--ui-line)"
               />
-              <path d="M32 2V6M62 32H58M32 62V58M2 32H6" stroke="#798580" />
+              <path d="M32 2V6M62 32H58M32 62V58M2 32H6" stroke="var(--ui-muted)" />
               <g ref={compass} style={{ transformOrigin: "32px 32px" }}>
                 <text
                   x="32"
                   y="15"
                   textAnchor="middle"
-                  fill="#e8ce8d"
+                  fill="var(--ui-ink)"
                   fontSize="9"
                 >
                   N
                 </text>
-                <path d="M32 18L39 40L32 36Z" fill="#e2c47e" />
-                <path d="M32 18L25 40L32 36Z" fill="#a88c50" />
-                <path d="M32 48L27 36L32 38L37 36Z" fill="#819092" />
+                <path d="M32 18L39 40L32 36Z" fill="var(--ui-primary)" />
+                <path d="M32 18L25 40L32 36Z" fill="var(--ui-gold)" />
+                <path d="M32 48L27 36L32 38L37 36Z" fill="var(--ui-muted)" />
               </g>
-              <circle cx="32" cy="34" r="2" fill="#f5e1ab" />
+              <circle cx="32" cy="34" r="2" fill="var(--ui-surface)" />
             </svg>
             <span>北向</span>
           </div>

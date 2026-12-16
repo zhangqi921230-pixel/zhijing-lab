@@ -64,7 +64,7 @@ export default function ProjectileLauncher({ x, y, angle }) {
                   y={label[1] + 3}
                   textAnchor="middle"
                   fontSize="9"
-                  fill="#53694f"
+                  fill="var(--ui-muted)"
                 >
                   {a}°
                 </text>

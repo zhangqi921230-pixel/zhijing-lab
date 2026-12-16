@@ -1523,6 +1523,7 @@ export function ContourMap({ p, onSectionChange }) {
     );
   }
   function sampleKey(e) {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
     if (
       ![
         "ArrowLeft",
@@ -1654,7 +1655,7 @@ export function ContourMap({ p, onSectionChange }) {
             e.currentTarget.releasePointerCapture(e.pointerId);
         }}
       >
-        <rect width="220" height="220" fill="#132720" />
+        <rect width="220" height="220" fill="var(--ui-paper)" />
         <image href={relief} x="20" y="20" width="180" height="180" />
         <path d={waterPath} fill="#4d94ae" />
         {paths.map((d, i) => (
@@ -1678,14 +1679,13 @@ export function ContourMap({ p, onSectionChange }) {
               width="24"
               height="10"
               rx="2"
-              fill="#132720"
-              fillOpacity=".88"
+              fill="var(--ui-surface)"
             />
             <text
               textAnchor="middle"
               dominantBaseline="central"
               fontSize="8"
-              fill="#f1e5bb"
+              fill="var(--ui-ink)"
             >
               {label.level}
             </text>
@@ -1710,7 +1710,7 @@ export function ContourMap({ p, onSectionChange }) {
             </text>
           </g>
         ))}
-        <text x="195" y="20" fill="#cad9cf" fontSize="12">
+        <text x="198" y="15" fill="var(--ui-ink)" fontSize="12">
           N ↑
         </text>
         <g visibility={p.profile === false ? "hidden" : "visible"}>
@@ -1723,16 +1723,22 @@ export function ContourMap({ p, onSectionChange }) {
           <text
             x={endpoints[0][0] - 8}
             y={endpoints[0][1] - 4}
-            fill="#a8e9ff"
-            fontSize="11"
+            fill="var(--ui-primary)"
+            stroke="var(--ui-paper)"
+            strokeWidth="3"
+            paintOrder="stroke"
+            fontSize="12"
           >
             A
           </text>
           <text
             x={endpoints[1][0] + 4}
             y={endpoints[1][1] - 4}
-            fill="#a8e9ff"
-            fontSize="11"
+            fill="var(--ui-primary)"
+            stroke="var(--ui-paper)"
+            strokeWidth="3"
+            paintOrder="stroke"
+            fontSize="12"
           >
             B
           </text>
@@ -1750,7 +1756,7 @@ export function ContourMap({ p, onSectionChange }) {
             />
           </g>
         )}
-        <text x="15" y="211" fill="#cad9cf" fontSize="10">
+        <text x="15" y="214" fill="var(--ui-ink)" fontSize="11">
           等高距 {p.interval} m · 高程 / m
         </text>
       </svg>

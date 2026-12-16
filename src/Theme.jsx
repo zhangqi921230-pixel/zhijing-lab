@@ -18,7 +18,14 @@ export function ThemeProvider({ children }) {
     }
   });
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    const html = document.documentElement;
+    html.dataset.theme = theme;
+    html.style.colorScheme = theme;
+    const bar = document.querySelector('meta[name="theme-color"]');
+    if (bar)
+      bar.content = getComputedStyle(html)
+        .getPropertyValue("--ui-paper")
+        .trim();
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {

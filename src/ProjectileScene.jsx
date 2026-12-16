@@ -64,8 +64,8 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
       >
         <defs>
           <linearGradient id="flight-wall" x2="0" y2="1">
-            <stop stopColor="#f9faf2" />
-            <stop offset="1" stopColor="#e7eee0" />
+            <stop stopColor="var(--ui-surface)" />
+            <stop offset="1" stopColor="var(--ui-paper)" />
           </linearGradient>
           <linearGradient id="flight-metal">
             <stop stopColor="#2d4e47" />
@@ -96,7 +96,7 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
           height="432"
           rx="14"
           fill="url(#flight-wall)"
-          stroke="#d9dfcf"
+          stroke="var(--ui-line)"
         />
         {Array.from({ length: Math.floor(580 / scale / step) + 1 }, (_, i) => (
           <g key={i}>
@@ -110,7 +110,7 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
               y="453"
               textAnchor="middle"
               fontSize="13"
-              fill="#607c64"
+              fill="var(--ui-muted)"
             >
               {i * step}
             </text>
@@ -128,7 +128,7 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
               y={435 - i * step * scale}
               textAnchor="end"
               fontSize="13"
-              fill="#607c64"
+              fill="var(--ui-muted)"
             >
               {i * step}
             </text>
@@ -136,10 +136,10 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
         ))}
         <path d="M80 60V430H678" fill="none" stroke="#79947e" strokeWidth="2" />
         <path d="M80 474H671" stroke="#afba9e" strokeWidth="7" />
-        <text x="51" y="57" fill="#5a755f" fontSize="14">
+        <text x="51" y="57" fill="var(--ui-muted)" fontSize="14">
           y / m
         </text>
-        <text x="657" y="462" fill="#5a755f" fontSize="14">
+        <text x="657" y="462" fill="var(--ui-muted)" fontSize="14">
           x / m
         </text>
         <path
@@ -179,7 +179,7 @@ export default function ProjectileScene({ p, t, onChange, onSeek }) {
               y={point(0, q.maxHeight)[1] - 12}
               textAnchor="middle"
               fontSize="13"
-              fill="#91753d"
+              fill="var(--ui-gold)"
             >
               最高点 {format(q.maxHeight)} m
             </text>

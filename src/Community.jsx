@@ -123,16 +123,21 @@ function DatabaseCommunityTicker({ open }) {
   const currentIndex = Math.min(index, Math.max(0, entries.length - 1));
   const current = entries[currentIndex];
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const media = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    // Manual browsing stays available in embedded viewers without these APIs.
+    if (!media || !window.IntersectionObserver) {
+      setReduced(true);
+      return;
+    }
     const change = () => setReduced(media.matches);
     change();
-    media.addEventListener("change", change);
+    media.addEventListener?.("change", change);
     const observer = new IntersectionObserver(([entry]) =>
       setVisible(entry.isIntersecting),
     );
     observer.observe(container.current);
     return () => {
-      media.removeEventListener("change", change);
+      media.removeEventListener?.("change", change);
       observer.disconnect();
     };
   }, []);

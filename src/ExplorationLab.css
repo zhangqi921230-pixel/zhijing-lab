@@ -52,7 +52,7 @@
   font-weight: 600;
 }
 .exploration-nav .microscope-chapters button:hover {
-  background: #edf0e9;
+  background: var(--ui-selected);
 }
 .exploration-identity {
   padding: 28px 8px 10px;
@@ -286,7 +286,11 @@
   flex-wrap: wrap;
   justify-content: center;
   padding: 40px 25px;
-  background: radial-gradient(ellipse at top, #ece6d1, #f8f7ef);
+  background: radial-gradient(
+    ellipse at top,
+    var(--ui-selected),
+    var(--ui-paper)
+  );
   min-height: 160px;
   align-items: center;
 }
@@ -294,7 +298,7 @@
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 20%, #fcf3cf, #d5b166);
+  background: radial-gradient(circle at 30% 20%, #fcf3cf, #d5b166) #d5b166;
   border: 5px double #ab8648;
   box-shadow:
     0 5px 0 #927848,
@@ -310,7 +314,7 @@
   margin: 4px 0;
 }
 .coin-tail {
-  background: radial-gradient(circle at 30% 20%, #f0f1e7, #afbfb4);
+  background: radial-gradient(circle at 30% 20%, #f0f1e7, #afbfb4) #afbfb4;
   border-color: #7c9083;
   box-shadow:
     0 5px 0 #667c6e,

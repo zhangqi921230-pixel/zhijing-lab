@@ -1083,13 +1083,21 @@ export default function Laboratory({ lesson: metadata, open, goHome }) {
         (presentation ? "presentation" : "")
       }
       data-scene={lesson.id}
+      onKeyDownCapture={(event) => {
+        // Keep browser history shortcuts out of the graph and slider handlers.
+        if (
+          (event.altKey || event.metaKey) &&
+          (event.key === "ArrowLeft" || event.key === "ArrowRight")
+        )
+          event.stopPropagation();
+      }}
     >
       <aside className="lesson-nav">
         <button className="back" onClick={goHome}>
           <ArrowLeft size={17} /> 返回探索馆
         </button>
         <div className="subject-identity">
-          <span style={{ color: subject.color }}>{subject.symbol}</span>
+          <span>{subject.symbol}</span>
           <strong>{subject.name}实验室</strong>
           <small>{subject.en}</small>
         </div>
@@ -1178,7 +1186,10 @@ export default function Laboratory({ lesson: metadata, open, goHome }) {
         <div className="lab-heading">
           <div>
             <div className="breadcrumb">
-              探索馆 <ChevronRight size={12} /> {subject.name}{" "}
+              <button onClick={goHome} aria-label="返回首页">
+                {presentation ? "← 返回首页" : "探索馆"}
+              </button>
+              <ChevronRight size={12} /> {subject.name}{" "}
               <ChevronRight size={12} /> {lesson.tag}
             </div>
             <h1>{groupFor(lesson.id)?.title ?? lesson.title}</h1>

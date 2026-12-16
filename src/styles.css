@@ -142,38 +142,39 @@ body:has(.subject-geography) .header-note {
   height: clamp(460px, 60vh, 660px);
 }
 .terrain-profile {
-  background: #10212d;
-  color: #dfe9eb;
-  padding: 16px 20px 10px;
-  border-top: 1px solid #344856;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  padding: 14px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
 }
 .terrain-profile-heading {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
 }
 .terrain-profile-heading span,
 .terrain-profile p {
-  color: #a7bdc7;
+  color: var(--ui-muted);
   font-size: 13px;
 }
 .terrain-profile svg {
   display: block;
   width: 100%;
-  max-height: 220px;
-  margin-top: 10px;
+  max-height: 240px;
+  margin-block: 12px 8px;
 }
 .terrain-profile svg text {
-  fill: #bacdd5;
-  font:
-    12px "Microsoft YaHei",
-    sans-serif;
+  fill: var(--ui-ink);
+  font: 18px "Microsoft YaHei", sans-serif;
+}
+.terrain-profile svg .profile-level {
+  fill: var(--ui-primary);
+  font-weight: 600;
 }
 .terrain-profile p {
-  margin: 4px 0;
-  line-height: 1.6;
+  margin: 0;
+  line-height: 1.65;
 }
 .map-inset {
   max-width: 190px;
@@ -262,7 +263,7 @@ a {
     box-shadow 0.18s;
 }
 button:hover {
-  background: #e8eee5;
+  background: var(--ui-selected);
 }
 h1,
 h2,
@@ -286,7 +287,7 @@ svg {
   height: 9px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #bdcbbf;
+  background: var(--ui-muted);
   border-radius: 6px;
   border: 2px solid var(--paper);
 }
@@ -541,7 +542,7 @@ svg {
   color: #fff;
 }
 .subject-tabs small {
-  opacity: 0.7;
+  color: inherit;
 }
 .course-grid {
   display: grid;
@@ -908,7 +909,7 @@ svg {
   background: #b88a3820;
 }
 .volcano-stages button span {
-  color: #b98a43;
+  color: var(--ui-gold);
 }
 .volcano-stages button small {
   flex-basis: 100%;
@@ -1425,7 +1426,7 @@ svg {
   color: #c6d3d6;
 }
 [data-scene="lens"] .advanced-caption strong {
-  color: #ebd291;
+  color: var(--ui-gold);
 }
 .scene-ohm .scene-legend,
 .scene-dilution .scene-legend,
@@ -1807,8 +1808,7 @@ summary {
   border-bottom: 2px solid transparent;
 }
 .inquiry-tabs small {
-  font-size: 9px;
-  opacity: 0.65;
+  font-size: 11px;
 }
 .inquiry-tabs .active {
   color: var(--primary);
@@ -2021,7 +2021,27 @@ td {
     gap: 25px;
   }
   .library h1 {
-    font-size: 42px;
+    font-size: clamp(34px, 10.5vw, 42px);
+  }
+  .hero-numbers {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .hero-numbers span {
+    display: grid;
+    white-space: nowrap;
+  }
+  .hero-caption {
+    left: 16px;
+    bottom: 20px;
+    right: 64px;
+  }
+  .hero-caption strong {
+    font-size: clamp(15px, 4.7vw, 19px);
+  }
+  .hero-go {
+    right: 14px;
+    bottom: 20px;
   }
   .hero-model {
     height: 320px;
@@ -2174,6 +2194,15 @@ td {
   }
   .presentation .lab-heading h1 {
     font-size: 29px;
+  }
+}
+@media (max-width: 359px) {
+  .library-hero p {
+    font-size: 14px;
+  }
+  .library .subject-tabs button {
+    gap: 3px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2502,7 +2531,7 @@ td {
   gap: 14px;
 }
 .linear-insights > div {
-  border-left: 2px solid #d6d7b6;
+  border-left: 2px solid var(--ui-line);
   padding: 4px 0 4px 16px;
 }
 .linear-insights span {
@@ -2891,11 +2920,11 @@ td {
   align-items: center;
   gap: 10px;
   font-size: 12px;
-  color: #53665d;
+  color: var(--ui-muted);
 }
 .solid-ratio-track {
   height: 8px;
-  background: #e6e2d5;
+  background: var(--ui-line);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -3526,18 +3555,6 @@ td {
 }
 .terrain-analysis .terrain-profile {
   padding: 12px 8px;
-  border: 1px solid #344856;
-  border-top: 0;
-}
-.terrain-analysis .terrain-profile-heading {
-  gap: 5px;
-  font-size: 13px;
-}
-.terrain-analysis .terrain-profile-heading span {
-  font-size: 10px;
-}
-.terrain-analysis .terrain-profile p {
-  font-size: 10px;
 }
 .terrain-analysis .terrain-profile svg {
   min-height: 150px;
@@ -3900,7 +3917,7 @@ body:has(
   .microscope-chapters
   .selected
   em {
-  color: #b7b6a1;
+  color: var(--ui-muted);
 }
 :is(
     [data-scene="microscope"],
@@ -5250,8 +5267,8 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   overflow: auto;
   margin: 0;
   padding: 18px;
-  background: #fffefa;
-  border: 1px solid #dedbd3;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
   box-shadow: 0 8px 28px #242b241a;
 }
 @media (min-width: 1150px) {
@@ -5323,7 +5340,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
 
 .solid-unfold {
   grid-column: 1 / -1;
-  border-bottom: 1px solid #d9dbcf;
+  border-bottom: 1px solid var(--ui-line);
   padding-bottom: 20px;
 }
 .solid-unfold-heading {
@@ -5337,7 +5354,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   font-size: 18px;
 }
 .solid-unfold-heading output {
-  color: #84672f;
+  color: var(--ui-gold);
   font-size: 13px;
 }
 .solid-unfold svg {
@@ -5349,13 +5366,13 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   display: flex;
   align-items: center;
   gap: 16px;
-  color: #52665a;
+  color: var(--ui-muted);
   font-size: 13px;
 }
 .solid-unfold-slider input {
   flex: 1;
   min-width: 0;
-  accent-color: #b48330;
+  accent-color: var(--ui-gold);
 }
 .solid-unfold-slider span {
   margin: 0;
@@ -5383,16 +5400,16 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
 }
 .unit-circle {
   padding: 20px 18px;
-  border-left: 1px solid #dedbd3;
-  background: #faf8f0;
+  border-left: 1px solid var(--ui-line);
+  background: var(--ui-surface);
   align-self: stretch;
-  color: #374d42;
+  color: var(--ui-ink);
   min-width: 0;
 }
 .unit-circle > span {
   font-size: 10px;
   letter-spacing: 1.5px;
-  color: #997028;
+  color: var(--ui-gold);
 }
 .unit-circle h3 {
   margin: 9px 0 0;
@@ -5418,7 +5435,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   gap: 8px;
 }
 .unit-circle-values b {
-  color: #9b6b19;
+  color: var(--ui-gold);
 }
 .unit-circle-presets {
   display: flex;
@@ -5427,9 +5444,9 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   margin-top: 18px;
 }
 .unit-circle button {
-  background: #fffef9;
-  color: #3c5146;
-  border: 1px solid #dcd6c7;
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-line);
   border-radius: 5px;
   padding: 7px 10px;
 }
@@ -5438,14 +5455,14 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   cursor: not-allowed;
 }
 .unit-circle button[aria-pressed="true"] {
-  background: #f2e7ce;
-  border-color: #b7832c;
-  color: #78500e;
+  background: var(--ui-selected);
+  border-color: var(--ui-primary);
+  color: var(--ui-primary);
 }
 .unit-circle p {
   font-size: 12px;
   line-height: 1.8;
-  color: #687367;
+  color: var(--ui-muted);
 }
 @media (max-width: 760px) {
   .function-studio .linear-workspace.has-unit-circle {
@@ -5453,7 +5470,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   }
   .unit-circle {
     border-left: 0;
-    border-top: 1px solid #dedbd3;
+    border-top: 1px solid var(--ui-line);
   }
   .unit-circle svg {
     max-width: 260px;
@@ -5462,7 +5479,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
 }
 
 .unit-circle svg:focus-visible {
-  outline: 2px solid #b97913;
+  outline: 2px solid var(--ui-gold);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -5660,8 +5677,8 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
 .microscope-light-controls label {
   flex: 1;
   min-width: 0;
-  color: #c3d0ca;
-  font-size: 11px;
+  color: var(--ui-ink);
+  font-size: 13px;
 }
 .microscope-light-controls input {
   display: block;
@@ -5719,8 +5736,8 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 14px 0;
-  color: #b9c8c8;
-  font-size: 12px;
+  color: var(--ui-muted);
+  font-size: 13px;
 }
 .titration-flow-controls button {
   display: inline-flex;
@@ -5743,12 +5760,12 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
 }
 
 .unit-circle-values .unit-circle-cosine {
-  color: #286c5d;
+  color: var(--ui-primary);
   border-left: 3px solid #398272;
   padding-left: 8px;
 }
 .unit-circle-values .unit-circle-sine {
-  color: #246b96;
+  color: var(--ui-ink);
   border-left: 3px solid #287bb1;
   padding-left: 8px;
 }
@@ -5835,10 +5852,10 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   height: min(920px, 94dvh);
   max-height: none;
   padding: 0;
-  border: 1px solid #344954;
+  border: 1px solid var(--ui-line);
   border-radius: 12px;
-  background: #0b1720;
-  color: #e7e8dc;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
   overflow: hidden;
 }
 .plate-atlas::backdrop {
@@ -5850,7 +5867,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   align-items: center;
   justify-content: space-between;
   padding: 16px 24px;
-  border-bottom: 1px solid #2c3c45;
+  border-bottom: 1px solid var(--ui-line);
   box-sizing: border-box;
 }
 .plate-atlas h2 {
@@ -5858,7 +5875,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   font-size: 25px;
 }
 .plate-atlas small {
-  color: #c7a56d;
+  color: var(--ui-gold);
   font-size: 10px;
   letter-spacing: 2px;
 }
@@ -5866,8 +5883,8 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   width: auto;
   margin: 0;
   min-height: 40px;
-  color: #e7e8dc;
-  border: 1px solid #344954;
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-line);
   background: transparent;
   padding: 9px 13px;
   border-radius: 5px;
@@ -5902,12 +5919,12 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   bottom: 16px;
   pointer-events: none;
   font-size: 12px;
-  color: #b4c5cc;
+  color: var(--ui-muted);
 }
 .plate-atlas aside {
   padding: 24px 20px;
   overflow: auto;
-  border-left: 1px solid #2c3c45;
+  border-left: 1px solid var(--ui-line);
 }
 .plate-atlas h3 {
   font-size: 17px;
@@ -5916,7 +5933,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
 .plate-atlas p {
   font-size: 13px;
   line-height: 1.9;
-  color: #bfcacf;
+  color: var(--ui-muted);
 }
 .atlas-regions {
   display: flex;
@@ -5938,18 +5955,18 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   vertical-align: middle;
 }
 .plate-atlas .atlas-note {
-  border-top: 1px solid #344954;
+  border-top: 1px solid var(--ui-line);
   padding-top: 16px;
   font-size: 12px;
 }
 .plate-atlas footer {
   font-size: 11px;
   line-height: 1.8;
-  color: #92a5b0;
+  color: var(--ui-muted);
 }
 .plate-atlas footer a {
   display: block;
-  color: #dfc18b;
+  color: var(--ui-primary);
 }
 @media (max-width: 760px) {
   .plate-atlas-body {
@@ -5959,7 +5976,7 @@ body:has(.laboratory:is(.subject-math, .subject-biology)) .topbar {
   }
   .plate-atlas aside {
     border-left: 0;
-    border-top: 1px solid #2c3c45;
+    border-top: 1px solid var(--ui-line);
   }
   .plate-atlas > header {
     padding: 12px;

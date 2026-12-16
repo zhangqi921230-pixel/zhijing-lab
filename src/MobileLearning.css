@@ -20,7 +20,7 @@
 }
 .hero-terrain button.hero-preview-start {
   background: var(--primary);
-  color: #fff;
+  color: var(--ui-paper);
 }
 .hero-model::after {
   content: "";
@@ -98,7 +98,7 @@
   }
   .library .subject-tabs button.active {
     background: var(--primary);
-    color: white;
+    color: var(--ui-paper);
     border-color: var(--primary);
   }
   .library .subject-tabs small {
@@ -290,7 +290,7 @@
     left: 0;
     right: 0;
     display: grid;
-    grid-template-columns: 1fr 1fr 1.3fr 1fr;
+    grid-template-columns: 0.8fr 1fr 1fr 1.5fr 1fr;
     gap: 4px;
     padding: 8px 10px max(8px, env(safe-area-inset-bottom));
     background: var(--surface);
@@ -302,11 +302,15 @@
     border-radius: 6px;
     color: var(--ink);
     font-size: 12px;
-    padding: 8px 4px;
+    padding: 8px 2px;
+  }
+  .mobile-learning-nav button:first-child {
+    color: var(--ui-primary);
+    font-weight: 600;
   }
   .mobile-learning-nav .mobile-play-entry {
     background: var(--primary);
-    color: white;
+    color: var(--ui-paper);
   }
   .mobile-learning-nav button:hover {
     box-shadow: inset 0 0 0 2px var(--accent);

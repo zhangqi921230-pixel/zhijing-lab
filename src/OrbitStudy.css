@@ -371,32 +371,15 @@
   margin-bottom: 4px;
 }
 
-#root dialog.plate-atlas {
-  --ui-ink: #edf7fa;
-  --ui-surface: #102632;
-  --ui-muted: #becdd3;
-  --ui-line: #435e69;
-  --ui-primary: #89e3ce;
-  --ui-selected: #224a50;
-  --ui-paper: #08141e;
-  color: #edf7fa;
-  color-scheme: dark;
-}
-#root dialog.plate-atlas :is(h2, h3, p, small, span, label, strong) {
-  color: #e6f2f4 !important;
-}
-#root dialog.plate-atlas a {
-  color: #9be9da !important;
-}
 #root dialog.plate-atlas :is(button, select) {
-  background: #18313f !important;
-  color: #e6f2f4 !important;
-  border: 1px solid #426372 !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-ink) !important;
+  border: 1px solid var(--ui-line) !important;
   min-height: 44px;
 }
 #root dialog.plate-atlas button[aria-pressed="true"] {
-  background: #8cdacb !important;
-  color: #0f2931 !important;
+  background: var(--ui-selected) !important;
+  border-color: var(--ui-primary) !important;
 }
 #root .plate-atlas-stage {
   display: grid;

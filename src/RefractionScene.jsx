@@ -132,7 +132,7 @@ export default function RefractionScene({ p, onChange, chapter = 0 }) {
         <text x="122" y="269" fontSize="14" fill="#567566">
           介质 1 · n₁ = {format(p.n1)}
         </text>
-        <text x="118" y="337" fontSize="14" fill="#397c79">
+        <text x="118" y="337" fontSize="14" fill="#215650">
           介质 2 · n₂ = {format(p.n2)}
         </text>
         <path
@@ -242,7 +242,13 @@ export default function RefractionScene({ p, onChange, chapter = 0 }) {
           <circle cx="4" cy="0" r="5" fill="#d4ae51" />
           <path d="M-25-10V10M-18-10V10" stroke="#a8b7a0" strokeWidth="2" />
         </g>
-        <text x="320" y="590" textAnchor="middle" fill="#5b7263" fontSize="15">
+        <text
+          x="320"
+          y="590"
+          textAnchor="middle"
+          fill="var(--ui-muted)"
+          fontSize="15"
+        >
           拖动光源转动光路 · 角度始终从法线量起
         </text>
       </svg>
