@@ -762,7 +762,7 @@ export default function FunctionStudio({
                     <text
                       x={probeLabel.x + 8 * labelScale}
                       y={probeLabel.y + 16 * labelScale}
-                      fill="#2878b5"
+                      fill="#1a6194"
                       fontSize="16"
                     >
                       {probeText}
@@ -829,7 +829,7 @@ export default function FunctionStudio({
                           <text
                             x={label.x + 8 * labelScale}
                             y={label.y + 16 * labelScale}
-                            fill="#2878b5"
+                            fill="#1a6194"
                           >
                             {text}
                           </text>

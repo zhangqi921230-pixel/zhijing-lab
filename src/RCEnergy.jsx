@@ -23,11 +23,11 @@ export default function RCEnergy({ p, t, onSeek }) {
         role="img"
         aria-label={`能量守恒：${mj(available)} 毫焦等于电容储能 ${mj(q.energy)} 毫焦加电阻耗散 ${mj(q.heat)} 毫焦`}
       >
-        <g fontSize="13" fill="#36584e">
+        <g fontSize="14" fill="var(--ui-ink)">
           <text x="40" y="32">
             {p.mode ? "初始电容储能" : "初始储能 + 电源做功"}　{mj(available)}
           </text>
-          <rect x="40" y="46" width="360" height="28" rx="3" fill="#e5e7dc" />
+          <rect x="40" y="46" width="360" height="28" rx="3" fill="var(--ui-line)" />
           <rect
             x="40"
             y="46"
@@ -39,7 +39,7 @@ export default function RCEnergy({ p, t, onSeek }) {
           <text x="40" y="114">
             能量去向　{mj(q.energy + q.heat)}
           </text>
-          <rect x="40" y="128" width="360" height="28" rx="3" fill="#e5e7dc" />
+          <rect x="40" y="128" width="360" height="28" rx="3" fill="var(--ui-line)" />
           <rect
             x="40"
             y="128"

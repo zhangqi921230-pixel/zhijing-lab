@@ -161,7 +161,7 @@ export default function LeverScene({ p, t, onChange, chapter = 0 }) {
                   y="249"
                   textAnchor="middle"
                   fontSize="13"
-                  fill="#6c754f"
+                  fill="var(--ui-muted)"
                 >
                   {Math.abs(i - 20) / 10}
                 </text>
@@ -179,7 +179,7 @@ export default function LeverScene({ p, t, onChange, chapter = 0 }) {
                   width="38"
                   height="62"
                   rx="7"
-                  fill={side ? "#c5a566" : "#4b8584"}
+                  fill={side ? "#c5a566" : "#326967"}
                   stroke={side ? "#967333" : "#2c6364"}
                   strokeWidth="3"
                 />
@@ -188,13 +188,18 @@ export default function LeverScene({ p, t, onChange, chapter = 0 }) {
                 <text
                   y="7"
                   textAnchor="middle"
-                  fill="#fff"
+                  fill={side ? "#302411" : "#fff"}
                   fontSize="16"
                   fontWeight="600"
                 >
                   {format(force)}
                 </text>
-                <text y="23" textAnchor="middle" fill="#fff" fontSize="10">
+                <text
+                  y="23"
+                  textAnchor="middle"
+                  fill={side ? "#302411" : "#fff"}
+                  fontSize="12"
+                >
                   N
                 </text>
               </g>

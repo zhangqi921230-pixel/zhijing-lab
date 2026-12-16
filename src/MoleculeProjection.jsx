@@ -52,9 +52,9 @@ export default function MoleculeProjection({ p }) {
                     r={i ? 19 : 24}
                     fill={
                       g.types[i] === "O"
-                        ? "#b65a48"
+                        ? "#a54a3c"
                         : g.types[i] === "N"
-                          ? "#587bbb"
+                          ? "#41659e"
                           : i
                             ? "var(--ui-paper)"
                             : "var(--ui-primary)"
@@ -66,12 +66,18 @@ export default function MoleculeProjection({ p }) {
                     x={x}
                     y={y + 5}
                     textAnchor="middle"
-                    fill={i && g.types[i] === "H" ? "var(--ui-ink)" : "white"}
+                    fill={
+                      g.types[i] === "H"
+                        ? "var(--ui-ink)"
+                        : g.types[i] === "C"
+                          ? "var(--ui-paper)"
+                          : "white"
+                    }
                   >
                     {g.types[i]}
                   </text>
                   {i > 0 && (
-                    <text x={x + 23} y={y - 20}>
+                    <text x={x + 23} y={y - 20} fill="var(--ui-ink)">
                       {i}
                     </text>
                   )}

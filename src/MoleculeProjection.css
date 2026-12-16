@@ -22,10 +22,6 @@
 }
 .molecule-projection svg text {
   font-size: 16px;
-  fill: var(--ui-ink);
-}
-.molecule-projection svg g text[fill="white"] {
-  fill: white;
 }
 .molecule-projection strong {
   display: block;

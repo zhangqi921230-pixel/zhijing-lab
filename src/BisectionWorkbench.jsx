@@ -63,7 +63,7 @@ export function BisectionLayer({ result, extent, labels, guides = true }) {
         strokeWidth="2"
       />
       {labels && (
-        <text x={mid + 10} y="275" fill="#2878b5" fontSize="17">
+        <text x={mid + 10} y="275" fill="#1a6194" fontSize="17">
           近似零点 {number(result.estimate)}
         </text>
       )}
